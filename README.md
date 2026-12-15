@@ -4,11 +4,13 @@
 
 Invited contributors work on branches in this repository. Private local clones are permitted for development under the license. Forks, mirrors and independent redistribution require separate permission. Keep translation packages and private signing material outside Git.
 
-**Switch 0.5.0 alpha · Studio 0.5.0** · Polish and English · [Instrukcja po polsku](START-PL.md)
+**Switch 0.5.1 alpha · Studio 0.5.1** · Polish and English · [Instrukcja po polsku](START-PL.md)
 
 NX Translate is a Switch homebrew library and a Windows editor for game messages. The console exports a small set of archives to the SD card. Studio reads the export or an existing Atmosphère translation ZIP. Manual editing works offline. Optional translation requests go directly from the desktop to Gemini or OpenAI.
 
-### Catalog in 0.5.0
+### Catalog in 0.5.1
+
+A local catalog can pin an original ZIP to a title ID with a release label and SHA-256, while leaving the download URL empty. Choose **Catalog → Open JSON → Choose local ZIP**. Only this verified mapping or a matching download entry enables import of a single `<mod name>/romfs/` wrapper without an ID. Studio prefers an explicit console layout. Unreal .ucas and .utoc files require matching .pak, .ucas and .utoc siblings and Switch 0.5.1.
 
 Open **Catalog** for 29 source links from [Bazarowe Spolszczenia](https://bazarowespolszczenia.pl/). No translation ZIPs ship with the project. Press **−** in the Switch library to export the local ID, version and mod folder snapshot. Copy `switch/NXTranslate/reports/library-*.txt` to the PC and load it in the catalog. 15 entries include a title ID. Check it against the actual ZIP before publication. Version matches are exact and use the supplied metadata.
 

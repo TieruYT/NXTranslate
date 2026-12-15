@@ -1,6 +1,10 @@
-# Instalator NX Translate 0.5.0 • prywatna alfa
+# Instalator NX Translate 0.5.1 • prywatna alfa
 
 Studio na Windows przygotowuje paczkę. Switch sprawdza jej pliki i włącza lub wycofuje tłumaczenie. Katalog startowy ma 29 odnośników, w tym 15 wpisów z ID. Żadne spolszczenie nie wchodzi w skład programu. Ta wersja wymaga PC do pobrania i przygotowania ZIP-a.
+
+## Import ZIP-a bez ID gry
+
+Dla archiwum typu `Nazwa moda/romfs/` otwórz **Katalog → Otwórz JSON**, zaznacz właściwy wpis i wybierz **Wybierz ZIP z dysku**. Wymagany jest zaufany katalog z ID gry, wersją wydania i sumą SHA-256 archiwum. Zmiana ZIP-a wymaga ponownego sprawdzenia paczki i aktualizacji wpisu. W katalogu lokalnym można pominąć pole download. Wtedy gracz pobiera oryginał u autora. Dla plików .ucas i .utoc potrzebna jest też wersja 0.5.1 na konsoli. Studio wymaga kompletnej trójki plików z .pak o tej samej nazwie.
 
 ## Dla gracza
 

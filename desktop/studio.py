@@ -30,7 +30,7 @@ class Studio:
         self.catalog_library = None
         self.catalog_origin = self.catalog_address = ""
         self.last_ip, self.last_folder = "", ""
-        root.title("NX Translate Studio   •   0.5.0")
+        root.title("NX Translate Studio   •   0.5.1")
         root.geometry("1140x760")
         root.minsize(1000, 690)
         root.configure(bg=PAPER)
@@ -88,7 +88,7 @@ class Studio:
         head = row(NAVY, 0)
         label(head, "  NX", fg="#6ae5c2", font=("Segoe UI", 18, "bold"), pady=12)
         label(head, "Translate Studio", fg="white", font=("Segoe UI", 16, "bold"))
-        label(head, "  0.5.0   /   ALPHA", fg="#a6c4d2", font=("Segoe UI", 9, "bold"))
+        label(head, "  0.5.1   /   ALPHA", fg="#a6c4d2", font=("Segoe UI", 9, "bold"))
         button(head, t("English", "Polski"), self.language, side="right")
         button(head, t("Odbierz Wi-Fi", "Receive Wi-Fi"), self.wireless, True, side="right")
         button(head, t("ZIP na SD / DBI", "ZIP to SD / DBI"), self.prepare_zip, side="right")
@@ -243,8 +243,8 @@ class Studio:
                 self.status.config(text=str(result))
                 if inbox:
                     msg.showinfo("NX Translate",str(result)+"\n\n"+t(
-                        "Przez DBI skopiuj folder z ID do SD Card/switch/NXTranslate/inbox/. Nie scalaj folderów. Zamknij grę. W bibliotece 0.5.0 wybierz grę i naciśnij ZR.",
-                        "For DBI copy the ID folder into SD Card/switch/NXTranslate/inbox/. Do not merge. Close the game. Select the game in the 0.5.0 library and press ZR."),parent=parent)
+                        "Przez DBI skopiuj folder z ID do SD Card/switch/NXTranslate/inbox/. Nie scalaj folderów. Zamknij grę. W bibliotece 0.5.1 wybierz grę i naciśnij ZR.",
+                        "For DBI copy the ID folder into SD Card/switch/NXTranslate/inbox/. Do not merge. Close the game. Select the game in the 0.5.1 library and press ZR."),parent=parent)
                     return
                 msg.showinfo("NX Translate",t("Zapisano pliki RomFS.","RomFS files saved.")+f"\n{result}\n\n"
                     +t("Przy DBI skopiuj folder z ID do SD Card/atmosphere/contents tylko wtedy, gdy ID jeszcze tam nie ma.",
@@ -271,7 +271,7 @@ class Studio:
         head.pack(fill="x")
         tk.Label(head, text=t("Odbierz ze Switcha", "Receive from Switch"), font=("Segoe UI", 16, "bold"),
                  bg=NAVY,fg="white").pack(side="left",padx=22,pady=14)
-        tk.Label(head, text="Wi-Fi    /    0.5.0", bg=NAVY,fg="#6ae5c2").pack(side="right",padx=22)
+        tk.Label(head, text="Wi-Fi    /    0.5.1", bg=NAVY,fg="#6ae5c2").pack(side="right",padx=22)
         card = tk.Frame(dialog, bg=PAPER)
         card.pack(padx=24,pady=18,fill="x")
         address = tk.StringVar(value=self.last_ip)

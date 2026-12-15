@@ -130,6 +130,8 @@ class CatalogView:
         detail+="\n"+row.source[:108]+"\n"
         if row.download:
             detail+=t("Dystrybucja","Distribution")+"   "+row.permission+"   •   "+catalog.https(row.download)
+        elif row.sha256:
+            detail+=t("Wybierz oryginalny ZIP. Studio sprawdzi SHA-256.  ","Choose the original ZIP. Studio checks SHA-256.  ")+row.sha256[:16]
         else:
             detail+=t("Tylko odnośnik. Pobierz ZIP u autora. Bez ID użyj „ZIP na SD / DBI” w głównym oknie.",
                       "Link only. Get the ZIP from the author. Without an ID use ZIP to SD / DBI in the main window.")
@@ -183,7 +185,7 @@ class CatalogView:
         path=fd.askopenfilename(parent=self.win,filetypes=[("ZIP","*.zip")])
         if path:
             row=self.selected()
-            self.app.run(lambda: packages.preview(path),lambda pack:self.prepare(row,path,pack))
+            self.app.run(lambda: packages.preview(path,row),lambda pack:self.prepare(row,path,pack))
 
     def prepare(self,row,path,pack):
         row.verify(pack)

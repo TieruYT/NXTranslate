@@ -194,7 +194,7 @@ struct ScreenFrame {
 };
 void status(const string& label,const string& info,const string& more="",int pct=-1){
     ScreenFrame frame;
-    text(70,96,24,mint,"NX Translate     /     0.5.0");
+    text(70,96,24,mint,"NX Translate     /     0.5.1");
     text(70,225,34,white,label);
     text(70,310,26,muted,info);
     text(70,391,29,mint,more);
@@ -357,7 +357,7 @@ void renderScan(const string& title,bool timedOut){
     auto seconds=armTicksToNs(now-job.started)/1000000000;
     auto idle=armTicksToNs(now-info.tick)/1000000000;
     ScreenFrame frame;
-    text(70,84,24,mint,"NX Translate     /     0.5.0");
+    text(70,84,24,mint,"NX Translate     /     0.5.1");
     text(70,169,32,white,title);
     text(70,222,21,muted,games[pos].name,1120);
     text(70,307,25,white,tr("Ścieżki   ","Paths   ")+to_string(info.seen)+(job.quick?" / 6":"")+
@@ -527,7 +527,7 @@ string wifi(){
     char addr[32]={};
     inet_ntop(AF_INET,&server.sin_addr,addr,sizeof(addr));
     status(tr("Studio na PC   /   Odbierz Wi-Fi","PC Studio   /   Receive Wi-Fi"),
-           string("IP   ")+addr+"      /      120 s",tr("Studio 0.5.0   •   Wpisz tylko IP","Studio 0.5.0   •   Enter IP only"));
+           string("IP   ")+addr+"      /      120 s",tr("Studio 0.5.1   •   Wpisz tylko IP","Studio 0.5.1   •   Enter IP only"));
     u64 start=armGetSystemTick();
     while(armTicksToNs(armGetSystemTick()-start)<120000000000ULL){
         if(!proceed())return tr("Anulowano.","Cancelled.");
@@ -547,7 +547,7 @@ string wifi(){
         });
         sodium_memzero(random,sizeof(random));
         return ok?tr("Wysłano. Sprawdź zapis w Studio.","Sent. Check Studio."):
-                  tr("Przerwano. Spróbuj ponownie przez ZR ze Studio 0.5.0.","Stopped. Retry with ZR and Studio 0.5.0.");
+                  tr("Przerwano. Spróbuj ponownie przez ZR ze Studio 0.5.1.","Stopped. Retry with ZR and Studio 0.5.1.");
     }
     return tr("Czas minął. ZR otwiera nową sesję.","Expired. Use ZR for a new session.");
 }
@@ -605,7 +605,7 @@ void draw() {
     ScreenFrame frame;
     box(44,34,8,36,mint);
     text(68,64,32,white,"NX Translate");
-    text(298,62,18,mint,"0.5.0   /   ALPHA");
+    text(298,62,18,mint,"0.5.1   /   ALPHA");
     text(917,60,18,muted,tr("TRYB LOKALNY    /    PL","LOCAL MODE    /    EN"));
     text(44,121,22,muted,tr("Biblioteka","Library")+"     "+to_string(games.size()));
     if(!games.empty()) {

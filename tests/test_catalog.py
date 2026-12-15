@@ -29,6 +29,32 @@ class TestCatalog(unittest.TestCase):
         self.assertEqual(len({e.source for e in starter}),29)
         self.assertEqual(self.row.author,"pogo_pierrot")
 
+    def test_reviewed_romfs_wrapper(self):
+        path=self.root/"mod.zip"
+        def write(names):
+            with zipfile.ZipFile(path,"w") as archive:
+                for name in names:
+                    archive.writestr(name,b"example")
+            return replace(self.row,release="test",sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+        trio=["Translation/romfs/Data/game."+ext for ext in ["pak","ucas","utoc"]]
+        row=write(trio)
+        with self.assertRaises(ValueError):
+            packages.preview(path)
+        doc=json.dumps({"format":"nxt-catalog-1","entries":[vars(row)]}).encode()
+        row=catalog.parse(doc)[0]
+        pack=packages.preview(path,row)
+        output=packages.prepare(path,self.root,pack,inbox=True,row=row)
+        self.assertEqual(len(list((output/"romfs/Data").iterdir())),3)
+        for names in (trio[:2],trio+["other/romfs/b.txt"],trio+["Translation/exefs/main"],
+                      ["0100D2F00D5C0000/romfs/Data/asset.bin"]):
+            changed=write(names)
+            with self.assertRaises(ValueError):
+                packages.preview(path,row)
+            with self.assertRaises(ValueError):
+                packages.preview(path,changed)
+        row=write(["emulator/romfs/ignored.bin","atmosphere/contents/"+self.row.title_id+"/romfs/one.bundle"])
+        self.assertEqual(packages.preview(path,row),packages.preview(path))
+
     def test_mapping(self):
         path=self.root/"library.txt"
         path.write_text("NXT-LIBRARY-1\n"+self.row.title_id+"\t1.4.1\t0\n",encoding="utf-8")

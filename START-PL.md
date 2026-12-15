@@ -1,4 +1,4 @@
-# NX Translate 0.5.0 na Switchu • Studio 0.5.0 na PC
+# NX Translate 0.5.1 na Switchu • Studio 0.5.1 na PC
 
 ## Prywatny projekt
 
@@ -7,7 +7,7 @@ Zaproszeni współpracownicy mogą rozwijać program na gałęziach wspólnego r
 ## Katalog tłumaczeń
 
 1. Na PC otwórz **Katalog**. Wbudowana lista obejmuje 29 projektów z [Bazarowych Spolszczeń](https://bazarowespolszczenia.pl/). Wyszukaj grę lub autora i kliknij **Otwórz źródło**. Żaden ZIP z tłumaczeniem nie jest częścią aplikacji.
-2. Opcjonalnie na Switchu w bibliotece 0.5.0 naciśnij **−**. Skopiuj najnowszy plik `switch/NXTranslate/reports/library-*.txt` przez DBI na PC i wybierz **Wczytaj bibliotekę Switcha**. Lista zostaje na PC. ID, wersje i stan modów pochodzą z chwili eksportu i mogą obejmować zarchiwizowane gry.
+2. Opcjonalnie na Switchu w bibliotece 0.5.1 naciśnij **−**. Skopiuj najnowszy plik `switch/NXTranslate/reports/library-*.txt` przez DBI na PC i wybierz **Wczytaj bibliotekę Switcha**. Lista zostaje na PC. ID, wersje i stan modów pochodzą z chwili eksportu i mogą obejmować zarchiwizowane gry.
 3. **Moje gry** pokazuje tylko dopasowania po ID. Na liście startowej 15 z 29 wpisów ma ID gry. Wersję podano dla [Odyssey 1.4.1](https://bazarowespolszczenia.pl/gra/super_mario_odyssey). Nieznaną zgodność sprawdź ręcznie u autora.
 4. Dla gier z ID możesz wskazać pobrany ZIP. Przy braku ID użyj **ZIP na SD / DBI** w oknie głównym. Z katalogu nie uruchomisz instalacji, jeśli zaimportowana lista pokazuje istniejący mod, brak gry lub niezgodną wersję.
 5. **Katalog online** przyjmuje adres z kluczem publicznym wydawcy. **Pobierz i przygotuj** działa przy wpisach z bezpośrednim adresem do ZIP-a. Studio sprawdza jego SHA-256 i ID przed zapisem. Wbudowana lista zawiera wyłącznie odnośniki. Szczegóły dla wydawcy znajdziesz w [KATALOG-PL.md](KATALOG-PL.md).
@@ -25,7 +25,7 @@ Zaproszeni współpracownicy mogą rozwijać program na gałęziach wspólnego r
 
 1. W Studio wybierz **ZIP na SD / DBI → Inbox**. Wskaż oryginalny ZIP RomFS lub zgłoszenie `*.submission.zip`. Przy braku danych o wersji zweryfikuj zgodność u autora.
 2. Przy DBI wybierz na PC pusty folder, a potem skopiuj utworzony katalog ID do `1: SD Card/switch/NXTranslate/inbox/`. Nie scalaj folderów. Przy karcie z literą dysku wybierz od razu jej katalog główny.
-3. Zamknij grę docelową. Otwórz hbmenu przez inną grę z R. W bibliotece NX Translate 0.5.0 wybierz grę z oznaczeniem INBOX. **ZR** otwiera podgląd, **A** sprawdza pliki i instaluje, **B** anuluje. Po instalacji **ZR** pozwala wycofać niezmienioną paczkę do Inbox.
+3. Zamknij grę docelową. Otwórz hbmenu przez inną grę z R. W bibliotece NX Translate 0.5.1 wybierz grę z oznaczeniem INBOX. **ZR** otwiera podgląd, **A** sprawdza pliki i instaluje, **B** anuluje. Po instalacji **ZR** pozwala wycofać niezmienioną paczkę do Inbox.
 4. Informacje dla autorów, ograniczenia i procedurę aktualizacji opisuje [instrukcja instalatora](INSTALATOR-PL.md).
 
 ## Skanowanie istniejących modów
@@ -35,7 +35,7 @@ Szybki skan Luigiego sprawdza sześć znanych ścieżek, w tym dwie czcionki. Ż
 ## Pierwszy test z istniejącym modem
 
 1. Jeśli program jest już wgrany, zamknij MTP i DBI. Przy ręcznej instalacji umieść NXTranslate.nro w folderze /switch/NXTranslate/ na karcie SD.
-2. Przytrzymaj R podczas uruchamiania gry z HOME, aż pojawi się Homebrew Menu. Otwórz NX Translate. Sprawdź numer 0.5.0 w nagłówku.
+2. Przytrzymaj R podczas uruchamiania gry z HOME, aż pojawi się Homebrew Menu. Otwórz NX Translate. Sprawdź numer 0.5.1 w nagłówku.
 3. Na liście wybierz Luigi’s Mansion 2 HD. Naciśnij X, aby przeskanować nakładkę na SD. W typowej polskiej paczce powinny pojawić się cztery pliki. To pary english.data i english.dict oraz ukenglish.data i ukenglish.dict. Nie trzeba wyłączać moda.
 4. Na ekranie wyników naciśnij X ponownie, żeby zapisać osobną kopię na SD, albo ZR, żeby przesłać wyniki przez sieć. Obie opcje obejmują wszystkie trafienia, niezależnie od zaznaczonego wiersza. ZL przełącza widok między kandydatami i wszystkimi plikami. B wraca, + zamyka program.
 
@@ -47,7 +47,7 @@ Program zachowuje wcześniejsze eksporty. Jeśli folder o danej nazwie już istn
 
 ## Wariant Wi-Fi
 
-1. Połącz PC i konsolę z tą samą zaufaną siecią lokalną. Na PC uruchom NXTranslateStudio-0.5.0.exe. To niepodpisana kompilacja Windows x64.
+1. Połącz PC i konsolę z tą samą zaufaną siecią lokalną. Na PC uruchom NXTranslateStudio-0.5.1.exe. To niepodpisana kompilacja Windows x64.
 2. Na Switchu naciśnij ZR na ekranie wyników. Otwiera to możliwość jednorazowego odbioru na porcie TCP 46202. Na rozpoczęcie połączenia masz 120 sekund.
 3. W Studio kliknij **Odbierz Wi-Fi**, wpisz adres IP z konsoli, wybierz folder na komputerze i kliknij **Połącz**. Studio pamięta ostatni użyty adres i folder po udanym odbiorze do zamknięcia programu.
 4. Porównaj sześć cyfr na obu ekranach. Nie przepisuj ich. Jeśli są identyczne, w ciągu 60 sekund naciśnij **A** na Switchu. Jeśli się różnią lub nie widzisz kodu na PC, naciśnij **B**. Nie udostępniaj zdjęć z kodem.

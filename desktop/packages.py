@@ -17,7 +17,7 @@ TID = r"0100[0-9A-Fa-f]{9}000"
 ASSETS = {".msbt", ".msbp", ".sarc", ".szs", ".bea", ".dict", ".data", ".dat", ".bin",
           ".txt", ".json", ".csv", ".xml", ".locres", ".po", ".mo", ".srt", ".vtt",
           ".pack", ".zs", ".zstd", ".otf", ".ttf", ".bffnt", ".bfnt", ".bfres", ".bntx",
-          ".arc", ".pak", ".bundle", ".bytes", ".assets", ".resource", ".ress", ".tsv",
+          ".arc", ".pak", ".ucas", ".utoc", ".bundle", ".bytes", ".assets", ".resource", ".ress", ".tsv",
           ".yc", ".zst", ".xtx", ".tbl", ".fnt", ".sblarc", ".sbfarc", ".srsizetable", ".brfnt"}
 
 
@@ -30,9 +30,20 @@ class Package:
     sha256: str
 
 
-def inspect(stream, archive):
+def inspect(stream, archive, pin=None):
+    # A wrapper such as Mod/romfs carries no title ID. Require an exact, reviewed ZIP.
+    stream.seek(0)
+    digest=hashlib.file_digest(stream,"sha256").hexdigest()
+    bound=""
+    if pin:
+        bound,expected_hash=pin
+        check(re.fullmatch(TID,bound) and digest==expected_hash,
+              "Inny ZIP niż w katalogu / Archive differs from catalog")
     entries = archive.infolist()
     check(len(entries) <= 12000)
+    # The explicit console tree always wins over a sibling emulator export.
+    explicit=re.compile(r"(?i)^(?:(?:switch|wersja_konsola)/)?(?:atmosphere/|"+TID+r"/)")
+    wrapper=bound and not any(explicit.match(e.orig_filename) for e in entries if not e.is_dir())
     seen, titles, files = set(), set(), []
     ignored = total = 0
     roots = set()
@@ -62,6 +73,10 @@ def inspect(stream, archive):
             tid=parts[0]
             idx=1 if parts[1].lower() in ("romfs","exefs","zeldapl","trailspl") else 2
             section,tail=parts[idx].lower(),parts[idx+1:]
+        elif wrapper and len(parts)>=3 and parts[1].lower()=="romfs":
+            tid,section,tail=bound,"romfs",parts[2:]
+        elif wrapper and any(part.lower() in ("exefs","zeldapl","trailspl") for part in parts):
+            raise ValueError("Tylko dane RomFS / Only RomFS data")
         else:
             ignored += 1
             continue
@@ -82,21 +97,26 @@ def inspect(stream, archive):
         check(total<=UNPACKED and len(files)<4096)
         files.append((name,relative,entry.file_size))
     check(files and total, "Brak plików Atmosphère/romfs / No Atmosphère RomFS assets")
-    stream.seek(0)
-    return Package(titles.pop(),tuple(files),total,ignored,hashlib.file_digest(stream,"sha256").hexdigest())
+    title=titles.pop()
+    check(not bound or title==bound,"Title ID mismatch / Inna gra w ZIP")
+    for rel in seen:
+        if rel.endswith((".utoc",".ucas")):
+            check(all(rel[:-5]+ext in seen for ext in (".ucas",".utoc",".pak")),
+                  "Niepełny zestaw Unreal / Incomplete Unreal file set")
+    return Package(title,tuple(files),total,ignored,digest)
 
 
-def preview(path):
+def preview(path,row=None):
     with open(path,"rb") as stream:
         check(os.fstat(stream.fileno()).st_size <= LIMIT)
         with zipfile.ZipFile(stream) as archive:
-            return inspect(stream,archive)
+            return inspect(stream,archive,(row.title_id,row.sha256) if row and row.sha256 else None)
 
 
 def validate_payload(path,expected):
     """Check all selected data before an author submits the original ZIP."""
     with open(path,"rb") as stream, zipfile.ZipFile(stream) as archive:
-        check(inspect(stream,archive)==expected, "ZIP changed / ZIP uległ zmianie")
+        check(inspect(stream,archive,(expected.title,expected.sha256))==expected, "ZIP changed / ZIP uległ zmianie")
         for name,_,size in expected.paths:
             with archive.open(name) as src:
                 n=0
@@ -132,7 +152,7 @@ def prepare(path, root, expected, *, inbox=False, row=None):
     check(shutil.disk_usage(root).free>=expected.size+4*1024*1024,
           "Za mało miejsca / Not enough free space")
     with open(path,"rb") as stream, zipfile.ZipFile(stream) as archive:
-        check(os.fstat(stream.fileno()).st_size <= LIMIT and inspect(stream,archive)==expected,
+        check(os.fstat(stream.fileno()).st_size <= LIMIT and inspect(stream,archive,(expected.title,expected.sha256))==expected,
               "ZIP uległ zmianie / ZIP changed")
         parent = root
         for leaf in (("switch","NXTranslate","inbox") if inbox else ("atmosphere","contents")):

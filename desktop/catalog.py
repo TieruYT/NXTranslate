@@ -124,7 +124,9 @@ def parse(raw):
             check(row.title_id and row.versions and row.release and re.fullmatch(DIGEST,row.sha256)
                   and valid_text(row.permission), "Incomplete download metadata / Brak danych wydania lub zgody")
         else:
-            check(row.download=="" and row.sha256=="" and row.permission=="")
+            check(row.download=="" and row.permission=="")
+            if row.sha256!="":
+                check(row.title_id and row.release and re.fullmatch(DIGEST,row.sha256))
         result.append(row)
     return result
 
@@ -167,6 +169,6 @@ def download(row,path,progress=None):
     with path.open("xb") as stream:
         digest = receive(row.download,packages.LIMIT,stream.write,progress)
     check(digest==row.sha256, "SHA-256 mismatch / Inna suma SHA-256")
-    pack = packages.preview(path)
+    pack = packages.preview(path,row)
     row.verify(pack)
     return pack

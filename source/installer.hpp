@@ -55,7 +55,7 @@ inline bool number(const string& s,uint64_t& n){
 inline bool asset(string rel){
     static const std::set<string> types={"msbt","msbp","sarc","szs","bea","dict","data","dat","bin",
         "txt","json","csv","xml","locres","po","mo","srt","vtt","pack","zs","zstd","otf","ttf",
-        "bffnt","bfnt","bfres","bntx","arc","pak","bundle","bytes","assets","resource","ress",
+        "bffnt","bfnt","bfres","bntx","arc","pak","ucas","utoc","bundle","bytes","assets","resource","ress",
         "tsv","yc","zst","xtx","tbl","fnt","sblarc","sbfarc","srsizetable","brfnt"};
     if(rel.empty()||rel.size()>620||rel.front()=='.'||rel.front()=='/'||rel.find("/.")!=string::npos||
        rel.find("//")!=string::npos||rel.find_first_of("\\:*?\"<>|")!=string::npos||

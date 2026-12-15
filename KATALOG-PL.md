@@ -1,4 +1,4 @@
-# Katalog NX Translate 0.5.0
+# Katalog NX Translate 0.5.1
 
 Zacznij od [formularza autora i instalatora](INSTALATOR-PL.md). Poniżej opisano katalog dostępny dla graczy.
 
