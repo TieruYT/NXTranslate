@@ -37,7 +37,7 @@ class Submission(unittest.TestCase):
         direct=catalog.parse(doc.encode())[0]
         direct.verify(self.pack)
         result=packages.prepare(dest,self.root,pack,inbox=True,row=direct)
-        self.assertEqual(result,self.root/"switch"/"NXTranslate"/"inbox"/TID)
+        self.assertTrue(result.samefile(self.root/"switch"/"NXTranslate"/"inbox"/TID))
         self.assertFalse((self.root/"atmosphere").exists())
         self.assertEqual((result/"romfs/Menu/text.msbt").read_bytes(),b"demo")
         self.assertIn(hashlib.sha256(b"demo").hexdigest(),(result/"nxt.txt").read_text())
