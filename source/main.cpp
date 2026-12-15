@@ -12,6 +12,7 @@
 #include <sys/stat.h>
 #include <vector>
 #include "bridge.hpp"
+#include "installer.hpp"
 
 using std::string;
 using std::vector;
@@ -41,7 +42,7 @@ string profile(u64 id){
 struct Game {
     u64 id;
     string name, version;
-    bool loaded = false, mod = false;
+    bool loaded = false, mod = false, ready = false, managed = false;
 };
 vector<Game> games;
 u64 host;
@@ -99,8 +100,12 @@ void refresh() {
     }
     if (profile(host)!="AUTO" && std::none_of(games.begin(),games.end(),[](auto& g){return g.id==host;}))
         games.push_back({host,hexid(host),""});
-    for(auto& g:games)g.mod=exists(content(g.id)+"romfs")||exists(content(g.id)+"ZeldaPL");
-    auto rank=[](const Game& g){return g.id==host?0:g.mod?1:2;};
+    for(auto& g:games){
+        g.mod=exists(content(g.id)+"romfs")||exists(content(g.id)+"ZeldaPL");
+        g.managed=g.mod&&exists(content(g.id)+"nxt.txt");
+        g.ready=exists(string(Home)+"/inbox/"+hexid(g.id)+"/nxt.txt");
+    }
+    auto rank=[](const Game& g){return g.id==host?0:g.ready?1:g.managed?2:g.mod?3:4;};
     std::stable_sort(games.begin(),games.end(),[&](auto& a,auto& b){return rank(a)<rank(b);});
     if (R_FAILED(nsStatus)) note="NS  0x"+hexid(nsStatus).substr(8);
 }
@@ -189,7 +194,7 @@ struct ScreenFrame {
 };
 void status(const string& label,const string& info,const string& more="",int pct=-1){
     ScreenFrame frame;
-    text(70,96,24,mint,"NX Translate     /     0.4.0");
+    text(70,96,24,mint,"NX Translate     /     0.5.0");
     text(70,225,34,white,label);
     text(70,310,26,muted,info);
     text(70,391,29,mint,more);
@@ -352,7 +357,7 @@ void renderScan(const string& title,bool timedOut){
     auto seconds=armTicksToNs(now-job.started)/1000000000;
     auto idle=armTicksToNs(now-info.tick)/1000000000;
     ScreenFrame frame;
-    text(70,84,24,mint,"NX Translate     /     0.4.0");
+    text(70,84,24,mint,"NX Translate     /     0.5.0");
     text(70,169,32,white,title);
     text(70,222,21,muted,games[pos].name,1120);
     text(70,307,25,white,tr("Ścieżki   ","Paths   ")+to_string(info.seen)+(job.quick?" / 6":"")+
@@ -522,7 +527,7 @@ string wifi(){
     char addr[32]={};
     inet_ntop(AF_INET,&server.sin_addr,addr,sizeof(addr));
     status(tr("Studio na PC   /   Odbierz Wi-Fi","PC Studio   /   Receive Wi-Fi"),
-           string("IP   ")+addr+"      /      120 s",tr("Studio 0.4.0   •   Wpisz tylko IP","Studio 0.4.0   •   Enter IP only"));
+           string("IP   ")+addr+"      /      120 s",tr("Studio 0.5.0   •   Wpisz tylko IP","Studio 0.5.0   •   Enter IP only"));
     u64 start=armGetSystemTick();
     while(armTicksToNs(armGetSystemTick()-start)<120000000000ULL){
         if(!proceed())return tr("Anulowano.","Cancelled.");
@@ -542,10 +547,11 @@ string wifi(){
         });
         sodium_memzero(random,sizeof(random));
         return ok?tr("Wysłano. Sprawdź zapis w Studio.","Sent. Check Studio."):
-                  tr("Przerwano. Spróbuj ponownie przez ZR ze Studio 0.4.0.","Stopped. Retry with ZR and Studio 0.4.0.");
+                  tr("Przerwano. Spróbuj ponownie przez ZR ze Studio 0.5.0.","Stopped. Retry with ZR and Studio 0.5.0.");
     }
     return tr("Czas minął. ZR otwiera nową sesję.","Expired. Use ZR for a new session.");
 }
+#include "installer_ui.hpp"
 void drawResults(){
     ScreenFrame frame;
     auto count=showAll?result.items.size():result.hits;
@@ -599,7 +605,7 @@ void draw() {
     ScreenFrame frame;
     box(44,34,8,36,mint);
     text(68,64,32,white,"NX Translate");
-    text(298,62,18,mint,"0.4.0   /   ALPHA");
+    text(298,62,18,mint,"0.5.0   /   ALPHA");
     text(917,60,18,muted,tr("TRYB LOKALNY    /    PL","LOCAL MODE    /    EN"));
     text(44,121,22,muted,tr("Biblioteka","Library")+"     "+to_string(games.size()));
     if(!games.empty()) {
@@ -611,7 +617,9 @@ void draw() {
             if(i==pos) box(44,top,5,70,mint);
             text(66,top+31,22,white,g.name,524);
             text(66,top+56,16,muted,hexid(g.id));
-            if(g.mod) text(425,top+56,16,mint,"SD   /   "+profile(g.id));
+            if(g.managed) text(425,top+56,16,mint,"NX   /   MOD");
+            else if(g.ready) text(425,top+56,16,amber,"INBOX");
+            else if(g.mod) text(425,top+56,16,mint,"SD   /   "+profile(g.id));
         }
         auto& g=games[pos];
         box(636,143,600,460,card);
@@ -642,8 +650,8 @@ void draw() {
     } else text(44,215,24,white,tr("Brak wpisów. Uruchom przez grę z R.","No records. Launch through a game with R."));
     text(44,645,20,amber,note);
     box(44,662,1192,1,card);
-    text(44,698,19,white,tr("↑ / ↓   Wybierz     ← / →   Strona     −   Biblioteka na SD     Y   Odśwież     L   English     +   Wyjdź",
-        "↑ / ↓   Select     ← / →   Page     −   Save library     Y   Refresh     L   Polski     +   Exit"));
+    text(44,698,19,white,tr("↑ / ↓   Wybierz     ← / →   Strona     −   Lista na SD     ZR   Instalator     Y   Odśwież     L   English     +   Wyjdź",
+        "↑ / ↓   Select     ← / →   Page     −   Save library     ZR   Installer     Y   Refresh     L   Polski     +   Exit"));
 }
 int main() {
     padConfigureInput(1,HidNpadStyleSet_NpadStandard);
@@ -675,7 +683,8 @@ int main() {
                 if(key&HidNpadButton_AnyRight) pos+=6;
                 if(key&HidNpadButton_AnyLeft) pos-=6;
                 pos=std::clamp(pos,0,int(games.size())-1);
-                if(key&HidNpadButton_X)startScan(true);
+                if(key&HidNpadButton_ZR)manageTranslation();
+                else if(key&HidNpadButton_X)startScan(true);
                 else if(key&HidNpadButton_A)startScan(false);
             }
         }

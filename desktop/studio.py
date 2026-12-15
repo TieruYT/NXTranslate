@@ -1,5 +1,7 @@
 """NX Translate Studio. Run with Python 3.13 or build with PyInstaller."""
 import sys
+import tempfile
+import submission
 import tkinter as tk
 from tkinter import ttk, filedialog as fd, messagebox as msg, simpledialog
 from concurrent.futures import ThreadPoolExecutor
@@ -28,7 +30,7 @@ class Studio:
         self.catalog_library = None
         self.catalog_origin = self.catalog_address = ""
         self.last_ip, self.last_folder = "", ""
-        root.title("NX Translate Studio   •   0.4.0")
+        root.title("NX Translate Studio   •   0.5.0")
         root.geometry("1140x760")
         root.minsize(1000, 690)
         root.configure(bg=PAPER)
@@ -86,7 +88,7 @@ class Studio:
         head = row(NAVY, 0)
         label(head, "  NX", fg="#6ae5c2", font=("Segoe UI", 18, "bold"), pady=12)
         label(head, "Translate Studio", fg="white", font=("Segoe UI", 16, "bold"))
-        label(head, "  0.4.0   /   ALPHA", fg="#a6c4d2", font=("Segoe UI", 9, "bold"))
+        label(head, "  0.5.0   /   ALPHA", fg="#a6c4d2", font=("Segoe UI", 9, "bold"))
         button(head, t("English", "Polski"), self.language, side="right")
         button(head, t("Odbierz Wi-Fi", "Receive Wi-Fi"), self.wireless, True, side="right")
         button(head, t("ZIP na SD / DBI", "ZIP to SD / DBI"), self.prepare_zip, side="right")
@@ -175,11 +177,45 @@ class Studio:
                 self.safe(lambda: done(task.result()))
         poll()
 
-    def prepare_zip(self, path=None, checked=None, row=None, parent=None):
+    def choose_target(self,parent,info):
+        t=self.t
+        dialog=tk.Toplevel(parent)
+        dialog.configure(bg=PAPER)
+        dialog.title("NX Translate")
+        dialog.transient(parent)
+        tk.Label(dialog,text=info,bg=PAPER,fg=INK,wraplength=620,justify="left",
+                 padx=22,pady=16).pack(anchor="w")
+        selection=[]
+        def pick(value):
+            selection.append(value)
+            dialog.destroy()
+        for value,text in ((True,t("Inbox • instaluj i wycofuj na Switchu przez ZR","Inbox • install and undo on Switch with ZR")),
+                           (False,t("Atmosphère • bezpośrednio, bez wycofania w aplikacji","Atmosphère • direct, no in-app undo")),
+                           (None,t("Anuluj","Cancel"))):
+            tk.Button(dialog,text=text,command=lambda v=value:pick(v),bg=TEAL if value else "#dce6ec",
+                      fg="white" if value else INK,relief="flat",font=("Segoe UI",10,"bold"),pady=7).pack(fill="x",padx=20,pady=(0,10))
+        dialog.grab_set()
+        dialog.wait_window()
+        if parent is not self.root:
+            parent.grab_set()
+        return selection[0] if selection else None
+
+    def prepare_zip(self, path=None, checked=None, row=None, parent=None, cache=None):
         t = self.t
         parent = parent or self.root
         path = path or fd.askopenfilename(parent=parent,filetypes=[("ZIP", "*.zip")])
         if not path:
+            return
+
+        if checked is None and str(path).lower().endswith(".submission.zip"):
+            cache=tempfile.TemporaryDirectory(prefix="nxt-install-")
+            def reviewed(result):
+                original,pack,entry=result
+                if entry.state(self.catalog_library) in ("missing","mod","mismatch"):
+                    raise ValueError(t("Sprawdź bibliotekę. Gra niedostępna, istniejący mod lub inna wersja.",
+                                       "Check your library. Missing game, existing mod or different version."))
+                self.prepare_zip(original,pack,entry,parent,cache)
+            self.run(lambda:submission.review(path,cache.name),reviewed)
             return
 
         def confirm(pack):
@@ -193,21 +229,28 @@ class Studio:
             if row:
                 info = (f"{row.author}   •   {row.language}   •   {row.release or '—'}\n{row.source}\n"
                         +t("Wersje gry","Game versions")+"   "+(", ".join(row.versions) or "—")+"\n\n"+info)
-            if not msg.askokcancel("NX Translate", info, parent=parent):
+            inbox=self.choose_target(parent,info)
+            if inbox is None:
                 return
             folder = fd.askdirectory(parent=parent,title=t("Folder dla DBI lub główny katalog SD","DBI folder or SD root"),mustexist=True)
             if not folder:
                 return
-            dest = Path(folder)/"atmosphere"/"contents"/pack.title
+            dest = Path(folder)/("switch/NXTranslate/inbox" if inbox else "atmosphere/contents")/pack.title
             if not msg.askyesno("NX Translate",t("Zapisać nowy katalog moda?","Write new mod folder?")+f"\n\n{dest}\n\n"
                                 +t("Istniejący katalog gry zablokuje zapis.","An existing game folder stops the operation."),parent=parent):
                 return
             def done(result):
                 self.status.config(text=str(result))
+                if inbox:
+                    msg.showinfo("NX Translate",str(result)+"\n\n"+t(
+                        "Przez DBI skopiuj folder z ID do SD Card/switch/NXTranslate/inbox/. Nie scalaj folderów. Zamknij grę. W bibliotece 0.5.0 wybierz grę i naciśnij ZR.",
+                        "For DBI copy the ID folder into SD Card/switch/NXTranslate/inbox/. Do not merge. Close the game. Select the game in the 0.5.0 library and press ZR."),parent=parent)
+                    return
                 msg.showinfo("NX Translate",t("Zapisano pliki RomFS.","RomFS files saved.")+f"\n{result}\n\n"
                     +t("Przy DBI skopiuj folder z ID do SD Card/atmosphere/contents tylko wtedy, gdy ID jeszcze tam nie ma.",
                        "For DBI copy the ID folder into SD Card/atmosphere/contents only if the ID is absent."),parent=parent)
-            self.run(lambda: packages.prepare(path,folder,pack),done)
+            self.run(lambda: packages.prepare(path,folder,pack,inbox=inbox,row=row),done,
+                     cleanup=cache.cleanup if cache else None)
         if checked is None:
             self.run(lambda: packages.preview(path),confirm)
         else:
@@ -228,7 +271,7 @@ class Studio:
         head.pack(fill="x")
         tk.Label(head, text=t("Odbierz ze Switcha", "Receive from Switch"), font=("Segoe UI", 16, "bold"),
                  bg=NAVY,fg="white").pack(side="left",padx=22,pady=14)
-        tk.Label(head, text="Wi-Fi    /    0.4.0", bg=NAVY,fg="#6ae5c2").pack(side="right",padx=22)
+        tk.Label(head, text="Wi-Fi    /    0.5.0", bg=NAVY,fg="#6ae5c2").pack(side="right",padx=22)
         card = tk.Frame(dialog, bg=PAPER)
         card.pack(padx=24,pady=18,fill="x")
         address = tk.StringVar(value=self.last_ip)

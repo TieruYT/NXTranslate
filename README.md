@@ -4,13 +4,13 @@
 
 Invited contributors work on branches in this repository. Private local clones are permitted for development under the license. Forks, mirrors and independent redistribution require separate permission. Keep translation packages and private signing material outside Git.
 
-**Switch 0.4.0 alpha · Studio 0.4.0** · Polish and English · [Instrukcja po polsku](START-PL.md)
+**Switch 0.5.0 alpha · Studio 0.5.0** · Polish and English · [Instrukcja po polsku](START-PL.md)
 
 NX Translate is a Switch homebrew library and a Windows editor for game messages. The console exports a small set of archives to the SD card. Studio reads the export or an existing Atmosphère translation ZIP. Manual editing works offline. Optional translation requests go directly from the desktop to Gemini or OpenAI.
 
-### Catalog in 0.4.0
+### Catalog in 0.5.0
 
-Open **Catalog** for 29 source links from [Bazarowe Spolszczenia](https://bazarowespolszczenia.pl/). No translation ZIPs ship with the project. Press **−** in the Switch library to export the local ID, version and mod folder snapshot. Copy `switch/NXTranslate/reports/library-*.txt` to the PC and load it in the catalog. Only three starter entries have a confirmed ID. Version matches are exact and use the supplied metadata.
+Open **Catalog** for 29 source links from [Bazarowe Spolszczenia](https://bazarowespolszczenia.pl/). No translation ZIPs ship with the project. Press **−** in the Switch library to export the local ID, version and mod folder snapshot. Copy `switch/NXTranslate/reports/library-*.txt` to the PC and load it in the catalog. 15 entries include a title ID. Check it against the actual ZIP before publication. Version matches are exact and use the supplied metadata.
 
 Studio can also read a trusted local catalog or fetch an Ed25519-signed catalog via HTTPS using an independently trusted publisher key. Online downloads require release metadata, a permission note and a SHA-256 digest. Verify all rights and package contents before distribution. The client cannot verify consent and does not prevent replay of a previously signed catalog. See [publisher instructions in Polish](KATALOG-PL.md). No public feed is configured.
 
@@ -26,17 +26,19 @@ Studio can also read a trusted local catalog or fetch an Ed25519-signed catalog 
 | Legacy of Kain Soul Reaver 1 & 2 Remastered | TXT | SR1, SR2 | JSON edits only |
 | Zelda Tears of the Kingdom | ZeldaPL / Mals | Scan and copy only | SARC.ZS files |
 
-Versions identify the reference packages. The console shows the display version reported by system metadata. It does not enforce version matching. The two MSBT profiles expect little-endian UTF-16 message tables. The language slot identifies a file path. A Polish mod can already occupy the English slot.
+Versions identify the reference packages. The console shows the display version reported by system metadata. The installer checks exact versions when the package declares them. The two MSBT profiles expect little-endian UTF-16 message tables. The language slot identifies a file path. A Polish mod can already occupy the English slot.
 
 ### First scan and local packages in 0.3.0
 
 Launch Sports while holding R, open NX Translate and check **Host game / Yes**. Choose **A** for the game. **X** in the library is for existing SD mods. **Y** in results writes a metadata-only text report to `switch/NXTranslate/reports/` even with zero matches. For the editor, keep the exported title ID folder name. Slots are hints. Actual Sports archives and font coverage still need verification.
 
-**ZIP to SD / DBI** prepares a single new RomFS tree from a trusted local ZIP. Check the ID and version against the author's release. Choose a mounted SD root or a fresh PC folder. The latter requires manually copying the ID directory to SD Card/atmosphere/contents via DBI. Never merge with an existing folder. Studio only checks the chosen local destination. It skips manual_html and emulator copies, rejects unsupported files in RomFS and refuses existing title directories. No download, account login or automatic updates.
+**ZIP to SD / DBI → Inbox** accepts a local mod ZIP or an author’s `*.submission.zip`. Prepare a fresh PC directory and copy the ID folder into `switch/NXTranslate/inbox/` via DBI, or choose the root of a mounted SD card. Close the target game. In the console library use **ZR** to preview, **A** to verify SHA-256 and move a single RomFS directory, or **B** to cancel. Use **ZR** again to return an unchanged install to Inbox. Never merge existing files. The direct Atmosphère option bypasses in-app rollback. Use trusted inputs only. A local manifest does not prove authorship.
+
+**Catalog → For authors** saves the original ZIP and release metadata together. Reopen to edit or submit a new version. Optional R2 upload requires an explicit confirmation and a short-lived URL for a private staging object. The maintainer reviews submissions before signing the catalog. See [installation and author workflow](INSTALATOR-PL.md). No hosting is provisioned.
 
 ### Wi-Fi pairing
 
-Use 0.4.0 on both devices for the expanded file types. Enter the Switch IP, choose a local destination, then compare the six digits on both screens. Only press **A** on the console if all digits match. Press **B** to cancel. No digits need to be typed. The confirmation expires after 60 seconds. Studio remembers the last successful IP and destination for this session. To connect to Switch builds 0.2.0–0.2.1, explicitly select legacy mode in Studio and enter the original 24 characters.
+Use 0.5.0 on both devices for the expanded file types. Enter the Switch IP, choose a local destination, then compare the six digits on both screens. Only press **A** on the console if all digits match. Press **B** to cancel. No digits need to be typed. The confirmation expires after 60 seconds. Studio remembers the last successful IP and destination for this session. To connect to Switch builds 0.2.0–0.2.1, explicitly select legacy mode in Studio and enter the original 24 characters.
 
 NXT3 uses ephemeral [libsodium crypto_kx](https://doc.libsodium.org/key_exchange) keys. The console commits to its public key and nonce prefix before receiving the desktop key. After reveal, the desktop verifies the commitment and sends a keyed proof. The two sides derive the number for visual comparison separately from the transfer key. Files are sent after console confirmation using SecretBox. This is a project-specific protocol without an independent security audit. Only use it on a trusted LAN.
 
@@ -88,7 +90,11 @@ On Linux with g++, libsodium-dev and PyNaCl, run the native sender and receiver 
 
 On Linux, run `python3 tests/frames.py` for the display regression. For scanner tests, use `g++ -std=c++20 -I source tests/scan.cpp -o /tmp/nxt-scan && /tmp/nxt-scan "$(mktemp -d)"`.
 
+For installer tests, use `g++ -std=c++20 -I source tests/installer.cpp -lsodium -o /tmp/nxt-installer && python3 tests/inbox.py /tmp/nxt-installer` with the Python dependencies installed. Use disposable fixtures only.
+
 ### Limits and next tests
+
+- The 0.5.0 installer still requires validation on physical Switch hardware.
 
 - Version 0.2.1 successfully transferred the Luigi mod on a physical Switch. The new comparison flow in 0.2.2 still requires a hardware test. Check the host ID, icon, display version, archive count and EU/US counts on a clean source.
 - Odyssey rebuilds use literal Yaz0 blocks. Files can be larger. An internal reopen checks every message. Runtime rendering, font support and loader compatibility remain unverified. Only changed message archives are generated. No fonts, textures, HTML manuals or automatic installation are included.

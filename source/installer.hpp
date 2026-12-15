@@ -1,0 +1,208 @@
+#pragma once
+#include <algorithm>
+#include <cerrno>
+#include <cstdint>
+#include <cstdio>
+#include <cctype>
+#include <dirent.h>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+#include <sys/stat.h>
+#include <sodium.h>
+
+namespace installer {
+using std::string;
+constexpr uint64_t MaxFile=512ULL*1024*1024, MaxTotal=2*MaxFile;
+struct File { string digest; uint64_t bytes; };
+struct Package {
+    string title, author, release, versions, language, source, zip;
+    std::map<string,File> files;
+    uint64_t bytes=0;
+};
+inline int info(const string& path,struct stat& st){
+#ifdef __SWITCH__
+    return stat(path.c_str(),&st);
+#else
+    return lstat(path.c_str(),&st);
+#endif
+}
+inline bool missing(const string& path){
+    struct stat st{};
+    return info(path,st)!=0 && errno==ENOENT;
+}
+inline bool directory(const string& path){
+    struct stat st{};
+    return !info(path,st)&&S_ISDIR(st.st_mode);
+}
+inline bool mkdirSafe(const string& path){
+    return directory(path)||(missing(path)&&mkdir(path.c_str(),0777)==0);
+}
+inline bool idValid(const string& id){
+    return id.size()==16&&id.starts_with("0100")&&id.ends_with("000")&&id>="0100000000010000"&&
+           id.find_first_not_of("0123456789ABCDEF")==string::npos;
+}
+inline bool hashValid(const string& value){
+    return value.size()==64 && value.find_first_not_of("0123456789abcdef")==string::npos;
+}
+inline bool number(const string& s,uint64_t& n){
+    if(s.empty()||s.size()>10||s.find_first_not_of("0123456789")!=string::npos)return false;
+    n=0;
+    for(char c:s)n=n*10+c-'0';
+    return true;
+}
+inline bool asset(string rel){
+    static const std::set<string> types={"msbt","msbp","sarc","szs","bea","dict","data","dat","bin",
+        "txt","json","csv","xml","locres","po","mo","srt","vtt","pack","zs","zstd","otf","ttf",
+        "bffnt","bfnt","bfres","bntx","arc","pak","bundle","bytes","assets","resource","ress",
+        "tsv","yc","zst","xtx","tbl","fnt","sblarc","sbfarc","srsizetable","brfnt"};
+    if(rel.empty()||rel.size()>620||rel.front()=='.'||rel.front()=='/'||rel.find("/.")!=string::npos||
+       rel.find("//")!=string::npos||rel.find_first_of("\\:*?\"<>|")!=string::npos||
+       std::count(rel.begin(),rel.end(),'/')>35)return false;
+    for(unsigned char c:rel)if(c<32||c==127)return false;
+    auto dot=rel.rfind('.');
+    if(dot==string::npos)return false;
+    auto ext=rel.substr(dot+1);
+    for(char& c:ext)c=std::tolower(static_cast<unsigned char>(c));
+    return types.count(ext);
+}
+inline bool supports(const Package& p,const string& version){
+    if(p.versions=="-")return true;
+    return !version.empty()&&version.find(',')==string::npos&&
+        (","+p.versions+",").find(","+version+",")!=string::npos;
+}
+inline bool parse(const string& folder,const string& id,Package& p){
+    const string file=folder+"/nxt.txt";
+    struct stat st{};
+    if(!idValid(id)||!directory(folder)||info(file,st)||!S_ISREG(st.st_mode)||
+       st.st_size<1||st.st_size>3*1024*1024)return false;
+    FILE* f=fopen(file.c_str(),"rb");
+    if(!f)return false;
+    string data(size_t(st.st_size),'\0');
+    bool ok=fread(data.data(),1,data.size(),f)==data.size();
+    fclose(f);
+    if(!ok||data.find('\0')!=string::npos)return false;
+    size_t cursor=0;
+    auto line=[&]()->string{
+        auto end=data.find('\n',cursor);
+        if(end==string::npos||end-cursor>2048)return {};
+        string s=data.substr(cursor,end-cursor);
+        cursor=end+1;
+        return s;
+    };
+    if(line()!="NXT-ROMFS-1"||line()!=id)return false;
+    p={};
+    p.title=id;p.author=line();p.release=line();p.versions=line();p.language=line();p.source=line();p.zip=line();
+    for(auto field:{p.author,p.release,p.versions,p.language,p.source}){
+        if(field.empty())return false;
+        for(unsigned char c:field)if(c<32||c==127)return false;
+    }
+    uint64_t count=0,total=0;
+    if(!hashValid(p.zip)||!number(line(),count)||!count||count>4096||
+       !number(line(),p.bytes)||!p.bytes||p.bytes>MaxTotal)return false;
+    for(size_t i=0;i<count;++i){
+        auto s=line();
+        auto a=s.find('\t'),b=s.rfind('\t');
+        if(a!=64||b<=a)return false;
+        auto name=s.substr(b+1),digest=s.substr(0,a);
+        uint64_t bytes;
+        if(!hashValid(digest)||!number(s.substr(a+1,b-a-1),bytes)||bytes>MaxFile||!asset(name)||
+           !p.files.emplace(name,File{digest,bytes}).second)return false;
+        total+=bytes;
+    }
+    return cursor==data.size()&&total==p.bytes;
+}
+
+// Verify the actual tree, including unexpected files outside romfs.
+// A move is allowed only after the entire directory matches the manifest.
+template<class Report>
+bool verify(const string& folder,const Package& p,Report progress){
+    if(sodium_init()<0)return false;
+    std::vector<string> todo={""};
+    uint64_t bytes=0;
+    size_t files=0,visited=0;
+    bool marker=false;
+    std::vector<unsigned char> buffer(65536);
+    while(!todo.empty()){
+        auto dir=todo.back();todo.pop_back();
+        string root=dir.empty()?folder:folder+"/"+dir;
+        if(!directory(root)||!progress(bytes))return false;
+        DIR* d=opendir(root.c_str());
+        if(!d)return false;
+        std::vector<string> leaves;
+        bool ok=true;
+        while(true){
+            errno=0;
+            auto* entry=readdir(d);
+            if(!entry){if(errno&&errno!=ENOENT)ok=false;break;}
+            string leaf=entry->d_name;
+            if(leaf=="."||leaf=="..")continue;
+            if(++visited>20000||leaf.empty()||leaf.front()=='.'||leaf.find_first_of("\\/:")!=string::npos){
+                ok=false;break;
+            }
+            leaves.push_back(leaf);
+        }
+        closedir(d);
+        if(!ok||leaves.empty())return false;
+        for(const auto& leaf:leaves){
+            string rel=dir.empty()?leaf:dir+"/"+leaf;
+            string path=folder+"/"+rel;
+            struct stat st{};
+            if(info(path,st))return false;
+            if(dir.empty()&&leaf=="nxt.txt"&&S_ISREG(st.st_mode)){marker=true;continue;}
+            if(S_ISDIR(st.st_mode)){
+                if(rel!="romfs"){
+                    if(!rel.starts_with("romfs/"))return false;
+                    string prefix=rel.substr(6)+"/";
+                    auto it=p.files.lower_bound(prefix);
+                    if(it==p.files.end()||!it->first.starts_with(prefix))return false;
+                }
+                todo.push_back(rel);
+                continue;
+            }
+            if(!S_ISREG(st.st_mode)||!rel.starts_with("romfs/"))return false;
+            auto it=p.files.find(rel.substr(6));
+            if(it==p.files.end()||uint64_t(st.st_size)!=it->second.bytes)return false;
+            FILE* f=fopen(path.c_str(),"rb");
+            if(!f)return false;
+            crypto_hash_sha256_state h;
+            crypto_hash_sha256_init(&h);
+            uint64_t n=0;
+            while(auto got=fread(buffer.data(),1,buffer.size(),f)){
+                n+=got;bytes+=got;
+                if(n>it->second.bytes||!progress(bytes)){ok=false;break;}
+                crypto_hash_sha256_update(&h,buffer.data(),got);
+            }
+            if(ferror(f))ok=false;
+            fclose(f);
+            if(!ok||n!=it->second.bytes)return false;
+            unsigned char hash[32];char hex[65];
+            crypto_hash_sha256_final(&h,hash);
+            if(it->second.digest!=sodium_bin2hex(hex,sizeof(hex),hash,sizeof(hash)))return false;
+            ++files;
+        }
+    }
+    return marker&&files==p.files.size()&&bytes==p.bytes;
+}
+enum class Result { Success, Conflict, Version, Invalid, Storage };
+template<class Report>
+Result movePackage(const string& sd,const string& id,const string& version,bool undo,
+                   const string& expectedDigest,Report progress){
+    if(!idValid(id))return Result::Invalid;
+    string inbox=sd+"/switch/NXTranslate/inbox",mods=sd+"/atmosphere/contents";
+    string from=(undo?mods:inbox)+"/"+id,to=(undo?inbox:mods)+"/"+id;
+    Package p;
+    if(!parse(from,id,p)||p.zip!=expectedDigest)return Result::Invalid;
+    if(!undo&&!supports(p,version))return Result::Version;
+    if(!missing(to))return Result::Conflict;
+    if(!verify(from,p,progress)||!progress(p.bytes))return Result::Invalid;
+    if(undo){
+        if(!mkdirSafe(sd+"/switch")||!mkdirSafe(sd+"/switch/NXTranslate")||!mkdirSafe(inbox))
+            return Result::Storage;
+    }else if(!mkdirSafe(sd+"/atmosphere")||!mkdirSafe(mods))return Result::Storage;
+    if(!missing(to))return Result::Conflict;
+    // One same-volume rename. Never delete or overwrite another title directory.
+    return rename(from.c_str(),to.c_str())==0?Result::Success:Result::Storage;
+}
+}

@@ -23,7 +23,7 @@ using std::vector;
 using std::to_string;
 using u32=uint32_t;
 using u64=uint64_t;
-struct Game {u64 id;string name,version;bool loaded=false,mod=true;};
+struct Game {u64 id;string name,version;bool loaded=false,mod=true,ready=false,managed=false;};
 vector<Game> games={{1,"Luigi","1.0"}};
 vector<u32> cover;
 int pos=0, indexRow=0;

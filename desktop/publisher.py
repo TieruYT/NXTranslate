@@ -6,6 +6,8 @@ import json
 from nacl.signing import SigningKey
 import catalog
 import packages
+import tempfile
+import submission
 
 
 def main():
@@ -15,10 +17,47 @@ def main():
     keygen.add_argument("seed",type=Path)
     inspect = tasks.add_parser("inspect",help="Inspect one or more local ZIPs")
     inspect.add_argument("zips",nargs="+",type=Path)
+    review = tasks.add_parser("review",help="Verify one submission and unpack into a new private directory")
+    review.add_argument("submission",type=Path)
+    review.add_argument("destination",type=Path)
+    review.add_argument("--url",help="Permanent HTTPS address of the reviewed mod ZIP")
+    merge = tasks.add_parser("merge",help="Combine selected catalog entries without signing them")
+    merge.add_argument("output",type=Path)
+    merge.add_argument("inputs",nargs="+",type=Path)
     sign = tasks.add_parser("sign",help="Validate catalog and sign its exact bytes")
     sign.add_argument("seed",type=Path)
     sign.add_argument("catalog",type=Path)
     args = parser.parse_args()
+    if args.action=="review":
+        if args.destination.exists():
+            parser.error("Choose a new directory")
+        with tempfile.TemporaryDirectory(dir=args.destination.parent) as temp:
+            tree=Path(temp)/"review"
+            tree.mkdir()
+            _,p,row=submission.review(args.submission,tree)
+            if args.url:
+                (tree/"entry.json").write_text(submission.approved_entry(row,args.url),encoding="utf-8")
+            from dataclasses import asdict
+            (tree/"metadata.json").write_text(json.dumps(asdict(row),indent=2,ensure_ascii=False),encoding="utf-8")
+            tree.rename(args.destination)
+            print(row.title_id,row.sha256,len(p.paths),"RomFS files,",p.ignored,"skipped")
+        return
+    if args.action=="merge":
+        from dataclasses import asdict
+        rows={}
+        for path in args.inputs:
+            for row in catalog.read_local(path):
+                key=(row.title_id or row.source,row.language,row.author)
+                if key in rows and rows[key].download:
+                    parser.error("Conflicting direct downloads. Select one release per author and game.")
+                rows[key]=row
+        raw=json.dumps(dict(format="nxt-catalog-1",entries=[asdict(r) for r in rows.values()]),
+                       ensure_ascii=False,indent=2).encode("utf-8")
+        catalog.parse(raw)
+        with args.output.open("xb") as file:
+            file.write(raw)
+        print(len(rows),"entries")
+        return
     if args.action=="inspect":
         for path in args.zips:
             p=packages.preview(path)

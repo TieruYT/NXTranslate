@@ -1,0 +1,51 @@
+// Run only on a fresh synthetic SD root prepared by tests/inbox.py.
+#include "installer.hpp"
+#include <cassert>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+
+namespace fs=std::filesystem;
+using installer::Result;
+int main(int argc,char** argv){
+    assert(argc==3);
+    std::string root=argv[1],id=argv[2];
+    fs::path ready=root+"/switch/NXTranslate/inbox/"+id,live=root+"/atmosphere/contents/"+id;
+    installer::Package pack;
+    assert(installer::parse(ready.string(),id,pack));
+    assert(!installer::asset("../bad.txt")&&!installer::asset("a/../bad.txt")&&!installer::asset("a.exe"));
+    auto run=[&](bool undo,bool cancel=false){
+        return installer::movePackage(root,id,"1.0.0",undo,pack.zip,[&](uint64_t n){return !cancel||n==0;});
+    };
+    auto ok=[](uint64_t){return true;};
+    assert(installer::movePackage(root,id,"1.0.1",false,pack.zip,ok)==Result::Version);
+    assert(run(false,true)==Result::Invalid);
+    assert(fs::exists(ready)&&!fs::exists(live));
+    fs::create_directories(live/"cheats");
+    assert(run(false)==Result::Conflict);
+    fs::rename(live,live.parent_path()/"other-user-content");
+    fs::create_directories(ready/"exefs");
+    std::ofstream(ready/"exefs"/"main")<<"ignore";
+    assert(run(false)==Result::Invalid);
+    fs::rename(ready/"exefs",ready.parent_path()/"extra");
+    assert(run(false)==Result::Success);
+    assert(fs::exists(live)&&!fs::exists(ready));
+    fs::path file=live/"romfs"/pack.files.begin()->first;
+    fs::rename(file,live.parent_path()/"saved");
+    assert(run(true)==Result::Invalid);
+    std::ofstream(file)<<"bad";
+    assert(run(true)==Result::Invalid);
+    fs::rename(file,live.parent_path()/"broken");
+    fs::rename(live.parent_path()/"saved",file);
+    std::ofstream(live/"romfs"/"extra.txt")<<"other mod";
+    assert(run(true)==Result::Invalid);
+    fs::rename(live/"romfs"/"extra.txt",live.parent_path()/"extra.txt");
+    fs::create_directories(ready);
+    assert(run(true)==Result::Conflict);
+    fs::rename(ready,ready.parent_path()/"other");
+    assert(run(true)==Result::Success);
+    assert(fs::exists(ready)&&!fs::exists(live));
+    assert(installer::verify(ready.string(),pack,ok));
+    assert(fs::is_directory(live.parent_path()/"other-user-content"/"cheats"));
+    std::cout<<id<<" : "<<pack.files.size()<<" files, "<<pack.bytes<<" bytes. Install, cancel, conflict and rollback OK\n";
+}

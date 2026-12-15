@@ -1,4 +1,6 @@
-# Katalog NX Translate 0.4.0
+# Katalog NX Translate 0.5.0
+
+Zacznij od [formularza autora i instalatora](INSTALATOR-PL.md). Poniżej opisano katalog dostępny dla graczy.
 
 ## Jak zbierać paczki
 
@@ -44,7 +46,7 @@ Poniższy szablon ilustruje wariant z pobieraniem. Zastąp przykładowe dane rze
 }
 ```
 
-Studio obsługuje zwykły ZIP z jednym katalogiem gry `[switch/]atmosphere/contents/<ID>/romfs/`. Limit wynosi 512 MiB dla archiwum i łącznie dla rozpakowanych plików, 128 MiB na plik i 4096 plików RomFS. Wersja 0.4.0 nie obsługuje w tym trybie instalatorów, dodatków exefs, manual_html ani paczek wymagających łączenia z wcześniejszym modem. W takim przypadku użyj odnośnika i instrukcji autora.
+Studio rozpoznaje m.in. `[switch/]atmosphere/contents/<ID>/romfs/` i `<ID>/<nazwa>/romfs/`. Obsługuje jedną grę i jeden wariant RomFS, do 512 MiB na ZIP i na pojedynczy plik, 1 GiB łącznie po rozpakowaniu i do 4096 plików RomFS. Pomija m.in. manual_html i warianty emulatora. Dla modów wymagających ExeFS, loadera lub łączenia plików pozostaw opis i instrukcję autora.
 
 ## Narzędzie dla wydawcy
 

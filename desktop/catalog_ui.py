@@ -7,6 +7,7 @@ from tkinter import ttk, filedialog as fd, messagebox as msg, simpledialog
 import webbrowser
 
 import catalog
+from author_ui import AuthorForm
 import packages
 
 
@@ -45,6 +46,7 @@ class CatalogView:
         button(top,t("Katalog online","Online catalog"),self.remote,True)
         button(top,t("Otwórz JSON","Open JSON"),self.local)
         button(top,t("Wbudowany","Built-in"),lambda:self.loaded(catalog.read_local(),""))
+        button(top,t("Dla autorów","For authors"),lambda:AuthorForm(studio,win))
         search=bar()
         tk.Label(search,text=t("Gra, autor, język lub ID","Game, author, language or ID"),bg=search["bg"]).pack(side="left")
         entry=ttk.Entry(search,textvariable=self.query,width=26)
@@ -95,7 +97,9 @@ class CatalogView:
             if q not in " ".join((row.game,row.language,row.author,row.title_id)).casefold():
                 continue
             self.tree.insert("","end",iid=str(i),values=(row.game,row.language,row.author,
-                row.release or t("Źródło","Link"),states[row.state(lib)]))
+                row.release or t("Źródło","Link"),states[row.state(lib)]+
+                (t(" • inna wersja"," • version differs") if row.state(lib)=="mod" and row.versions
+                 and lib[row.title_id][0] and lib[row.title_id][0] not in row.versions else "")))
         ids=self.tree.get_children()
         if ids:
             self.tree.selection_set(ids[0])

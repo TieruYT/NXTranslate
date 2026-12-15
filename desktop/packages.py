@@ -5,16 +5,20 @@ import os
 from pathlib import Path
 import re
 import stat
+import shutil
 import tempfile
 import zipfile
 
 from formats import check
 
 LIMIT = 512 * 1024 * 1024
+UNPACKED = 1024 * 1024 * 1024
+TID = r"0100[0-9A-Fa-f]{9}000"
 ASSETS = {".msbt", ".msbp", ".sarc", ".szs", ".bea", ".dict", ".data", ".dat", ".bin",
           ".txt", ".json", ".csv", ".xml", ".locres", ".po", ".mo", ".srt", ".vtt",
           ".pack", ".zs", ".zstd", ".otf", ".ttf", ".bffnt", ".bfnt", ".bfres", ".bntx",
-          ".arc", ".pak", ".bundle", ".bytes", ".assets", ".resource", ".ress", ".tsv"}
+          ".arc", ".pak", ".bundle", ".bytes", ".assets", ".resource", ".ress", ".tsv",
+          ".yc", ".zst", ".xtx", ".tbl", ".fnt", ".sblarc", ".sbfarc", ".srsizetable", ".brfnt"}
 
 
 @dataclass(frozen=True)
@@ -31,6 +35,7 @@ def inspect(stream, archive):
     check(len(entries) <= 12000)
     seen, titles, files = set(), set(), []
     ignored = total = 0
+    roots = set()
     for entry in entries:
         name = entry.orig_filename
         parts = name.removesuffix("/").split("/")
@@ -45,26 +50,36 @@ def inspect(stream, archive):
         if entry.is_dir():
             continue
         check(mode != stat.S_IFDIR)
-        if parts[0].lower()=="switch":
+        # Select one console layout. Never merge alternate editions or emulator trees.
+        if parts[0].lower() in ("switch","wersja_konsola"):
             parts = parts[1:]
-        if not parts or parts[0].lower()!="atmosphere":
+        if parts and parts[0].lower()=="atmosphere":
+            check(len(parts)>=5 and parts[1].lower()=="contents" and re.fullmatch(TID,parts[2]),
+                  "Nieobsługiwany katalog Atmosphère / Unsupported Atmosphère tree")
+            tid,section,tail = parts[2],parts[3].lower(),parts[4:]
+        elif parts and re.fullmatch(TID,parts[0]):
+            check(len(parts)>=3)
+            tid=parts[0]
+            idx=1 if parts[1].lower() in ("romfs","exefs","zeldapl","trailspl") else 2
+            section,tail=parts[idx].lower(),parts[idx+1:]
+        else:
             ignored += 1
             continue
-        check(len(parts)>=5 and parts[1].lower()=="contents" and
-              re.fullmatch("0100[0-9A-Fa-f]{9}000",parts[2]) and int(parts[2],16)>=0x0100000000010000,
-              "Nieobsługiwany katalog Atmosphère / Unsupported Atmosphère tree")
-        titles.add(parts[2].upper())
+        check(int(tid,16)>=0x0100000000010000)
+        titles.add(tid.upper())
         check(len(titles)==1, "Wiele gier w ZIP / Multiple title IDs")
-        if parts[3].lower()=="manual_html":
+        if section=="manual_html":
             ignored += 1
             continue
-        check(parts[3].lower()=="romfs" and Path(parts[-1]).suffix.lower() in ASSETS,
-              "Nieobsługiwany plik / Unsupported file • "+name)
-        relative = "/".join(parts[4:])
-        check(relative.casefold() not in seen and entry.file_size <= 128*1024*1024)
+        check(section=="romfs" and tail and Path(tail[-1]).suffix.lower() in ASSETS,
+              "Tylko dane RomFS / Only RomFS data • "+name)
+        relative = "/".join(tail)
+        roots.add(name[:-len(relative)].casefold())
+        check(len(roots)==1,"Kilka wariantów RomFS / Multiple RomFS variants")
+        check(relative.casefold() not in seen and entry.file_size <= LIMIT)
         seen.add(relative.casefold())
         total += entry.file_size
-        check(total<=LIMIT and len(files)<4096)
+        check(total<=UNPACKED and len(files)<4096)
         files.append((name,relative,entry.file_size))
     check(files and total, "Brak plików Atmosphère/romfs / No Atmosphère RomFS assets")
     stream.seek(0)
@@ -78,13 +93,49 @@ def preview(path):
             return inspect(stream,archive)
 
 
-def prepare(path, root, expected):
+def validate_payload(path,expected):
+    """Check all selected data before an author submits the original ZIP."""
+    with open(path,"rb") as stream, zipfile.ZipFile(stream) as archive:
+        check(inspect(stream,archive)==expected, "ZIP changed / ZIP uległ zmianie")
+        for name,_,size in expected.paths:
+            with archive.open(name) as src:
+                n=0
+                while chunk:=src.read(262144):
+                    n+=len(chunk)
+                check(n==size)
+    return expected
+
+
+def manifest(pack,row,records):
+    if row:
+        row.verify(pack)
+    fields=[row.author if row else "-",row.release if row and row.release else "-",
+            ",".join(row.versions) if row and row.versions else "-",
+            row.language if row else "-",row.source if row else "-"]
+    check(all(v.isprintable() and len(v.encode("utf-8"))<=2048 for v in fields))
+    if row:
+        check(all(re.fullmatch(r"[a-zA-Z0-9.+_-]{1,32}",v) and v!="-" for v in row.versions),
+              "Wymagane dokładne wersje / Exact game versions required")
+    header=["NXT-ROMFS-1",pack.title,*fields,pack.sha256,str(len(records)),str(pack.size)]
+    return ("\n".join(header+records)+"\n").encode("utf-8")
+
+
+def prepare(path, root, expected, *, inbox=False, row=None):
     root = Path(root).resolve(strict=True)
+    if row:
+        row.verify(expected)
+    if inbox:
+        check(all(len(rel.encode("utf-8"))<=620 and "\x7f" not in rel for _,rel,_ in expected.paths))
+        # The console verifies at most 20,000 files and directories including nxt.txt.
+        parents={p for _,rel,_ in expected.paths for p in Path(rel).parents}
+        check(len(parents)+len(expected.paths)+1<=20000)
+    check(shutil.disk_usage(root).free>=expected.size+4*1024*1024,
+          "Za mało miejsca / Not enough free space")
     with open(path,"rb") as stream, zipfile.ZipFile(stream) as archive:
         check(os.fstat(stream.fileno()).st_size <= LIMIT and inspect(stream,archive)==expected,
               "ZIP uległ zmianie / ZIP changed")
         parent = root
-        for leaf in ("atmosphere","contents"):
+        for leaf in (("switch","NXTranslate","inbox") if inbox else ("atmosphere","contents")):
             parent /= leaf
             check(not parent.is_symlink() and not getattr(parent,"is_junction",lambda: False)())
             parent.mkdir(exist_ok=True)
@@ -93,14 +144,21 @@ def prepare(path, root, expected):
               "Folder gry już istnieje. Zapis zatrzymany. / Existing game folder. Stopped.")
         with tempfile.TemporaryDirectory(dir=parent,prefix="nxt-") as temp:
             tree = Path(temp)/expected.title
+            records=[]
             for name,relative,size in expected.paths:
+                digest=hashlib.sha256()
                 out = tree/"romfs"/relative
                 out.parent.mkdir(parents=True,exist_ok=True)
                 with archive.open(name) as src, out.open("xb") as dst:
                     while chunk := src.read(65536):
                         check(dst.tell()+len(chunk)<=size)
                         dst.write(chunk)
+                        digest.update(chunk)
                     check(dst.tell()==size)
+                if inbox:
+                    records.append(f"{digest.hexdigest()}\t{size}\t{relative}")
+            if inbox:
+                (tree/"nxt.txt").write_bytes(manifest(expected,row,records))
             check(not os.path.lexists(dest))
             tree.rename(dest)
         return dest
