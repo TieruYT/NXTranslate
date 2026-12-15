@@ -1,0 +1,58 @@
+NX Translate Private Development License
+Version 1.0
+
+This license applies to the original NX Translate code, tests and documentation.
+The project is administered by GitHub user TieruYT. The respective rights
+holders retain ownership of their work. All rights not expressly granted are
+reserved.
+
+1. Private development
+
+An individual who has been invited by the project owner, accepts these terms
+and holds current access to the official private NX Translate repository may,
+worldwide, without payment and on a non-exclusive basis, do the following
+solely to develop and test NX Translate for this project.
+
+- Make private local working clones and necessary backups on devices under
+  that individual's control.
+- Read, run, debug, compile, reproduce, translate, modify and adapt the code
+  and documentation, including creating and testing builds on local devices.
+- Push changes to branches of the official private repository, submit pull
+  requests there and share changes and builds with authorized project members
+  through that repository and its private build system.
+
+2. No forks or redistribution
+
+A local working clone under section 1 is permitted. You may not create a
+GitHub fork, mirror the repository, upload it to another remote, maintain
+a separate derivative project, or redistribute or publish the project or
+modified versions, in source or binary form, without separate written
+permission from the relevant rights holders. Keep non-public project
+materials confidential. Do not grant others access or sublicense the work.
+
+3. Contributions
+
+You retain ownership of your original contributions. For each contribution
+you intentionally submit under these terms, you grant the project owner
+and authorized project members a non-exclusive, worldwide, royalty-free
+license to reproduce, run, modify, translate, adapt, combine, compile, test
+and share it within this private project as described in section 1. This
+grant covers continued private project development after you leave.
+Submit only work you are entitled to license. Public distribution of a
+contribution requires a separate legal basis or permission.
+
+4. End of access
+
+Your permission to work with the project ends when your access is withdrawn
+or you leave. Stop using the private materials and remove your working copies
+and backups, except as required by law. Confidentiality and restrictions on
+redistribution continue for non-public material. This does not limit rights
+you already hold independently over your own work.
+
+5. Scope and mandatory rights
+
+Third-party components remain subject to their own terms. This license grants
+no rights to games, translations, fonts, artwork, linked files or trademarks
+belonging to others. Nothing here restricts rights that applicable law does
+not allow the parties to exclude, or changes the terms applicable to GitHub
+as a hosting provider.

@@ -1,0 +1,35 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/frames.py
+      - run: g++ -std=c++20 -I source tests/scan.cpp -o /tmp/nxt-scan && /tmp/nxt-scan "$(mktemp -d)"
+  switch:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64@sha256:1fc388c3a0d34bd2045a6dadcb1020e069d5f876a187fd705de14b4440c00282
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -j2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NXTranslate-switch
+          path: build/NXTranslate.nro
+  studio:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r requirements.txt pyinstaller==6.22.3
+      - run: python -m unittest discover -s tests -v
+      - run: python -m PyInstaller --onefile --hidden-import _cffi_backend --windowed --add-data "desktop/catalog.json:." --name NXTranslateStudio desktop/studio.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NXTranslate-windows
+          path: dist/NXTranslateStudio.exe

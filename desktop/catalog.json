@@ -1,0 +1,185 @@
+{
+  "format": "nxt-catalog-1",
+  "entries": [
+    {
+      "game": "Astral Chain",
+      "language": "pl",
+      "author": ".niux",
+      "source": "https://bazarowespolszczenia.pl/gra/astral_chain"
+    },
+    {
+      "game": "Bluey's Quest for the Gold Pen",
+      "language": "pl",
+      "author": "kofii12345",
+      "source": "https://bazarowespolszczenia.pl/gra/bluey_s_quest_for_the_gold_pen"
+    },
+    {
+      "game": "Bye Sweet Carole",
+      "language": "pl",
+      "author": "kofii12345",
+      "source": "https://bazarowespolszczenia.pl/gra/bye_sweet_carole"
+    },
+    {
+      "game": "Cabernet",
+      "language": "pl",
+      "author": "kofii12345",
+      "source": "https://bazarowespolszczenia.pl/gra/cabernet"
+    },
+    {
+      "game": "Chained Echoes",
+      "language": "pl",
+      "author": "kofii12345",
+      "source": "https://bazarowespolszczenia.pl/gra/chained_echoes"
+    },
+    {
+      "game": "Dragon Quest XI S",
+      "language": "pl",
+      "author": ".niux",
+      "source": "https://bazarowespolszczenia.pl/gra/dragon_quest_xi_s"
+    },
+    {
+      "game": "Final Fantasy Resonance [PORT]",
+      "language": "pl",
+      "author": "pogo_pierrot",
+      "source": "https://bazarowespolszczenia.pl/gra/final_fantasy_resonance_port"
+    },
+    {
+      "game": "Fire Emblem: Three Houses",
+      "language": "pl",
+      "author": ".niux",
+      "source": "https://bazarowespolszczenia.pl/gra/fire_emblem_three_houses"
+    },
+    {
+      "game": "Game Center CX Arino's Challenge 1+2 Replay",
+      "language": "pl",
+      "author": "kofii12345",
+      "source": "https://bazarowespolszczenia.pl/gra/game_center_cx_arino_s_challenge_1_2_replay"
+    },
+    {
+      "game": "Inscryption",
+      "language": "pl",
+      "author": "kofii12345",
+      "source": "https://bazarowespolszczenia.pl/gra/inscryption"
+    },
+    {
+      "game": "Luigi's Mansion 2 HD",
+      "language": "pl",
+      "author": "pogo_pierrot",
+      "source": "https://bazarowespolszczenia.pl/gra/luigi_mansion_2_hd",
+      "title_id": "010048701995E000"
+    },
+    {
+      "game": "Luigi's Mansion 3",
+      "language": "pl",
+      "author": "oktopoganini",
+      "source": "https://bazarowespolszczenia.pl/gra/luigi_mansion_3"
+    },
+    {
+      "game": "Mario + Rabbids Kingdom Battle",
+      "language": "pl",
+      "author": "oktopoganini",
+      "source": "https://bazarowespolszczenia.pl/gra/mario_rabbids_kingdom_battle"
+    },
+    {
+      "game": "Mario + Rabbids Sparks of Hope",
+      "language": "pl",
+      "author": "oktopoganini",
+      "source": "https://bazarowespolszczenia.pl/gra/mario_rabbids_sparks_of_hope"
+    },
+    {
+      "game": "Mina the Hollower",
+      "language": "pl",
+      "author": "kofii12345",
+      "source": "https://bazarowespolszczenia.pl/gra/mina_the_hollower"
+    },
+    {
+      "game": "Octopath Traveler II",
+      "language": "pl",
+      "author": "kofii12345",
+      "source": "https://bazarowespolszczenia.pl/gra/octopath_traveler_ii"
+    },
+    {
+      "game": "Paper Mario: The Thousand-Year Door",
+      "language": "pl",
+      "author": "oktopoganini",
+      "source": "https://bazarowespolszczenia.pl/gra/paper_mario_the_thousand_year_door"
+    },
+    {
+      "game": "Professor Layton and the New World of Steam",
+      "language": "pl",
+      "author": "kofii12345",
+      "source": "https://bazarowespolszczenia.pl/gra/professor_layton_and_the_new_world_of_steam"
+    },
+    {
+      "game": "Signalis",
+      "language": "pl",
+      "author": "kofii12345",
+      "source": "https://bazarowespolszczenia.pl/gra/signalis"
+    },
+    {
+      "game": "Super Mario Odyssey",
+      "language": "pl",
+      "author": "pogo_pierrot",
+      "source": "https://bazarowespolszczenia.pl/gra/super_mario_odyssey",
+      "title_id": "0100000000010000",
+      "versions": [
+        "1.4.1"
+      ]
+    },
+    {
+      "game": "The House in Fata Morgana",
+      "language": "pl",
+      "author": "kofii12345",
+      "source": "https://bazarowespolszczenia.pl/gra/the_house_in_fata_morgana"
+    },
+    {
+      "game": "The Legend of Zelda: Breath of the Wild",
+      "language": "pl",
+      "author": "pogo_pierrot",
+      "source": "https://bazarowespolszczenia.pl/gra/zelda_breath_of_the_wild"
+    },
+    {
+      "game": "The Legend of Zelda: Echoes of Wisdom",
+      "language": "pl",
+      "author": "oktopoganini",
+      "source": "https://bazarowespolszczenia.pl/gra/the_legend_of_zelda_echoes_of_wisdom"
+    },
+    {
+      "game": "The Legend of Zelda: Link's Awakening",
+      "language": "pl",
+      "author": "oktopoganini",
+      "source": "https://bazarowespolszczenia.pl/gra/the_legend_of_zelda_links_awakening"
+    },
+    {
+      "game": "The Legend of Zelda: Skyward Sword HD",
+      "language": "pl",
+      "author": "oktopoganini",
+      "source": "https://bazarowespolszczenia.pl/gra/zelda_skyward_sword_hd_nie_ai"
+    },
+    {
+      "game": "The Legend of Zelda: Tears of the Kingdom",
+      "language": "pl",
+      "author": "pogo_pierrot",
+      "source": "https://bazarowespolszczenia.pl/gra/the_legend_of_zelda_tears_of_the_kingdom",
+      "title_id": "0100F2C0115B6000"
+    },
+    {
+      "game": "Trails in the Sky 1st Chapter",
+      "language": "pl",
+      "author": "oktopoganini",
+      "source": "https://bazarowespolszczenia.pl/gra/trails_in_the_sky_1st_chapter_t_umaczenie_the_legend_of_heroes"
+    },
+    {
+      "game": "Trails in the Sky 2nd Chapter",
+      "language": "pl",
+      "author": "pogo_pierrot",
+      "source": "https://bazarowespolszczenia.pl/gra/trails_in_the_sky_2nd_chapter"
+    },
+    {
+      "game": "Unicorn Overlord",
+      "language": "pl",
+      "author": "pogo_pierrot",
+      "source": "https://bazarowespolszczenia.pl/gra/unicorn_overlord"
+    }
+  ]
+}
