@@ -73,17 +73,20 @@ inline bool supports(const Package& p,const string& version){
     return !version.empty()&&version.find(',')==string::npos&&
         (","+p.versions+",").find(","+version+",")!=string::npos;
 }
-inline bool parse(const string& folder,const string& id,Package& p){
+inline bool readManifest(const string& folder,string& data){
     const string file=folder+"/nxt.txt";
     struct stat st{};
-    if(!idValid(id)||!directory(folder)||info(file,st)||!S_ISREG(st.st_mode)||
+    if(!directory(folder)||info(file,st)||!S_ISREG(st.st_mode)||
        st.st_size<1||st.st_size>3*1024*1024)return false;
     FILE* f=fopen(file.c_str(),"rb");
     if(!f)return false;
-    string data(size_t(st.st_size),'\0');
+    data.assign(size_t(st.st_size),'\0');
     bool ok=fread(data.data(),1,data.size(),f)==data.size();
     fclose(f);
-    if(!ok||data.find('\0')!=string::npos)return false;
+    return ok;
+}
+inline bool parseManifest(const string& data,const string& id,Package& p){
+    if(!idValid(id)||data.empty()||data.size()>3*1024*1024||data.find('\0')!=string::npos)return false;
     size_t cursor=0;
     auto line=[&]()->string{
         auto end=data.find('\n',cursor);
@@ -113,6 +116,11 @@ inline bool parse(const string& folder,const string& id,Package& p){
         total+=bytes;
     }
     return cursor==data.size()&&total==p.bytes;
+}
+
+inline bool parse(const string& folder,const string& id,Package& p){
+    string data;
+    return idValid(id)&&readManifest(folder,data)&&parseManifest(data,id,p);
 }
 
 // Verify the actual tree, including unexpected files outside romfs.

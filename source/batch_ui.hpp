@@ -1,0 +1,156 @@
+#pragma once
+#include "batch.hpp"
+namespace queueui {
+using batch::State;
+using batch::Item;
+using List=vector<Item>;
+inline string label(State s){
+    switch(s){
+    case State::Ready:return tr("Gotowe","Ready");
+    case State::Unknown:return tr("Nieznana wersja","Version unknown");
+    case State::Version:return tr("Inna wersja","Version mismatch");
+    case State::Occupied:return tr("Zajęty folder gry","Occupied folder");
+    case State::Language:return tr("Inny język","Other language");
+    case State::Invalid:return tr("Błąd manifestu","Invalid manifest");
+    case State::Absent:return tr("Brak instalacji / NS","Not installed / NS");
+    case State::Inbox:return tr("Paczka w Inbox","Already in Inbox");
+    case State::Done:return tr("Zainstalowano","Installed");
+    case State::Failed:return tr("Błąd plików","File check failed");
+    case State::Cancelled:return tr("Przerwano","Cancelled");
+    case State::Storage:return tr("Błąd karty SD","SD error");
+    case State::Transfer:return tr("Błąd pobierania","Download failed");
+    }
+    return "-";
+}
+inline string sizeText(uint64_t bytes){
+    return std::to_string((bytes+1048575)/1048576)+" MiB";
+}
+inline bool installed(u64 id){
+    bool present=false;
+    return R_SUCCEEDED(nsStatus)&&R_SUCCEEDED(nsIsAnyApplicationEntityInstalled(id,&present))&&present;
+}
+inline void drawList(const List& list,int cursor,const string& title,bool done,const string& detail){
+    ScreenFrame frame;
+    text(48,58,29,mint,title,780);
+    text(980,56,22,white,to_string(cursor+1)+" / "+to_string(list.size()));
+    text(48,105,20,muted,detail);
+    for(int i=cursor/7*7;i<int(list.size())&&i<cursor/7*7+7;i++){
+        const auto& row=list[i];
+        int y=126+(i%7)*54;
+        box(44,y,1190,50,i==cursor?active:card);
+        bool eligible=row.state==State::Ready;
+        auto good=eligible||row.state==State::Done;
+        text(59,y+33,20,good?mint:amber,eligible&&!done?(row.selected?"[+]":"[ ]"):"·");
+        text(110,y+33,21,white,row.game,525);
+        text(644,y+33,18,muted,row.version.empty()?"?":row.version,137);
+        text(788,y+33,18,muted,sizeText(row.bytes),116);
+        text(932,y+33,20,good?mint:amber,done&&eligible?tr("Pominięto","Skipped"):label(row.state),295);
+    }
+    auto& row=list[cursor];
+    text(48,546,20,white,row.id+"    /    "+row.author+"    /    "+row.release,1160);
+    text(48,584,19,muted,tr("Wymagana wersja gry   ","Game version required   ")+row.versions,1160);
+    text(48,626,19,amber,done?tr("Zamknij podsumowanie. ZR pozwala wycofać mod wybranej gry.",
+        "Close summary. Use ZR on a game to undo its installation."):
+        tr("Zamknij gry. Instaluj tylko zaufane paczki. B przerywa kolejne instalacje.",
+        "Close games. Install trusted files only. B stops remaining installations."));
+    text(48,685,20,mint,done?tr("↑ ↓   Wybierz       B   Wróć","↑ ↓   Select       B   Back"):
+        tr("↑ ↓   Wybierz       X   Zmień zaznaczenie       A   Instaluj zaznaczone       B   Wróć",
+           "↑ ↓   Select       X   Toggle       A   Install selected       B   Back"));
+}
+inline bool dialog(List& list,const string& title,const string& summary=""){
+    bool done=!summary.empty(),dirty=true;
+    int cursor=0,count=0;
+    while(appletMainLoop()){
+        if(dirty){
+            uint64_t bytes=0;
+            count=0;
+            for(auto& row:list)if(row.selected){count++;bytes+=row.bytes;}
+            drawList(list,cursor,title,done,done?summary:
+                tr("Zaznaczono  ","Selected  ")+to_string(count)+" / "+to_string(list.size())+
+                "      •      "+sizeText(bytes)+tr("      •      Tylko zgodne wersje PL","      •      Exact PL matches only"));
+            dirty=false;
+        }
+        padUpdate(&pad);
+        auto key=padGetButtonsDown(&pad);
+        if(key&HidNpadButton_B)return false;
+        if(key&HidNpadButton_Plus){quit=true;return false;}
+        if(key&HidNpadButton_AnyDown)cursor++;
+        if(key&HidNpadButton_AnyUp)cursor--;
+        if(key&HidNpadButton_AnyRight)cursor+=7;
+        if(key&HidNpadButton_AnyLeft)cursor-=7;
+        cursor=std::clamp(cursor,0,int(list.size())-1);
+        auto& row=list[cursor];
+        if(!done&&(key&HidNpadButton_X)&&row.state==State::Ready)row.selected=!row.selected;
+        else if(!done&&count&&(key&HidNpadButton_A))return true;
+        dirty=key!=0;
+        svcSleepThread(16000000);
+    }
+    quit=true;return false;
+}
+template<class Source>
+void run(Source& src){
+    List list;
+    std::set<string> visited;
+    const string title=src.title();
+    for(size_t i=0;i<games.size();i++){
+        if(!proceed())return;
+        if(i%12==0)status(title,tr("Sprawdzam bibliotekę","Checking library"),
+            to_string(i+1)+" / "+to_string(games.size()),int(i*100/games.size()));
+        auto& game=games[i];
+        auto id=hexid(game.id);
+        if(!installer::idValid(id)||!visited.insert(id).second||!src.contains(id))continue;
+        game.loaded=false;game.version.clear();
+        fetch(game,false);
+        list.push_back(batch::inspect("sdmc:",id,game.name,game.version,installed(game.id),src.data(id)));
+    }
+    if(list.empty()){note=src.emptyMessage();return;}
+    std::stable_partition(list.begin(),list.end(),[](auto& row){return row.selected;});
+    if(!dialog(list,title))return;
+    if(!src.space(list)){note=tr("Za mało miejsca na SD lub błąd karty.","Not enough free space or SD error.");return;}
+    int total=0,current=0,ok=0,failed=0;
+    for(auto& row:list)if(row.selected)total++;
+    for(auto& row:list){
+        if(!row.selected)continue;
+        if(!proceed())break;
+        current++;
+        string heading=to_string(current)+" / "+to_string(total)+"    "+row.game;
+        u64 last=0;
+        auto report=[&](const string& phase,uint64_t bytes){
+            if(!proceed())return false;
+            auto now=armGetSystemTick();
+            if(!last||armTicksToNs(now-last)>120000000ULL||bytes==row.bytes){
+                int pct=int(std::min<uint64_t>(100,100*bytes/row.bytes));
+                status(phase,heading,to_string(pct)+" %    /    "+sizeText(row.bytes),pct);
+                last=now;
+            }
+            return true;
+        };
+        auto state=src.stage(row,report);
+        if(state==State::Ready)state=batch::install("sdmc:",row,[&](uint64_t bytes){
+            return report(tr("Weryfikacja SHA-256","Checking SHA-256"),bytes);
+        });
+        row.state=state;
+        if(state==State::Cancelled)break;
+        if(state==State::Done)ok++;else failed++;
+        if(state==State::Storage||state==State::Transfer)break;
+    }
+    if(quit)return;
+    string summary=tr("Zainstalowano  ","Installed  ")+to_string(ok)+tr("     Pominięto  ","     Skipped  ")+
+        to_string(list.size()-ok-failed)+tr("     Błędy  ","     Errors  ")+to_string(failed);
+    dialog(list,tr("Podsumowanie","Summary"),summary);
+    if(!quit){refresh();note=summary;}
+}
+struct Local {
+    string title(){return tr("Spolszcz wszystkie   /   SD","Install all   /   SD");}
+    bool contains(const string& id){return !installer::missing(batch::inbox("sdmc:",id));}
+    const string* data(const string&){return nullptr;}
+    string emptyMessage(){return tr("Brak paczek dla Twoich gier w switch/NXTranslate/inbox/.",
+                                    "No matching packages in switch/NXTranslate/inbox/.");}
+    bool space(const List&){return true;}
+    template<class Report> State stage(const Item&,Report){return State::Ready;}
+};
+}
+inline void batchMenu(){
+    queueui::Local source;
+    queueui::run(source);
+}

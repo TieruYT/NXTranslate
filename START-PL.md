@@ -1,8 +1,14 @@
-# NX Translate 0.5.3 na Switchu • Studio 0.5.3 na PC
+# NX Translate 0.6.0 na Switchu • Studio 0.5.3 na PC
 
 ## Prywatny projekt
 
 Zaproszeni współpracownicy mogą rozwijać program na gałęziach wspólnego repozytorium i korzystać z lokalnych kopii roboczych. [Licencja](LICENSE) wymaga osobnego pozwolenia na forki, kopie w innych repozytoriach i redystrybucję. [Zasady współpracy](CONTRIBUTING.md) opisują zgłaszanie zmian. Paczki tłumaczeń i zgody autorów przechowujemy poza repozytorium.
+
+## Instalacja zbiorcza z SD od 0.6.0
+
+Skopiuj przez DBI wybrane foldery ID z manifestami do `switch/NXTranslate/inbox/`. Zachowaj jeden wariant dla gry i nie scalaj folderów. Zamknij gry. W bibliotece naciśnij **ZL**. Zaznaczone są polskie paczki ze zgodną, podaną wprost wersją zainstalowanej gry i wolnym folderem w `atmosphere/contents`. Lista pokazuje przyczyny pominięcia pozostałych paczek dla gier z biblioteki.
+
+Strzałki przesuwają wybór, **X** zmienia zaznaczenie, **A** zaczyna instalację, **B** przerywa. Weryfikacja SHA-256 poprzedza przeniesienie każdego kompletnego folderu. Po anulowaniu wcześniejsze instalacje pozostają aktywne. **ZR** w bibliotece otwiera instalację lub cofnięcie pojedynczej paczki. Po cofnięciu paczka wraca do Inbox.
 
 ## Paczki lokalne w 0.5.3
 
