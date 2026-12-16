@@ -107,12 +107,13 @@ inline void manageInstalledMenu(){
             text(56,64,29,mint,tr("Zarządzaj spolszczeniami","Manage translations"));
             text(56,220,26,white,tr("Brak spolszczeń zarządzanych przez NX Translate ani paczek w Inbox.",
                                     "No NX Translate mods installed or waiting in Inbox."));
-            text(56,640,21,muted,msg.empty()?tr("B   Wróć","B   Back"):msg);
+            if(!msg.empty())text(56,300,24,mint,msg,1160);
+            text(56,640,21,muted,tr("B   Wróć","B   Back"));
             while(appletMainLoop()){
                 padUpdate(&pad);
                 auto k=padGetButtonsDown(&pad);
                 if(k&HidNpadButton_Plus){quit=true;return;}
-                if(k&HidNpadButton_B)return;
+                if(k&HidNpadButton_B){if(!msg.empty())note=msg;return;}
                 svcSleepThread(16000000);
             }
             return;
@@ -180,6 +181,8 @@ inline void manageInstalledMenu(){
             if((key&HidNpadButton_X)&&!rows[cursor].active){
                 const auto sel=rows[cursor];
                 if(confirmDeleteInbox(sel)){
+                    status(tr("Usuwanie z Inbox","Deleting from Inbox"),sel.game,
+                           tr("Weryfikacja i usuwanie plików…","Verifying and removing files…"));
                     msg=installer::deleteInbox("sdmc:",sel.id)?
                         tr("Usunięto z Inbox: ","Deleted from Inbox: ")+sel.game:
                         tr("Nie udało się usunąć z Inbox.","Could not delete from Inbox.");
@@ -230,7 +233,7 @@ inline void onlineDashboard(Online& source){
                 ScreenFrame frame;
                 box(48,36,8,34,mint);
                 text(70,64,31,white,"NX Translate");
-                text(298,62,20,mint,"0.8.0");
+                text(298,62,20,mint,"0.8.2");
                 text(830,61,20,mint,tr("Online   •   ","Online   •   ")+to_string(source.catalog.size())+tr(" w katalogu"," in catalog"));
                 box(48,88,1184,2,card);
 
