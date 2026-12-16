@@ -1,8 +1,8 @@
 # NX Translate 0.8.3 na Switchu • Studio 0.5.3 na PC
 
-## Prywatny projekt
+## Rozwój projektu
 
-Zaproszeni współpracownicy mogą rozwijać program na gałęziach wspólnego repozytorium i korzystać z lokalnych kopii roboczych. [Licencja](LICENSE) wymaga osobnego pozwolenia na forki, kopie w innych repozytoriach i redystrybucję. [Zasady współpracy](CONTRIBUTING.md) opisują zgłaszanie zmian. Paczki tłumaczeń i zgody autorów przechowujemy poza repozytorium.
+Możesz utworzyć fork na GitHubie, testować własne zmiany i przesłać je do projektu przez pull request. Zanim zgłosisz poprawkę, przeczytaj [licencję](LICENSE) i [zasady współpracy](CONTRIBUTING.md). Osobne wydawanie kopii programu podlega ograniczeniom z punktu 4 licencji. Paczki tłumaczeń i zgody autorów przechowujemy poza repozytorium kodu.
 
 ## Pobieranie na konsoli w 0.8.3
 

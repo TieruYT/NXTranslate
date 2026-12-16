@@ -2,7 +2,7 @@
 
 🇵🇱 **Polski (domyślny)** · 🇬🇧 [English](./README.en.md)
 
-**NX Translate** to otwarte narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
+**NX Translate** to narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
 
 - 📦 **Pobierz na Switcha:** [NXTranslate-0.8.3.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.8.3/NXTranslate-0.8.3.nro)
 - 📚 **Katalog spolszczeń PL (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Lista gier wg autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
@@ -117,6 +117,16 @@ python -m venv .venv
 Zbudowano z wykorzystaniem [libnx](https://github.com/switchbrew/libnx), [devkitPro](https://devkitpro.org/), FreeType, libjpeg-turbo, libcurl, mbedTLS, libsodium, PyNaCl, python-zstandard oraz Tk. Projekt niezależny, niepowiązany z Nintendo.
 
 Certyfikaty Mozilla pochodzą z pakietu [certifi](https://pypi.org/project/certifi/2026.11.20/). [Licencja zestawu CA](assets/LICENSE-certifi).
+
+---
+
+## Licencja i współpraca
+
+Projekt ma publicznie dostępny kod na warunkach [NX Translate Community License 1.0](LICENSE). Możesz bezpłatnie korzystać z oficjalnych wydań na własny użytek i udostępniać linki do pobrania.
+
+Chcesz pomóc? Utwórz fork, przetestuj zmianę i [zgłoś ją przez pull request](CONTRIBUTING.md). Zachowujesz prawa do swojej pracy i udzielasz TieruYT zgody na jej modyfikację oraz publikację w ramach oficjalnego projektu.
+
+Licencja nie zezwala na przypisywanie sobie cudzej pracy. Osobna dystrybucja kodu lub kompilacji, także bezpłatnie i pod zmienioną nazwą, wymaga pisemnej zgody uprawnionych poza wyjątkami opisanymi w punkcie 4. Prawa do spolszczeń i bibliotek zewnętrznych regulują odrębne warunki.
 
 ---
 

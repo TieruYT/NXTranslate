@@ -2,7 +2,7 @@
 
 🇵🇱 [Polski (domyślny)](./README.md) · 🇬🇧 **English**
 
-**NX Translate** is an open homebrew installer/manager for modded Nintendo Switch consoles (Atmosphère) paired with **NX Translate Studio** on Windows. It lets players download, install, update, and safely roll back game translations directly on the Switch over Wi-Fi — without a PC, DBI, or manual folder copying — while giving translators tools to scan game archives, transfer text files over Wi-Fi, edit strings, and publish updates.
+**NX Translate** is a homebrew installer/manager for modded Nintendo Switch consoles (Atmosphère) paired with **NX Translate Studio** on Windows. It lets players download, install, update, and safely roll back game translations directly on the Switch over Wi-Fi — without a PC, DBI, or manual folder copying — while giving translators tools to scan game archives, transfer text files over Wi-Fi, edit strings, and publish updates.
 
 - 📦 **Download for Switch:** [NXTranslate-0.8.3.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.8.3/NXTranslate-0.8.3.nro)
 - 📚 **Signed Translation Catalog (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Published Games by Author](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
@@ -107,6 +107,16 @@ python -m venv .venv
 Built with [libnx](https://github.com/switchbrew/libnx), [devkitPro](https://devkitpro.org/), FreeType, libjpeg-turbo, libcurl, mbedTLS, libsodium, PyNaCl, python-zstandard, and Tk. Independent project, unaffiliated with Nintendo.
 
 The Mozilla CA bundle comes from [certifi](https://pypi.org/project/certifi/2026.11.20/). [CA bundle license](assets/LICENSE-certifi).
+
+---
+
+## License and contributions
+
+The source is available under the [NX Translate Community License 1.0](LICENSE). You can use official releases for free for your own use and share download links.
+
+Want to help? Fork the repository, test your change and [submit a pull request](CONTRIBUTING.md). You retain your rights to your work and allow TieruYT to adapt and publish it within the official project.
+
+You may not claim credit for someone else's work. Separate distribution of source code or builds, even for free or under another name, requires written permission from the relevant rights holders, subject to the exceptions in section 4. Third-party translations and libraries have separate terms.
 
 ---
 

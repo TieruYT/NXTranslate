@@ -1,13 +1,13 @@
 # Working on NX Translate
 
-This is a private development project. Read the [private development license](LICENSE) and confirm agreement with the owner before receiving access. Work on a branch of the official repository. Keep clones local. Do not fork the project.
+Read the [NX Translate Community License v1.0](LICENSE) before contributing. You can develop changes in a GitHub fork and submit them for review. You keep your copyright and grant TieruYT permission to adapt and publish your contribution in the official project under section 5. Separate distribution of the program is restricted under section 4.
 
 ## Submit a change
 
-1. Clone the private repository using your own GitHub account. Use the existing checkout if you have one.
+1. Fork [TieruYT/NXTranslate](https://github.com/TieruYT/NXTranslate) on GitHub and clone your fork. Collaborators with write access may use a branch in the official repository.
 2. Start a focused branch from current `main`, for example `git switch -c feature/catalog-filter`.
-3. Add a regression test with synthetic data. Follow the [build and test instructions](README.md#build-and-test). Note which checks used a real console.
-4. Push that branch to `origin` and open a pull request against `main` in the same repository. Check the files and commit metadata before pushing.
+3. Add a regression test with synthetic data where applicable. Follow the [build and test instructions](README.en.md#build--test). Note which checks used a real console.
+4. Push the branch to your fork and open a pull request against `TieruYT/NXTranslate:main`. Describe the change and confirm the contribution terms in the PR template. Identify any third-party code and its license.
 5. The maintainer reviews changes before merging. Treat this as a team convention unless enforcement has been configured.
 
 ## What stays off GitHub
@@ -18,6 +18,6 @@ Catalog entries require attribution and a source link. Follow [the publisher gui
 
 ## Maintainer checklist
 
-- Keep the repository private. Check access, outstanding invitations and the fork policy before adding anyone. To enforce a disabled fork setting on GitHub, use an organization-owned private repository with forking turned off.
-- Record each collaborator's agreement privately before granting access. Review and revoke access when work ends.
-- Before a public release, review contribution permissions and dependency notices. Keep the source repository private if GitHub forks must remain unavailable. Prepare public binaries and user terms separately.
+- Check the contributor's confirmation, the license version and any third-party notices before merging. Keep the pull request as a record.
+- Check permissions separately for any earlier private contributions before public distribution.
+- Link the license for the released revision in the release notes and preserve third-party notices.
