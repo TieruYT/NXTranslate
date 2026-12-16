@@ -46,8 +46,9 @@ int main(int argc,char** argv){
     fs::create_directories(ready);
     assert(run(true)==Result::Conflict);
     fs::rename(ready,ready.parent_path()/"other");
+    std::ofstream(live/"romfs_metadata.bin")<<"atmosphere cache";
     assert(run(true)==Result::Success);
-    assert(fs::exists(ready)&&!fs::exists(live));
+    assert(fs::exists(ready)&&!fs::exists(live)&&!fs::exists(ready/"romfs_metadata.bin"));
     assert(installer::verify(ready.string(),pack,ok));
     assert(fs::is_directory(live.parent_path()/"other-user-content"/"cheats"));
     std::cout<<id<<" : "<<pack.files.size()<<" files, "<<pack.bytes<<" bytes. Install, cancel, conflict and rollback OK\n";

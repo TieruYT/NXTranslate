@@ -166,7 +166,7 @@ inline bool parse(const string& folder,const string& id,Package& p){
 // Verify the actual tree, including unexpected files outside romfs.
 // A move is allowed only after the entire directory matches the manifest.
 template<class Report>
-bool verify(const string& folder,const Package& p,Report progress){
+bool verify(const string& folder,const Package& p,Report progress,bool allowCache=false){
     if(!initCrypto())return false;
     std::vector<string> todo={""};
     uint64_t bytes=0;
@@ -200,6 +200,7 @@ bool verify(const string& folder,const Package& p,Report progress){
             struct stat st{};
             if(info(path,st))return false;
             if(dir.empty()&&leaf=="nxt.txt"&&S_ISREG(st.st_mode)){marker=true;continue;}
+            if(allowCache&&dir.empty()&&leaf=="romfs_metadata.bin"&&S_ISREG(st.st_mode))continue;
             if(S_ISDIR(st.st_mode)){
                 if(rel!="romfs"){
                     if(!rel.starts_with("romfs/"))return false;
@@ -244,13 +245,18 @@ Result movePackage(const string& sd,const string& id,const string& version,bool 
     Package p;
     if(!parse(from,id,p)||p.zip!=expectedDigest)return Result::Invalid;
     if(!undo&&!supports(p,version))return Result::Version;
-    if(!available(to))return Result::Conflict;
-    if(!verify(from,p,progress)||!progress(p.bytes))return Result::Invalid;
+    if(undo?!missing(to):!available(to))return Result::Conflict;
+    if(!verify(from,p,progress,undo)||!progress(p.bytes))return Result::Invalid;
     if(undo){
         if(!mkdirSafe(sd+"/switch")||!mkdirSafe(sd+"/switch/NXTranslate")||!mkdirSafe(inbox))
             return Result::Storage;
     }else if(!mkdirSafe(sd+"/atmosphere")||!mkdirSafe(mods))return Result::Storage;
-    if(!missing(to)){
+    if(undo){
+        if(!missing(to))return Result::Conflict;
+        string cache=from+"/romfs_metadata.bin";
+        struct stat st{};
+        if(!info(cache,st)&&S_ISREG(st.st_mode)&&unlink(cache.c_str())!=0)return Result::Storage;
+    }else if(!missing(to)){
         if(!emptyDir(to)||rmdir(to.c_str())!=0)return Result::Conflict;
     }
     // One same-volume rename. Never delete or overwrite another title directory.
