@@ -11,9 +11,30 @@
 #include <vector>
 #include <sys/stat.h>
 #include <sodium.h>
+#ifdef __SWITCH__
+#include <switch/kernel/random.h>
+#endif
 
 namespace installer {
 using std::string;
+inline bool initCrypto(){
+#ifdef __SWITCH__
+    static bool configured=false;
+    if(!configured){
+        static const randombytes_implementation nxRng={
+            []()->const char*{return "libnx";},
+            []()->uint32_t{uint32_t v=0;randomGet(&v,sizeof(v));return v;},
+            nullptr,
+            nullptr,
+            [](void* buf,size_t size){randomGet(buf,size);},
+            nullptr
+        };
+        if(randombytes_set_implementation(&nxRng)!=0)return false;
+        configured=true;
+    }
+#endif
+    return sodium_init()>=0;
+}
 constexpr uint64_t MaxFile=512ULL*1024*1024, MaxTotal=2*MaxFile;
 struct File { string digest; uint64_t bytes; };
 struct Package {
@@ -127,7 +148,7 @@ inline bool parse(const string& folder,const string& id,Package& p){
 // A move is allowed only after the entire directory matches the manifest.
 template<class Report>
 bool verify(const string& folder,const Package& p,Report progress){
-    if(sodium_init()<0)return false;
+    if(!initCrypto())return false;
     std::vector<string> todo={""};
     uint64_t bytes=0;
     size_t files=0,visited=0;

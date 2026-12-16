@@ -47,18 +47,32 @@ struct Online {
     }
 };
 }
+inline void traceOnline(const string& step){
+    ensure(Home);
+    FILE* f=fopen((string(Home)+"/last-online.txt").c_str(),"wb");
+    if(!f)return;
+    fwrite(step.data(),1,step.size(),f);
+    fputc('\n',f);
+    fclose(f);
+}
 inline void onlineMenu(){
+    traceOnline("start");
     queueui::Online source;
     if(!feed::loadConfig(Home,source.config)){
+        traceOnline("config-error");
         note=tr("Sprawdź switch/NXTranslate/online.txt na karcie SD.","Check switch/NXTranslate/online.txt on SD.");return;
     }
+    traceOnline("config-ok");
     if(!network){
-        if(R_FAILED(socketInitializeDefault())){note="Socket init error";return;}
+        if(R_FAILED(socketInitializeDefault())){traceOnline("socket-error");note="Socket init error";return;}
         network=true;
     }
-    if(curl_global_init(CURL_GLOBAL_DEFAULT)!=CURLE_OK){note="Network init error";return;}
+    traceOnline("socket-ok");
+    if(curl_global_init(CURL_GLOBAL_DEFAULT)!=CURLE_OK){traceOnline("curl-init-error");note="Network init error";return;}
+    traceOnline("fetch-catalog");
     status(source.title(),tr("Pobieranie podpisanego katalogu…","Downloading signed catalog…"));
     auto state=feed::index(source.config,source.catalog,[](uint64_t){return proceed();},&source.names);
+    traceOnline("index-done state="+to_string(int(state))+" count="+to_string(source.catalog.size()));
     if(state==batch::State::Ready)queueui::run(source);
     else if(state==batch::State::Invalid)
         note=tr("Nieprawidłowy podpis lub format katalogu.","Invalid catalog signature or format.");
@@ -66,4 +80,5 @@ inline void onlineMenu(){
     else note=tr("Nie pobrano katalogu. Sprawdź Wi-Fi, serwer i online.txt.",
                  "Catalog unavailable. Check Wi-Fi, server and online.txt.");
     curl_global_cleanup();
+    traceOnline("exit");
 }

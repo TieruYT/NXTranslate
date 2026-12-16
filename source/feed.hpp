@@ -50,7 +50,7 @@ inline bool loadConfig(const string& home,Config& config){
 inline bool decode(const Config& cfg,const string& raw,Catalog& catalog,Catalog* names=nullptr){
     catalog.clear();
     constexpr size_t offset=crypto_sign_BYTES;
-    if(raw.size()<=offset||raw.size()>MaxIndex||sodium_init()<0)return false;
+    if(raw.size()<=offset||raw.size()>MaxIndex||!installer::initCrypto())return false;
     auto data=reinterpret_cast<const unsigned char*>(raw.data());
     if(crypto_sign_verify_detached(data,data+offset,raw.size()-offset,cfg.key)!=0)return false;
     const string magic="NXT-FEED-1\n";
