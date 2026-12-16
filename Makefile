@@ -2,12 +2,12 @@ include $(DEVKITPRO)/libnx/switch_rules
 .DEFAULT_GOAL := all
 APP_TITLE := NX Translate
 APP_AUTHOR := NX Translate
-APP_VERSION := 0.6.0
+APP_VERSION := 0.7.0
 ARCH := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
 CXXFLAGS := $(ARCH) -std=gnu++20 -O2 -Wall -Wextra -Werror -D__SWITCH__ -ffunction-sections -fdata-sections -isystem $(LIBNX)/include -I$(PORTLIBS)/include -I$(PORTLIBS)/include/freetype2
-LIBS := -Wl,--start-group -lsodium -lturbojpeg -lfreetype -lharfbuzz -lpng -lbz2 -lz -lnx -Wl,--end-group
+LIBS := -Wl,--start-group -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lsodium -lturbojpeg -lfreetype -lharfbuzz -lpng -lbz2 -lz -lnx -Wl,--end-group
 all: build/NXTranslate.nro
-build/NXTranslate.elf: source/main.cpp source/scan.hpp source/bridge.hpp source/installer.hpp source/installer_ui.hpp source/batch.hpp source/batch_ui.hpp Makefile
+build/NXTranslate.elf: source/main.cpp source/scan.hpp source/bridge.hpp source/installer.hpp source/installer_ui.hpp source/batch.hpp source/batch_ui.hpp source/feed.hpp source/download.hpp source/online_ui.hpp Makefile
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) -specs=$(LIBNX)/switch.specs -Wl,--gc-sections $< -L$(PORTLIBS)/lib -L$(LIBNX)/lib $(LIBS) -o $@
 build/NXTranslate.nacp: Makefile

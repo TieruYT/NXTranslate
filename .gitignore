@@ -51,3 +51,6 @@ library-*.txt
 *.log
 *.partial
 .codex-attachments/
+lan.txt
+online.txt
+*.nxt

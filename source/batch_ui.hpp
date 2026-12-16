@@ -13,6 +13,7 @@ inline string label(State s){
     case State::Language:return tr("Inny język","Other language");
     case State::Invalid:return tr("Błąd manifestu","Invalid manifest");
     case State::Absent:return tr("Brak instalacji / NS","Not installed / NS");
+    case State::Outside:return tr("Poza biblioteką","Not in library");
     case State::Inbox:return tr("Paczka w Inbox","Already in Inbox");
     case State::Done:return tr("Zainstalowano","Installed");
     case State::Failed:return tr("Błąd plików","File check failed");
@@ -29,12 +30,12 @@ inline bool installed(u64 id){
     bool present=false;
     return R_SUCCEEDED(nsStatus)&&R_SUCCEEDED(nsIsAnyApplicationEntityInstalled(id,&present))&&present;
 }
-inline void drawList(const List& list,int cursor,const string& title,bool done,const string& detail){
+inline void drawList(const List& list,int cursor,int limit,const string& title,bool done,const string& detail){
     ScreenFrame frame;
     text(48,58,29,mint,title,780);
-    text(980,56,22,white,to_string(cursor+1)+" / "+to_string(list.size()));
+    text(980,56,22,white,to_string(cursor+1)+" / "+to_string(limit));
     text(48,105,20,muted,detail);
-    for(int i=cursor/7*7;i<int(list.size())&&i<cursor/7*7+7;i++){
+    for(int i=cursor/7*7;i<limit&&i<cursor/7*7+7;i++){
         const auto& row=list[i];
         int y=126+(i%7)*54;
         box(44,y,1190,50,i==cursor?active:card);
@@ -42,7 +43,7 @@ inline void drawList(const List& list,int cursor,const string& title,bool done,c
         auto good=eligible||row.state==State::Done;
         text(59,y+33,20,good?mint:amber,eligible&&!done?(row.selected?"[+]":"[ ]"):"·");
         text(110,y+33,21,white,row.game,525);
-        text(644,y+33,18,muted,row.version.empty()?"?":row.version,137);
+        text(644,y+33,18,muted,row.state==State::Outside?"-":row.version.empty()?"?":row.version,137);
         text(788,y+33,18,muted,sizeText(row.bytes),116);
         text(932,y+33,20,good?mint:amber,done&&eligible?tr("Pominięto","Skipped"):label(row.state),295);
     }
@@ -59,15 +60,18 @@ inline void drawList(const List& list,int cursor,const string& title,bool done,c
 }
 inline bool dialog(List& list,const string& title,const string& summary=""){
     bool done=!summary.empty(),dirty=true;
+    int own=int(std::count_if(list.begin(),list.end(),[](const auto& r){return r.state!=State::Outside;}));
+    int limit=own?own:int(list.size());
     int cursor=0,count=0;
     while(appletMainLoop()){
         if(dirty){
             uint64_t bytes=0;
             count=0;
             for(auto& row:list)if(row.selected){count++;bytes+=row.bytes;}
-            drawList(list,cursor,title,done,done?summary:
-                tr("Zaznaczono  ","Selected  ")+to_string(count)+" / "+to_string(list.size())+
-                "      •      "+sizeText(bytes)+tr("      •      Tylko zgodne wersje PL","      •      Exact PL matches only"));
+            drawList(list,cursor,limit,title,done,done?summary:
+                tr("Zaznaczono  ","Selected  ")+to_string(count)+" / "+to_string(limit)+
+                "      •      "+sizeText(bytes)+(own<int(list.size())&&own>0?(limit==own?tr("      Y   Cały katalog","      Y   Full catalog"):
+                 tr("      Y   Moje gry","      Y   My games")):tr("      •      Tylko zgodne wersje PL","      •      Exact PL matches only")));
             dirty=false;
         }
         padUpdate(&pad);
@@ -78,7 +82,8 @@ inline bool dialog(List& list,const string& title,const string& summary=""){
         if(key&HidNpadButton_AnyUp)cursor--;
         if(key&HidNpadButton_AnyRight)cursor+=7;
         if(key&HidNpadButton_AnyLeft)cursor-=7;
-        cursor=std::clamp(cursor,0,int(list.size())-1);
+        if((key&HidNpadButton_Y)&&own>0)limit=limit==own?int(list.size()):own;
+        cursor=std::clamp(cursor,0,limit-1);
         auto& row=list[cursor];
         if(!done&&(key&HidNpadButton_X)&&row.state==State::Ready)row.selected=!row.selected;
         else if(!done&&count&&(key&HidNpadButton_A))return true;
@@ -103,9 +108,12 @@ void run(Source& src){
         fetch(game,false);
         list.push_back(batch::inspect("sdmc:",id,game.name,game.version,installed(game.id),src.data(id)));
     }
+    size_t matches=list.size();
+    src.more(list,visited);
     if(list.empty()){note=src.emptyMessage();return;}
     std::stable_partition(list.begin(),list.end(),[](auto& row){return row.selected;});
     if(!dialog(list,title))return;
+    list.resize(matches);
     if(!src.space(list)){note=tr("Za mało miejsca na SD lub błąd karty.","Not enough free space or SD error.");return;}
     int total=0,current=0,ok=0,failed=0;
     for(auto& row:list)if(row.selected)total++;
@@ -146,6 +154,7 @@ struct Local {
     const string* data(const string&){return nullptr;}
     string emptyMessage(){return tr("Brak paczek dla Twoich gier w switch/NXTranslate/inbox/.",
                                     "No matching packages in switch/NXTranslate/inbox/.");}
+    void more(List&,const std::set<string>&){}
     bool space(const List&){return true;}
     template<class Report> State stage(const Item&,Report){return State::Ready;}
 };

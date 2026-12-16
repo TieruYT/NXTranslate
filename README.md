@@ -4,9 +4,13 @@
 
 Invited contributors work on branches in this repository. Private local clones are permitted for development under the license. Forks, mirrors and independent redistribution require separate permission. Keep translation packages and private signing material outside Git.
 
-**Switch 0.6.0 alpha · Studio 0.5.3** · Polish and English · [Instrukcja po polsku](START-PL.md)
+**Switch 0.7.0 alpha · Studio 0.5.3** · Polish and English · [Instrukcja po polsku](START-PL.md)
 
 NX Translate is a Switch homebrew library and a Windows editor for game messages. The console exports a small set of archives to the SD card. Studio reads the export or an existing Atmosphère translation ZIP. Manual editing works offline. Optional translation requests go directly from the desktop to Gemini or OpenAI.
+
+### Signed Switch catalog in 0.7.0
+
+Press **R** in the library. **Y** switches between local titles and all catalog entries. Review selections with **X**, confirm with **A**. Downloads are resumable. Each verified title passes through Inbox before activation. Configure a trusted feed on SD as described in [the Polish guide](ONLINE-PL.md). A manual Windows LAN server and a static feed builder are included. No translations, server secrets or private seeds are part of the repository.
 
 ### Batch installation from SD since 0.6.0
 

@@ -194,7 +194,7 @@ struct ScreenFrame {
 };
 void status(const string& label,const string& info,const string& more="",int pct=-1){
     ScreenFrame frame;
-    text(70,96,24,mint,"NX Translate     /     0.6.0");
+    text(70,96,24,mint,"NX Translate     /     0.7.0");
     text(70,225,34,white,label);
     text(70,310,26,muted,info);
     text(70,391,29,mint,more);
@@ -357,7 +357,7 @@ void renderScan(const string& title,bool timedOut){
     auto seconds=armTicksToNs(now-job.started)/1000000000;
     auto idle=armTicksToNs(now-info.tick)/1000000000;
     ScreenFrame frame;
-    text(70,84,24,mint,"NX Translate     /     0.6.0");
+    text(70,84,24,mint,"NX Translate     /     0.7.0");
     text(70,169,32,white,title);
     text(70,222,21,muted,games[pos].name,1120);
     text(70,307,25,white,tr("Ścieżki   ","Paths   ")+to_string(info.seen)+(job.quick?" / 6":"")+
@@ -553,6 +553,7 @@ string wifi(){
 }
 #include "installer_ui.hpp"
 #include "batch_ui.hpp"
+#include "online_ui.hpp"
 void drawResults(){
     ScreenFrame frame;
     auto count=showAll?result.items.size():result.hits;
@@ -606,8 +607,8 @@ void draw() {
     ScreenFrame frame;
     box(44,34,8,36,mint);
     text(68,64,32,white,"NX Translate");
-    text(298,62,18,mint,"0.6.0   /   ALPHA");
-    text(917,60,18,muted,tr("TRYB LOKALNY    /    PL","LOCAL MODE    /    EN"));
+    text(298,62,18,mint,"0.7.0   /   ALPHA");
+    text(917,60,18,muted,tr("SD + Wi-Fi    /    PL","SD + Wi-Fi    /    EN"));
     text(44,121,22,muted,tr("Biblioteka","Library")+"     "+to_string(games.size()));
     if(!games.empty()) {
         text(520,120,18,muted,to_string(pos+1)+"  /  "+to_string(games.size()));
@@ -649,10 +650,10 @@ void draw() {
                  tr("W hbmenu otwórz NX Translate i naciśnij A.","Open NX Translate in hbmenu and press A."),544);
         }
     } else text(44,215,24,white,tr("Brak wpisów. Uruchom przez grę z R.","No records. Launch through a game with R."));
-    text(44,645,20,amber,note.empty()?tr("ZL   Spolszcz wszystkie z karty SD","ZL   Install all from SD"):note);
+    text(44,645,20,amber,note.empty()?tr("R   Pobierz i spolszcz przez Wi-Fi       ZL   Spolszcz wszystkie z SD","R   Download and install via Wi-Fi       ZL   Install all from SD"):note);
     box(44,662,1192,1,card);
-    text(44,698,19,white,tr("↑ ↓ Wybierz    ← → Strona    ZL Wszystkie    ZR Jedna    − Lista    Y Odśwież    L English    + Wyjdź",
-        "↑ ↓ Select    ← → Page    ZL All    ZR Single    − List    Y Refresh    L Polski    + Exit"));
+    text(44,698,19,white,tr("↑ ↓ Wybierz    ← → Strona    R Wi-Fi    ZL SD    ZR Jedna    − Lista    Y Odśwież    L English    + Wyjdź",
+        "↑ ↓ Select    ← → Page    R Wi-Fi    ZL SD    ZR Single    − List    Y Refresh    L Polski    + Exit"));
 }
 int main() {
     padConfigureInput(1,HidNpadStyleSet_NpadStandard);
@@ -684,7 +685,8 @@ int main() {
                 if(key&HidNpadButton_AnyRight) pos+=6;
                 if(key&HidNpadButton_AnyLeft) pos-=6;
                 pos=std::clamp(pos,0,int(games.size())-1);
-                if(key&HidNpadButton_ZL)batchMenu();
+                if(key&HidNpadButton_R)onlineMenu();
+                else if(key&HidNpadButton_ZL)batchMenu();
                 else if(key&HidNpadButton_ZR)manageTranslation();
                 else if(key&HidNpadButton_X)startScan(true);
                 else if(key&HidNpadButton_A)startScan(false);
