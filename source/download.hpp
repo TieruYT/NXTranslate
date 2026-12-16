@@ -15,11 +15,13 @@ struct Transfer {
         long status=0;
         curl_easy_getinfo(self.curl,CURLINFO_RESPONSE_CODE,&status);
         size_t n=size*count;
+        if(status>=300&&status<400)return n;
         if(status!=(self.start?206:200)||n>self.limit-self.bytes)return 0;
         if(self.file){
             if(fwrite(data,1,n,self.file)!=n){self.diskError=true;return 0;}
         }else self.body->append(data,n);
         self.bytes+=n;
+        if(self.progress&&!self.progress(self.bytes)){self.stopped=true;return 0;}
         return n;
     }
     static int tick(void* context,curl_off_t,curl_off_t,curl_off_t,curl_off_t){
@@ -49,6 +51,13 @@ struct Transfer {
             curl_easy_setopt(curl,CURLOPT_SSL_VERIFYPEER,1L);
             curl_easy_setopt(curl,CURLOPT_SSL_VERIFYHOST,2L);
             curl_easy_setopt(curl,CURLOPT_CAINFO,config.ca.c_str());
+            curl_easy_setopt(curl,CURLOPT_FOLLOWLOCATION,1L);
+            curl_easy_setopt(curl,CURLOPT_MAXREDIRS,3L);
+#if LIBCURL_VERSION_NUM >= 0x075500
+            curl_easy_setopt(curl,CURLOPT_REDIR_PROTOCOLS_STR,"https");
+#else
+            curl_easy_setopt(curl,CURLOPT_REDIR_PROTOCOLS,CURLPROTO_HTTPS);
+#endif
         }
         if(start)curl_easy_setopt(curl,CURLOPT_RESUME_FROM_LARGE,static_cast<curl_off_t>(start));
         auto code=curl_easy_perform(curl);

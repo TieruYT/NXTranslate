@@ -1,0 +1,83 @@
+name: Zgłoszenie / aktualizacja spolszczenia PL
+description: Zgłoś nowe spolszczenie na Nintendo Switch lub aktualizację istniejącej paczki w katalogu NX Translate.
+title: "[Spolszczenie] Nazwa gry — wersja"
+labels: ["spolszczenie"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dziękujemy za zgłoszenie! Wypełnij poniższe pola, abyśmy mogli szybko zweryfikować paczkę, podpisać katalog i udostępnić aktualizację graczom w **NX Translate**.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Rodzaj zgłoszenia
+      options:
+        - Nowe spolszczenie
+        - Aktualizacja istniejącego spolszczenia
+        - Potwierdzenie zgodności z wersją gry
+    validations:
+      required: true
+
+  - type: input
+    id: game
+    attributes:
+      label: Tytuł gry
+      placeholder: np. Super Mario Galaxy 2
+    validations:
+      required: true
+
+  - type: input
+    id: title_id
+    attributes:
+      label: Title ID (16 znaków hex)
+      placeholder: np. 0100FD8022DAA000
+    validations:
+      required: true
+
+  - type: input
+    id: game_versions
+    attributes:
+      label: Obsługiwane wersje gry
+      description: Dokładne numery wersji gry z konsoli (oddzielone przecinkiem), na których spolszczenie zostało sprawdzone.
+      placeholder: np. 1.3.1 lub 1.0.0, 1.0.1
+    validations:
+      required: true
+
+  - type: input
+    id: release
+    attributes:
+      label: Wersja spolszczenia
+      placeholder: np. v1.2
+    validations:
+      required: true
+
+  - type: input
+    id: author
+    attributes:
+      label: Autor / współautorzy
+      placeholder: np. Gracek (korekta: ...)
+    validations:
+      required: true
+
+  - type: input
+    id: source_url
+    attributes:
+      label: Link do paczki lub strony wydania (GameBanana / MediaFire / Drive / Discord)
+      placeholder: https://...
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Zmiany i uwagi (wymagany język gry, DLC, czy zawiera exefs/ips)
+      placeholder: Np. poprawiono czcionki i dialogi w rozdziale 3; ustaw język konsoli na English; tylko pliki romfs.
+
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Zgoda na dystrybucję w NX Translate
+      options:
+        - label: Jestem autorem (lub mam zgodę autora) na udostępnienie tej paczki w katalogu NX Translate z pełnym oznaczeniem autorstwa i linkiem do źródła.
+          required: true
