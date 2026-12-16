@@ -262,4 +262,65 @@ Result movePackage(const string& sd,const string& id,const string& version,bool 
     // One same-volume rename. Never delete or overwrite another title directory.
     return rename(from.c_str(),to.c_str())==0?Result::Success:Result::Storage;
 }
+inline bool managed(const string& sd,const string& id,string& raw,Package& p){
+    if(!idValid(id))return false;
+    string live=sd+"/atmosphere/contents/"+id;
+    return readManifest(live,raw)&&parseManifest(raw,id,p);
+}
+// Remove only verified files listed in the manifest plus nxt.txt and optional
+// Atmosphere cache, then rmdir empty subdirectories bottom-up.
+inline bool removeManaged(const string& folder,const Package& p){
+    std::set<string> dirs;
+    for(const auto& [rel,_]:p.files){
+        string path=folder+"/romfs/"+rel;
+        if(unlink(path.c_str())!=0&&errno!=ENOENT)return false;
+        for(size_t i=rel.find('/');i!=string::npos;i=rel.find('/',i+1))
+            dirs.insert(folder+"/romfs/"+rel.substr(0,i));
+    }
+    std::vector<string> sorted(dirs.begin(),dirs.end());
+    std::sort(sorted.begin(),sorted.end(),[](const string& a,const string& b){return a.size()>b.size();});
+    for(const auto& d:sorted)rmdir(d.c_str());
+    rmdir((folder+"/romfs").c_str());
+    unlink((folder+"/romfs_metadata.bin").c_str());
+    unlink((folder+"/nxt.txt").c_str());
+    return rmdir(folder.c_str())==0;
+}
+template<class Report>
+Result updatePackage(const string& sd,const string& id,const string& version,
+                     const string& expectedDigest,Report progress){
+    if(!idValid(id))return Result::Invalid;
+    string home=sd+"/switch/NXTranslate",inbox=home+"/inbox",backupRoot=home+"/backup";
+    string from=inbox+"/"+id,live=sd+"/atmosphere/contents/"+id;
+    Package next,prev;
+    string prevRaw;
+    if(!parse(from,id,next)||next.zip!=expectedDigest)return Result::Invalid;
+    if(!supports(next,version))return Result::Version;
+    if(!managed(sd,id,prevRaw,prev))return Result::Conflict;
+    if(!verify(from,next,progress,false)||!progress(next.bytes))return Result::Invalid;
+    if(!verify(live,prev,[](uint64_t){return true;},true))return Result::Conflict;
+    if(!mkdirSafe(sd+"/switch")||!mkdirSafe(home)||!mkdirSafe(backupRoot))return Result::Storage;
+    string backup;
+    for(int i=0;i<100;++i){
+        string cand=backupRoot+"/"+id+"-"+std::to_string(i);
+        if(missing(cand)){backup=cand;break;}
+    }
+    if(backup.empty())return Result::Storage;
+    string cache=live+"/romfs_metadata.bin";
+    struct stat st{};
+    if(!info(cache,st)&&S_ISREG(st.st_mode)&&unlink(cache.c_str())!=0)return Result::Storage;
+    if(rename(live.c_str(),backup.c_str())!=0)return Result::Storage;
+    if(rename(from.c_str(),live.c_str())!=0){
+        rename(backup.c_str(),live.c_str());
+        return Result::Storage;
+    }
+    removeManaged(backup,prev);
+    return Result::Success;
+}
+inline bool deleteInbox(const string& sd,const string& id){
+    if(!idValid(id))return false;
+    string folder=sd+"/switch/NXTranslate/inbox/"+id;
+    Package p;
+    if(!parse(folder,id,p)||!verify(folder,p,[](uint64_t){return true;},false))return false;
+    return removeManaged(folder,p);
+}
 }

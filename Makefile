@@ -2,7 +2,7 @@ include $(DEVKITPRO)/libnx/switch_rules
 .DEFAULT_GOAL := all
 APP_TITLE := NX Translate
 APP_AUTHOR := NX Translate
-APP_VERSION := 0.7.3
+APP_VERSION := 0.8.0
 ARCH := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
 CXXFLAGS := $(ARCH) -std=gnu++20 -O2 -Wall -Wextra -Werror -D__SWITCH__ -ffunction-sections -fdata-sections -isystem $(LIBNX)/include -I$(PORTLIBS)/include -I$(PORTLIBS)/include/freetype2
 LIBS := -Wl,--start-group -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lsodium -lturbojpeg -lfreetype -lharfbuzz -lpng -lbz2 -lz -lnx -Wl,--end-group

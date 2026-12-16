@@ -7,6 +7,8 @@ using List=vector<Item>;
 inline string label(State s){
     switch(s){
     case State::Ready:return tr("Gotowe","Ready");
+    case State::Update:return tr("Aktualizacja","Update");
+    case State::Installed:return tr("Zainstalowano (NX)","Installed (NX)");
     case State::Unknown:return tr("Nieznana wersja","Version unknown");
     case State::Version:return tr("Inna wersja","Version mismatch");
     case State::Occupied:return tr("Zajęty folder gry","Occupied folder");
@@ -39,16 +41,18 @@ inline void drawList(const List& list,int cursor,int limit,const string& title,b
         const auto& row=list[i];
         int y=126+(i%7)*54;
         box(44,y,1190,50,i==cursor?active:card);
-        bool eligible=row.state==State::Ready;
-        auto good=eligible||row.state==State::Done;
-        text(59,y+33,20,good?mint:amber,eligible&&!done?(row.selected?"[+]":"[ ]"):"·");
+        bool eligible=row.state==State::Ready||row.state==State::Update;
+        auto good=eligible||row.state==State::Done||row.state==State::Installed;
+        text(59,y+33,20,row.state==State::Update?amber:(good?mint:amber),eligible&&!done?(row.selected?"[+]":"[ ]"):"·");
         text(110,y+33,21,white,row.game,525);
         text(644,y+33,18,muted,row.state==State::Outside?"-":row.version.empty()?"?":row.version,137);
         text(788,y+33,18,muted,sizeText(row.bytes),116);
-        text(932,y+33,20,good?mint:amber,done&&eligible?tr("Pominięto","Skipped"):label(row.state),295);
+        text(932,y+33,20,row.state==State::Update?amber:(good?mint:amber),done&&eligible?tr("Pominięto","Skipped"):label(row.state),295);
     }
     auto& row=list[cursor];
-    text(48,546,20,white,row.id+"    /    "+row.author+"    /    "+row.release,1160);
+    string relText=row.state==State::Update&&!row.installedRelease.empty()?
+        row.installedRelease+" -> "+row.release:row.release;
+    text(48,546,20,white,row.id+"    /    "+row.author+"    /    "+relText,1160);
     text(48,584,19,muted,tr("Wymagana wersja gry   ","Game version required   ")+row.versions,1160);
     text(48,626,19,amber,done?tr("Zamknij podsumowanie. ZR pozwala wycofać mod wybranej gry.",
         "Close summary. Use ZR on a game to undo its installation."):
@@ -58,7 +62,7 @@ inline void drawList(const List& list,int cursor,int limit,const string& title,b
         tr("↑ ↓   Wybierz       X   Zmień zaznaczenie       A   Instaluj zaznaczone       B   Wróć",
            "↑ ↓   Select       X   Toggle       A   Install selected       B   Back"));
 }
-inline bool dialog(List& list,const string& title,const string& summary=""){
+inline bool dialog(List& list,const string& title,const string& summary="",const string& extra=""){
     bool done=!summary.empty(),dirty=true;
     int own=int(std::count_if(list.begin(),list.end(),[](const auto& r){return r.state!=State::Outside;}));
     int limit=own?own:int(list.size());
@@ -68,10 +72,12 @@ inline bool dialog(List& list,const string& title,const string& summary=""){
             uint64_t bytes=0;
             count=0;
             for(auto& row:list)if(row.selected){count++;bytes+=row.bytes;}
+            string tail=own<int(list.size())&&own>0?(limit==own?tr("      Y   Cały katalog","      Y   Full catalog"):
+                 tr("      Y   Moje gry","      Y   My games")):
+                 (extra.empty()?tr("      •      Tylko zgodne wersje PL","      •      Exact PL matches only"):"      •      "+extra);
             drawList(list,cursor,limit,title,done,done?summary:
                 tr("Zaznaczono  ","Selected  ")+to_string(count)+" / "+to_string(limit)+
-                "      •      "+sizeText(bytes)+(own<int(list.size())&&own>0?(limit==own?tr("      Y   Cały katalog","      Y   Full catalog"):
-                 tr("      Y   Moje gry","      Y   My games")):tr("      •      Tylko zgodne wersje PL","      •      Exact PL matches only")));
+                "      •      "+sizeText(bytes)+tail);
             dirty=false;
         }
         padUpdate(&pad);
@@ -85,7 +91,7 @@ inline bool dialog(List& list,const string& title,const string& summary=""){
         if((key&HidNpadButton_Y)&&own>0)limit=limit==own?int(list.size()):own;
         cursor=std::clamp(cursor,0,limit-1);
         auto& row=list[cursor];
-        if(!done&&(key&HidNpadButton_X)&&row.state==State::Ready)row.selected=!row.selected;
+        if(!done&&(key&HidNpadButton_X)&&(row.state==State::Ready||row.state==State::Update))row.selected=!row.selected;
         else if(!done&&count&&(key&HidNpadButton_A))return true;
         dirty=key!=0;
         svcSleepThread(16000000);
@@ -93,28 +99,12 @@ inline bool dialog(List& list,const string& title,const string& summary=""){
     quit=true;return false;
 }
 template<class Source>
-void run(Source& src){
-    List list;
-    std::set<string> visited;
-    const string title=src.title();
-    for(size_t i=0;i<games.size();i++){
-        if(!proceed())return;
-        if(i%12==0)status(title,tr("Sprawdzam bibliotekę","Checking library"),
-            to_string(i+1)+" / "+to_string(games.size()),int(i*100/games.size()));
-        auto& game=games[i];
-        auto id=hexid(game.id);
-        if(!installer::idValid(id)||!visited.insert(id).second||!src.contains(id))continue;
-        game.loaded=false;game.version.clear();
-        fetch(game,false);
-        list.push_back(batch::inspect("sdmc:",id,game.name,game.version,installed(game.id),src.data(id)));
-    }
-    size_t matches=list.size();
-    src.more(list,visited);
-    if(list.empty()){note=src.emptyMessage();return;}
+bool execute(Source& src,List& list,size_t matches,const string& title,const string& extra=""){
+    if(list.empty()){note=src.emptyMessage();return false;}
     std::stable_partition(list.begin(),list.end(),[](auto& row){return row.selected;});
-    if(!dialog(list,title))return;
+    if(!dialog(list,title,"",extra))return false;
     list.resize(matches);
-    if(!src.space(list)){note=tr("Za mało miejsca na SD lub błąd karty.","Not enough free space or SD error.");return;}
+    if(!src.space(list)){note=tr("Za mało miejsca na SD lub błąd karty.","Not enough free space or SD error.");return false;}
     int total=0,current=0,ok=0,failed=0;
     for(auto& row:list)if(row.selected)total++;
     for(auto& row:list){
@@ -142,11 +132,32 @@ void run(Source& src){
         if(state==State::Done)ok++;else failed++;
         if(state==State::Storage||state==State::Transfer)break;
     }
-    if(quit)return;
+    if(quit)return true;
     string summary=tr("Zainstalowano  ","Installed  ")+to_string(ok)+tr("     Pominięto  ","     Skipped  ")+
         to_string(list.size()-ok-failed)+tr("     Błędy  ","     Errors  ")+to_string(failed);
     dialog(list,tr("Podsumowanie","Summary"),summary);
     if(!quit){refresh();note=summary;}
+    return true;
+}
+template<class Source>
+void run(Source& src){
+    List list;
+    std::set<string> visited;
+    const string title=src.title();
+    for(size_t i=0;i<games.size();i++){
+        if(!proceed())return;
+        if(i%12==0)status(title,tr("Sprawdzam bibliotekę","Checking library"),
+            to_string(i+1)+" / "+to_string(games.size()),int(i*100/games.size()));
+        auto& game=games[i];
+        auto id=hexid(game.id);
+        if(!installer::idValid(id)||!visited.insert(id).second||!src.contains(id))continue;
+        game.loaded=false;game.version.clear();
+        fetch(game,false);
+        list.push_back(batch::inspect("sdmc:",id,game.name,game.version,installed(game.id),src.data(id)));
+    }
+    size_t matches=list.size();
+    src.more(list,visited);
+    execute(src,list,matches,title);
 }
 struct Local {
     string title(){return tr("Spolszcz wszystkie   /   SD","Install all   /   SD");}

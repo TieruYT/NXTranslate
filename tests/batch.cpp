@@ -42,9 +42,25 @@ int main(int argc,char** argv){
     assert(install(sd,ready,go)==State::Occupied);
     fs::remove(sd+"/atmosphere/contents/"+id+"/cheats");
     assert(inspect(sd,id,"Game","1.0",true).state==State::Ready);
+    assert(installer::readManifest(folder,manifest));
     assert(install(sd,ready,go)==State::Done);
     assert(!fs::exists(folder));
-    assert(installer::movePackage(sd,id,"1.0",true,ready.zip,go)==installer::Result::Success);
+    // Installed NX mod with identical manifest -> State::Installed
+    assert(inspect(sd,id,"Game","1.0",true,&manifest).state==State::Installed);
+    // Installed NX mod with newer manifest -> State::Update, atomic update with romfs_metadata.bin cleanup
+    std::ofstream(sd+"/atmosphere/contents/"+id+"/romfs_metadata.bin")<<"cache";
+    fs::create_directories(folder+"/romfs");
+    std::ofstream(folder+"/romfs/en.txt")<<"abcd";
+    std::ofstream(folder+"/nxt.txt")<<"NXT-ROMFS-1\n"<<id<<"\nA\nR2\n1.0\npl\nhttps://example.org\n"
+      <<string(64,'b')<<"\n1\n4\n"<<hash("abcd")<<"\t4\ten.txt\n";
+    auto upd=item();
+    assert(upd.state==State::Update&&upd.installedRelease=="R"&&upd.release=="R2");
+    upd.selected=true;
+    assert(install(sd,upd,go)==State::Done);
+    assert(!fs::exists(folder)&&!fs::exists(sd+"/atmosphere/contents/"+id+"/romfs_metadata.bin"));
+    // Rollback updated package & delete from Inbox safely
+    assert(installer::movePackage(sd,id,"1.0",true,upd.zip,go)==installer::Result::Success);
     assert(item().selected);
-    std::cout<<"Selection, conflicts, cancellation, validation, install and undo OK\n";
+    assert(installer::deleteInbox(sd,id)&&!fs::exists(folder));
+    std::cout<<"Selection, conflicts, cancellation, validation, install, update, delete and undo OK\n";
 }

@@ -1,6 +1,18 @@
 #pragma once
 #include "download.hpp"
 namespace queueui {
+inline uint64_t freeSdBytes(){
+    s64 bytes=0;
+    auto fs=fsdevGetDeviceFileSystem("sdmc");
+    return fs&&R_SUCCEEDED(fsFsGetFreeSpace(fs,"/",&bytes))&&bytes>0?uint64_t(bytes):0;
+}
+inline string spaceLabel(uint64_t bytes){
+    if(bytes>=1024ULL*1024*1024){
+        uint64_t tenths=(bytes*10)/(1024ULL*1024*1024);
+        return to_string(tenths/10)+"."+to_string(tenths%10)+" GiB";
+    }
+    return sizeText(bytes);
+}
 struct Online {
     feed::Config config;
     feed::Catalog catalog,names;
@@ -21,14 +33,15 @@ struct Online {
     string emptyMessage(){return tr("Katalog pobrany. Brak paczek dla Twoich gier.",
                                     "Catalog received. No matching titles.");}
     bool space(const List& list){
-        s64 bytes=0;
-        auto fs=fsdevGetDeviceFileSystem("sdmc");
-        return fs&&R_SUCCEEDED(fsFsGetFreeSpace(fs,"/",&bytes))&&bytes>0&&
-               uint64_t(bytes)>=feed::required(Home,list);
+        return freeSdBytes()>=feed::required(Home,list);
     }
     template<class Report> State stage(const Item& item,Report report){
         if(!installer::missing(batch::inbox("sdmc:",item.id)))return State::Inbox;
-        if(!installer::available("sdmc:/atmosphere/contents/"+item.id))return State::Occupied;
+        string live="sdmc:/atmosphere/contents/"+item.id;
+        if(item.state==State::Update){
+            string prevRaw;installer::Package prev;
+            if(!installer::managed("sdmc:",item.id,prevRaw,prev))return State::Occupied;
+        }else if(!installer::available(live))return State::Occupied;
         uint64_t started=armGetSystemTick(),first=item.bytes;
         auto state=feed::download("sdmc:",config,item,[&](uint64_t bytes){
             first=std::min(first,bytes);
@@ -46,6 +59,245 @@ struct Online {
         });
     }
 };
+struct ManagedRow {
+    string id,game,version,author,release,zip;
+    uint64_t bytes=0;
+    bool active=false;
+};
+inline bool confirmDeleteInbox(const ManagedRow& row){
+    {
+        ScreenFrame frame;
+        text(64,84,26,amber,tr("Usuń paczkę z Inbox","Delete Inbox package"));
+        text(64,175,34,white,row.game,1140);
+        text(64,228,22,muted,row.id+"    /    "+row.author+"    /    "+row.release+"    /    "+sizeText(row.bytes));
+        text(64,320,23,white,tr("Usunięta zostanie wyłącznie zweryfikowana kopia w switch/NXTranslate/inbox/.",
+                                "Only the verified copy inside switch/NXTranslate/inbox/ will be removed."));
+        text(64,368,21,muted,tr("Możesz ją później pobrać ponownie przez Wi-Fi.",
+                                "You can download it again later via Wi-Fi."));
+        text(64,615,23,amber,tr("A   Usuń z Inbox        B   Anuluj","A   Delete from Inbox        B   Cancel"));
+    }
+    bool released=false;
+    while(true){
+        if(!proceed())return false;
+        if(!(padGetButtons(&pad)&HidNpadButton_A))released=true;
+        if(released&&(padGetButtonsDown(&pad)&HidNpadButton_A))return true;
+        svcSleepThread(16000000);
+    }
+}
+inline void manageInstalledMenu(){
+    string msg;
+    int cursor=0;
+    while(appletMainLoop()&&!quit){
+        vector<ManagedRow> rows;
+        for(auto& g:games){
+            string id=hexid(g.id);
+            installer::Package p;
+            string raw;
+            if(installer::managed("sdmc:",id,raw,p)){
+                fetch(g,false);
+                rows.push_back({id,g.name,g.version,p.author,p.release,p.zip,p.bytes,true});
+            }
+            if(installer::parse(batch::inbox("sdmc:",id),id,p)){
+                fetch(g,false);
+                rows.push_back({id,g.name,g.version,p.author,p.release,p.zip,p.bytes,false});
+            }
+        }
+        if(rows.empty()){
+            ScreenFrame frame;
+            text(56,64,29,mint,tr("Zarządzaj spolszczeniami","Manage translations"));
+            text(56,220,26,white,tr("Brak spolszczeń zarządzanych przez NX Translate ani paczek w Inbox.",
+                                    "No NX Translate mods installed or waiting in Inbox."));
+            text(56,640,21,muted,msg.empty()?tr("B   Wróć","B   Back"):msg);
+            while(appletMainLoop()){
+                padUpdate(&pad);
+                auto k=padGetButtonsDown(&pad);
+                if(k&HidNpadButton_Plus){quit=true;return;}
+                if(k&HidNpadButton_B)return;
+                svcSleepThread(16000000);
+            }
+            return;
+        }
+        cursor=std::clamp(cursor,0,int(rows.size())-1);
+        bool dirty=true;
+        while(appletMainLoop()&&!quit){
+            if(dirty){
+                ScreenFrame frame;
+                text(48,58,29,mint,tr("Zarządzaj spolszczeniami","Manage translations"));
+                text(960,56,22,white,to_string(cursor+1)+" / "+to_string(rows.size()));
+                text(48,105,20,muted,tr("Wolne miejsce na SD   ","Free SD space   ")+spaceLabel(freeSdBytes()));
+                int first=cursor/7*7;
+                for(int i=first;i<int(rows.size())&&i<first+7;++i){
+                    const auto& r=rows[i];
+                    int y=126+(i-first)*54;
+                    box(44,y,1190,50,i==cursor?active:card);
+                    text(62,y+33,19,r.active?sky:amber,r.active?"NX":"INBOX");
+                    text(150,y+33,21,white,r.game,560);
+                    text(730,y+33,18,muted,r.release,150);
+                    text(890,y+33,18,muted,sizeText(r.bytes),110);
+                    text(1010,y+33,19,r.active?sky:mint,r.active?tr("Aktywne","Active"):tr("W Inbox","In Inbox"),210);
+                }
+                const auto& sel=rows[cursor];
+                text(48,546,20,white,sel.id+"    /    "+sel.author+"    /    "+sel.release,1160);
+                text(48,595,19,amber,msg.empty()?tr("Zamknij grę przed cofnięciem lub instalacją spolszczenia.",
+                                                    "Close the game before removing or installing a translation."):msg,1160);
+                text(48,685,20,mint,sel.active?
+                    tr("↑ ↓   Wybierz       A   Wycofaj do Inbox       B   Wróć",
+                       "↑ ↓   Select       A   Move to Inbox       B   Back"):
+                    tr("↑ ↓   Wybierz       A   Zainstaluj z Inbox       X   Usuń z Inbox       B   Wróć",
+                       "↑ ↓   Select       A   Install from Inbox       X   Delete Inbox       B   Back"));
+                dirty=false;
+            }
+            padUpdate(&pad);
+            auto key=padGetButtonsDown(&pad);
+            if(key&HidNpadButton_Plus){quit=true;return;}
+            if(key&HidNpadButton_B)return;
+            if(key&HidNpadButton_AnyDown){cursor=std::clamp(cursor+1,0,int(rows.size())-1);dirty=true;}
+            if(key&HidNpadButton_AnyUp){cursor=std::clamp(cursor-1,0,int(rows.size())-1);dirty=true;}
+            if(key&HidNpadButton_A){
+                const auto sel=rows[cursor];
+                bool undo=sel.active;
+                string act=undo?tr("Wycofywanie do Inbox","Moving to Inbox"):tr("Instalacja z Inbox","Installing from Inbox");
+                u64 last=0;bool cancelled=false;
+                auto rc=installer::movePackage("sdmc:",sel.id,sel.version,undo,sel.zip,[&](uint64_t bytes){
+                    if(!proceed()){cancelled=true;return false;}
+                    auto now=armGetSystemTick();
+                    if(!last||armTicksToNs(now-last)>100000000ULL){
+                        int pct=int(std::min<uint64_t>(100,bytes*100/std::max<uint64_t>(1,sel.bytes)));
+                        status(act,sel.game,"SHA-256    "+to_string(pct)+" %",pct);
+                        last=now;
+                    }
+                    return true;
+                });
+                if(cancelled)msg=tr("Anulowano.","Cancelled.");
+                else if(rc==installer::Result::Success)msg=undo?tr("Wycofano do Inbox: ","Moved to Inbox: ")+sel.game:
+                                                                tr("Zainstalowano: ","Installed: ")+sel.game;
+                else if(rc==installer::Result::Version)msg=tr("Niezgodna wersja gry.","Game version mismatch.");
+                else if(rc==installer::Result::Conflict)msg=tr("Konflikt folderów na SD.","Folder conflict on SD.");
+                else msg=tr("Błąd weryfikacji lub karty SD.","Verification or SD error.");
+                refresh();
+                break;
+            }
+            if((key&HidNpadButton_X)&&!rows[cursor].active){
+                const auto sel=rows[cursor];
+                if(confirmDeleteInbox(sel)){
+                    msg=installer::deleteInbox("sdmc:",sel.id)?
+                        tr("Usunięto z Inbox: ","Deleted from Inbox: ")+sel.game:
+                        tr("Nie udało się usunąć z Inbox.","Could not delete from Inbox.");
+                    refresh();
+                    break;
+                }
+                dirty=true;
+            }
+            svcSleepThread(16000000);
+        }
+    }
+}
+inline void onlineDashboard(Online& source){
+    while(appletMainLoop()&&!quit){
+        List full;
+        std::set<string> visited;
+        const string title=tr("Katalog online","Online catalog");
+        for(size_t i=0;i<games.size();++i){
+            if(!proceed())return;
+            if(i%12==0)status(title,tr("Sprawdzam bibliotekę","Checking library"),
+                to_string(i+1)+" / "+to_string(games.size()),int(i*100/games.size()));
+            auto& game=games[i];
+            auto id=hexid(game.id);
+            if(!installer::idValid(id)||!visited.insert(id).second||!source.contains(id))continue;
+            game.loaded=false;game.version.clear();
+            fetch(game,false);
+            full.push_back(batch::inspect("sdmc:",id,game.name,game.version,installed(game.id),source.data(id)));
+        }
+        size_t matches=full.size();
+        int ready=0,inst=0,updates=0,occupied=0,mismatch=0,inboxCnt=0;
+        uint64_t readyBytes=0,updateBytes=0;
+        for(const auto& r:full){
+            if(r.state==State::Ready){ready++;readyBytes+=r.bytes;}
+            else if(r.state==State::Installed)inst++;
+            else if(r.state==State::Update){updates++;updateBytes+=r.bytes;}
+            else if(r.state==State::Occupied)occupied++;
+            else if(r.state==State::Inbox)inboxCnt++;
+            else mismatch++;
+        }
+        int managedTotal=0;
+        for(const auto& g:games)if(g.managed||g.ready)managedTotal++;
+        int noPatch=std::max(0,int(games.size())-int(matches));
+        uint64_t freeBytes=freeSdBytes();
+        string freeInfo=tr("Wolne na SD  ","Free on SD  ")+spaceLabel(freeBytes);
+        bool dirty=true;
+        while(appletMainLoop()&&!quit){
+            if(dirty){
+                ScreenFrame frame;
+                box(48,36,8,34,mint);
+                text(70,64,31,white,"NX Translate");
+                text(298,62,20,mint,"0.8.0");
+                text(830,61,20,mint,tr("Online   •   ","Online   •   ")+to_string(source.catalog.size())+tr(" w katalogu"," in catalog"));
+                box(48,88,1184,2,card);
+
+                text(48,136,24,white,tr("Twoja biblioteka","Your library"));
+                text(560,136,24,mint,to_string(games.size())+tr(" gier"," games"));
+                text(780,136,21,muted,freeInfo);
+
+                box(48,162,1184,324,card);
+                auto rowLine=[&](int y,u32 dot,const string& lbl,int val,const string& sub=""){
+                    box(78,y-16,14,14,dot);
+                    text(110,y,23,white,lbl);
+                    text(660,y,24,val?dot:muted,to_string(val));
+                    if(!sub.empty())text(760,y,20,muted,sub);
+                };
+                rowLine(206,mint,tr("Dostępne spolszczenia (gotowe)","Available translations (ready)"),ready,ready?sizeText(readyBytes):"");
+                rowLine(254,sky,tr("Zainstalowane spolszczenia (NX)","Installed translations (NX)"),inst);
+                rowLine(302,amber,tr("Dostępne aktualizacje","Available updates"),updates,updates?sizeText(updateBytes):"");
+                rowLine(350,amber,tr("Zajęty folder / inny mod","Occupied folder / other mod"),occupied);
+                rowLine(398,muted,tr("Niezgodna lub nieznana wersja","Version mismatch or unknown"),mismatch+(inboxCnt?0:0),
+                        inboxCnt?tr("W Inbox: ","In Inbox: ")+to_string(inboxCnt):"");
+                rowLine(446,muted,tr("Brak spolszczenia w katalogu","No translation in catalog"),noPatch);
+
+                if(!note.empty())text(48,526,20,amber,note,1180);
+                box(48,548,1184,2,card);
+
+                text(48,592,22,ready?mint:muted,tr("[ A ]  Spolszcz wszystkie","[ A ]  Install all")+(ready?" ("+to_string(ready)+")":""));
+                text(640,592,22,updates?amber:muted,tr("[ X ]  Aktualizuj wszystkie","[ X ]  Update all")+(updates?" ("+to_string(updates)+")":""));
+                text(48,642,22,white,tr("[ Y ]  Przeglądaj katalog","[ Y ]  Browse catalog"));
+                text(640,642,22,managedTotal?sky:muted,tr("[ ZR ] Zarządzaj spolszczeniami","[ ZR ] Manage translations")+(managedTotal?" ("+to_string(managedTotal)+")":""));
+                text(48,692,20,muted,tr("[ B ]  Wróć do biblioteki        [ + ]  Wyjdź","[ B ]  Back to library        [ + ]  Exit"));
+                dirty=false;
+            }
+            padUpdate(&pad);
+            auto key=padGetButtonsDown(&pad);
+            if(key&HidNpadButton_Plus){quit=true;return;}
+            if(key&HidNpadButton_B)return;
+            if((key&HidNpadButton_A)&&ready>0){
+                note.clear();
+                List sub;
+                for(const auto& r:full)if(r.state==State::Ready){auto c=r;c.selected=true;sub.push_back(std::move(c));}
+                execute(source,sub,sub.size(),tr("Spolszcz wszystkie   /   Wi-Fi","Install all   /   Wi-Fi"),freeInfo);
+                break;
+            }
+            if((key&HidNpadButton_X)&&updates>0){
+                note.clear();
+                List sub;
+                for(const auto& r:full)if(r.state==State::Update){auto c=r;c.selected=true;sub.push_back(std::move(c));}
+                execute(source,sub,sub.size(),tr("Aktualizuj wszystkie   /   Wi-Fi","Update all   /   Wi-Fi"),freeInfo);
+                break;
+            }
+            if(key&HidNpadButton_Y){
+                note.clear();
+                List all=full;
+                for(auto& r:all)r.selected=(r.state==State::Ready||r.state==State::Update);
+                source.more(all,visited);
+                execute(source,all,matches,tr("Katalog online   /   Wi-Fi","Online catalog   /   Wi-Fi"),freeInfo);
+                break;
+            }
+            if(key&HidNpadButton_ZR){
+                note.clear();
+                manageInstalledMenu();
+                break;
+            }
+            svcSleepThread(16000000);
+        }
+    }
+}
 }
 inline void traceOnline(const string& step){
     ensure(Home);
@@ -73,7 +325,7 @@ inline void onlineMenu(){
     status(source.title(),tr("Pobieranie podpisanego katalogu…","Downloading signed catalog…"));
     auto state=feed::index(source.config,source.catalog,[](uint64_t){return proceed();},&source.names);
     traceOnline("index-done state="+to_string(int(state))+" count="+to_string(source.catalog.size()));
-    if(state==batch::State::Ready)queueui::run(source);
+    if(state==batch::State::Ready)queueui::onlineDashboard(source);
     else if(state==batch::State::Invalid)
         note=tr("Nieprawidłowy podpis lub format katalogu.","Invalid catalog signature or format.");
     else if(state==batch::State::Cancelled)note=tr("Anulowano.","Cancelled.");

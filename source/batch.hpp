@@ -2,10 +2,10 @@
 #include "installer.hpp"
 namespace batch {
 using std::string;
-enum class State { Ready, Unknown, Version, Occupied, Language, Invalid, Absent,
+enum class State { Ready, Update, Installed, Unknown, Version, Occupied, Language, Invalid, Absent,
                    Outside, Inbox, Done, Failed, Cancelled, Storage, Transfer };
 struct Item {
-    string id, game, version, author, release, versions, zip, manifest;
+    string id, game, version, author, release, installedRelease, versions, zip, manifest;
     uint64_t bytes=0;
     State state=State::Invalid;
     bool selected=false;
@@ -21,12 +21,19 @@ inline string inbox(const string& sd,const string& id){
 inline State eligibility(const string& sd,const Item& item,const installer::Package& p,
                          bool installed,bool remote){
     if(!installed)return State::Absent;
-    if(!installer::available(sd+"/atmosphere/contents/"+item.id))return State::Occupied;
+    bool isUpdate=false;
+    if(!installer::available(sd+"/atmosphere/contents/"+item.id)){
+        string prevRaw;
+        installer::Package prev;
+        if(!installer::managed(sd,item.id,prevRaw,prev))return State::Occupied;
+        if(hash(prevRaw)==item.manifest)return State::Installed;
+        isUpdate=true;
+    }
     if(remote&&!installer::missing(inbox(sd,item.id)))return State::Inbox;
     if(p.language!="pl")return State::Language;
     if(item.version.empty()||p.versions=="-"||item.version=="-")return State::Unknown;
     if(!installer::supports(p,item.version))return State::Version;
-    return State::Ready;
+    return isUpdate?State::Update:State::Ready;
 }
 inline Item inspect(const string& sd,const string& id,const string& game,const string& version,
                     bool installed,const string* remote=nullptr){
@@ -40,24 +47,31 @@ inline Item inspect(const string& sd,const string& id,const string& game,const s
     if(!installer::parseManifest(data,id,p))return item;
     item.bytes=p.bytes;item.author=p.author;item.release=p.release;
     item.versions=p.versions;item.zip=p.zip;item.manifest=hash(data);
+    string prevRaw;
+    installer::Package prev;
+    if(installer::managed(sd,id,prevRaw,prev))item.installedRelease=prev.release;
     item.state=eligibility(sd,item,p,installed,remote!=nullptr);
     item.selected=item.state==State::Ready;
     return item;
 }
 template<class Report>
 State install(const string& sd,const Item& item,Report progress){
-    if(!item.selected||item.state!=State::Ready||!installer::idValid(item.id))return State::Invalid;
+    if(!item.selected||(item.state!=State::Ready&&item.state!=State::Update)||!installer::idValid(item.id))
+        return State::Invalid;
     string data;
     installer::Package p;
     if(!installer::readManifest(inbox(sd,item.id),data)||hash(data)!=item.manifest||
        !installer::parseManifest(data,item.id,p))return State::Invalid;
     auto state=eligibility(sd,item,p,true,false);
-    if(state!=State::Ready)return state;
+    if(state!=State::Ready&&state!=State::Update)return state;
     bool stop=false;
-    auto result=installer::movePackage(sd,item.id,item.version,false,item.zip,[&](uint64_t bytes){
+    auto tick=[&](uint64_t bytes){
         stop=!progress(bytes);
         return !stop;
-    });
+    };
+    auto result=state==State::Update?
+        installer::updatePackage(sd,item.id,item.version,item.zip,tick):
+        installer::movePackage(sd,item.id,item.version,false,item.zip,tick);
     if(stop)return State::Cancelled;
     switch(result){
         case installer::Result::Success:return State::Done;
