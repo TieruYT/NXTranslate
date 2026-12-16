@@ -1,8 +1,14 @@
-# NX Translate 0.5.1 na Switchu • Studio 0.5.2 na PC
+# NX Translate 0.5.3 na Switchu • Studio 0.5.3 na PC
 
 ## Prywatny projekt
 
 Zaproszeni współpracownicy mogą rozwijać program na gałęziach wspólnego repozytorium i korzystać z lokalnych kopii roboczych. [Licencja](LICENSE) wymaga osobnego pozwolenia na forki, kopie w innych repozytoriach i redystrybucję. [Zasady współpracy](CONTRIBUTING.md) opisują zgłaszanie zmian. Paczki tłumaczeń i zgody autorów przechowujemy poza repozytorium.
+
+## Paczki lokalne w 0.5.3
+
+Obok pliku EXE umieść katalog `Paczki`. Nazwa pliku ma postać `<ID gry>-<16 pierwszych znaków SHA-256>.zip`. Używaj wielkich liter w ID i małych liter w skrócie. W Studio wybierz **Katalog → Paczki na dysku → Przygotuj z dysku**. Program sprawdza pełną sumę i ID. Przy przepakowaniu ZIP-a zaktualizuj sumę w prywatnym katalogu. Zachowaj oryginał razem z instrukcją i informacją o autorach.
+
+Pliki PKZ, Unity3D i kontener `romfs/init.patch` dla Luigi’s Mansion 3 wymagają aplikacji 0.5.3 na konsoli. Przed instalacją wczytaj świeży raport biblioteki i potwierdź wersję gry z opisem autora. Sprawdzenie struktury na PC nie potwierdza działania w grze.
 
 ## Katalog tłumaczeń
 

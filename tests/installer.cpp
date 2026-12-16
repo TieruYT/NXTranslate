@@ -14,6 +14,9 @@ int main(int argc,char** argv){
     installer::Package pack;
     assert(installer::parse(ready.string(),id,pack));
     assert(!installer::asset("../bad.txt")&&!installer::asset("a/../bad.txt")&&!installer::asset("a.exe"));
+    assert(installer::asset("data/test.pkz")&&installer::asset("assets/level.unity3d"));
+    assert(installer::asset("init.patch","0100DCA0064A6000"));
+    assert(!installer::asset("init.patch",id)&&!installer::asset("data/init.patch","0100DCA0064A6000"));
     auto run=[&](bool undo,bool cancel=false){
         return installer::movePackage(root,id,"1.0.0",undo,pack.zip,[&](uint64_t n){return !cancel||n==0;});
     };

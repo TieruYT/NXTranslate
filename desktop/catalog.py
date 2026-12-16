@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import socket
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -159,6 +160,16 @@ def serialize(rows):
 def can_prepare(row,library):
     return bool(row and row.title_id and not getattr(row,"manual",False)
                 and row.state(library) in ("match","unknown"))
+
+
+def offline_zip(row,root=None):
+    """Look up a local candidate only. Always verify its full digest with preview()."""
+    if not can_prepare(row,None) or not re.fullmatch(TID,row.title_id) or not re.fullmatch(DIGEST,row.sha256):
+        return None
+    if root is None:
+        root=Path(sys.executable if getattr(sys,"frozen",False) else __file__).resolve().parent
+    path=Path(root)/"Paczki"/f"{row.title_id}-{row.sha256[:16]}.zip"
+    return path if path.is_file() else None
 
 
 def valid_text(value):

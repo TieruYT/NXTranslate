@@ -61,7 +61,7 @@ class CatalogView:
         tk.Label(options,text=t("Pokaż","Show"),fg="#182f40",bg=options["bg"]).pack(side="left")
         self.filters=[t("Wszystkie","All"),t("Moje bez moda","My games without mods"),
                       t("Z sumą SHA-256","SHA-256 available"),t("Instrukcja ręczna","Manual steps"),
-                      t("Bez ID gry","Missing game ID")]
+                      t("Bez ID gry","Missing game ID"),t("Paczki na dysku","Offline packages")]
         self.mode.set(self.filters[0])
         filt=ttk.Combobox(options,textvariable=self.mode,values=self.filters,width=21,state="readonly")
         filt.pack(side="left",padx=8)
@@ -113,6 +113,8 @@ class CatalogView:
                 continue
             if self.mine.get() and row.title_id not in (lib or {}):
                 continue
+            if mode==5 and not catalog.offline_zip(row):
+                continue
             domain=catalog.https(row.source)
             host={"drive.google.com":"Google Drive","www.mediafire.com":"MediaFire",
                   "mega.nz":"MEGA","gamebanana.com":"GameBanana"}.get(domain,domain)
@@ -148,7 +150,9 @@ class CatalogView:
             getattr(self,key).configure(state="normal" if getattr(row,key,"") else "disabled")
         self.other.configure(text=getattr(row,"other_label","") or t("Inny wariant","Other edition"))
         self.detail.configure(bg="white")
-        self.get.configure(state="normal" if allowed and row.download else "disabled")
+        offline=catalog.offline_zip(row)
+        self.get.configure(text=t("Przygotuj z dysku","Prepare offline") if offline else t("Pobierz i przygotuj","Download and prepare"),
+                           state="normal" if allowed and (offline or row.download) else "disabled")
         self.zip.configure(state="normal" if allowed else "disabled")
         self.source.configure(state="normal" if row else "disabled")
         if not row:
@@ -175,10 +179,12 @@ class CatalogView:
             detail+=t("Wymagana instrukcja autora. Instalacja z katalogu wyłączona.","Follow the author's instructions. Catalog installation disabled.")
         elif row.state(lib)=="mod":
             detail+=t("Wykryto mod na SD. Sprawdź jego zawartość przed zmianą.","Existing SD mod. Check its contents first.")
+        elif offline:
+            detail+=t("ZIP na dysku. Studio sprawdzi SHA-256.  ","Offline ZIP. Studio checks SHA-256.  ")+row.sha256[:16]
         elif row.download:
             detail+=t("Dystrybucja","Distribution")+"   "+row.permission+"   •   "+catalog.https(row.download)
         elif row.sha256:
-            detail+=t("Wybierz oryginalny ZIP. Studio sprawdzi SHA-256.  ","Choose the original ZIP. Studio checks SHA-256.  ")+row.sha256[:16]
+            detail+=t("Wybierz ZIP zgodny z katalogiem. Studio sprawdzi SHA-256.  ","Choose the matching ZIP. Studio checks SHA-256.  ")+row.sha256[:16]
         else:
             detail+=t("Tylko odnośnik. Pobierz ZIP u autora. Bez ID użyj „ZIP na SD / DBI” w głównym oknie.",
                       "Link only. Get the ZIP from the author. Without an ID use ZIP to SD / DBI in the main window.")
@@ -248,6 +254,16 @@ class CatalogView:
     def fetch(self):
         row=self.selected()
         t=self.t
+        if not catalog.can_prepare(row,self.app.catalog_library):
+            return
+        path=catalog.offline_zip(row)
+        if path:
+            self.status.set(t("Sprawdzanie ZIP i SHA-256…","Checking ZIP and SHA-256…"))
+            self.app.run(lambda: packages.preview(path,row),lambda pack:self.prepare(row,path,pack),cleanup=self.refresh)
+            return
+        if not row.download:
+            self.select()
+            return
         if not msg.askyesno("NX Translate",f"{row.game}   •   {row.author}\n{row.download}\n\nSHA-256\n{row.sha256}\n\n"+
                             t("Pobrać i sprawdzić ZIP?","Download and check ZIP?"),parent=self.win):
             return

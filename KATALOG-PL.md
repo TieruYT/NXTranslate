@@ -46,7 +46,7 @@ Poniższy szablon ilustruje wariant z pobieraniem. Zastąp przykładowe dane rze
 }
 ```
 
-Studio rozpoznaje m.in. `[switch/]atmosphere/contents/<ID>/romfs/` i `<ID>/<nazwa>/romfs/`. Obsługuje jedną grę i jeden wariant RomFS, do 512 MiB na ZIP i na pojedynczy plik, 1 GiB łącznie po rozpakowaniu i do 4096 plików RomFS. Pomija m.in. manual_html i warianty emulatora. Dla modów wymagających ExeFS, loadera lub łączenia plików pozostaw opis i instrukcję autora.
+Studio rozpoznaje m.in. `[switch/]atmosphere/contents/<ID>/romfs/` i `<ID>/<nazwa>/romfs/`. Obsługuje jedną grę i jeden wariant RomFS, do 1 GiB na ZIP i 512 MiB na pojedynczy plik, 1 GiB łącznie po rozpakowaniu i do 4096 plików RomFS. Pomija m.in. manual_html i warianty emulatora. Dla modów wymagających ExeFS, loadera lub łączenia plików pozostaw opis i instrukcję autora.
 
 ## Narzędzie dla wydawcy
 

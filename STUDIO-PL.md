@@ -24,7 +24,7 @@ Cloudflare podaje dla Standard bezpłatny limit 10 GB-miesięcy, 1 mln operacji 
 
 Pracuj z katalogu źródłowego projektu, z Pythonem 3.13 i zależnościami z requirements.txt. Pliki oraz klucz trzymaj poza repozytorium. Katalog roboczy nie jest gotowy do publikacji, dopóki nie zweryfikujesz oznaczeń autorów, dostępności źródeł i zakresu zgód. Nie publikuj bez przeglądu prywatnych linków Discord ani linków MEGA z kluczami.
 
-Wpis dla przygotowywanego ZIP-a musi mieć unikalną sumę SHA-256, ID, obsługiwane wersje gry i opis wydania. Narzędzie odrzuci przypadki oznaczone jako ręczne. Wydawca odpowiada za sprawdzenie uprawnień i całej zawartości archiwum, także plików pomijanych przez instalator. Limit archiwum w Studio wynosi 512 MiB, rozpakowanych danych RomFS 1 GiB i 4096 plików. Większym paczkom pozostaw odnośnik.
+Wpis dla przygotowywanego ZIP-a musi mieć unikalną sumę SHA-256, ID, obsługiwane wersje gry i opis wydania. Narzędzie odrzuci przypadki oznaczone jako ręczne. Wydawca odpowiada za sprawdzenie uprawnień i całej zawartości archiwum, także plików pomijanych przez instalator. W Studio 0.5.3 obowiązują limity 1 GiB na ZIP i na sumę danych RomFS, 512 MiB na pojedynczy plik i 4096 plików. Większym paczkom pozostaw odnośnik.
 
 Przykładowe polecenia wymagają zastąpienia adresu, ścieżek i opisu zgody. Użyj już posiadanego klucza wydawcy. Jeśli go nie masz, utwórz go jednorazowo poleceniem keygen z KATALOG-PL.md.
 

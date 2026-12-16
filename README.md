@@ -4,11 +4,17 @@
 
 Invited contributors work on branches in this repository. Private local clones are permitted for development under the license. Forks, mirrors and independent redistribution require separate permission. Keep translation packages and private signing material outside Git.
 
-**Switch 0.5.1 alpha · Studio 0.5.2** · Polish and English · [Instrukcja po polsku](START-PL.md)
+**Switch 0.5.3 alpha · Studio 0.5.3** · Polish and English · [Instrukcja po polsku](START-PL.md)
 
 NX Translate is a Switch homebrew library and a Windows editor for game messages. The console exports a small set of archives to the SD card. Studio reads the export or an existing Atmosphère translation ZIP. Manual editing works offline. Optional translation requests go directly from the desktop to Gemini or OpenAI.
 
-### Catalog in Studio 0.5.2
+### Offline packages in 0.5.3
+
+Keep the private catalog and translation files outside Git. Studio looks for `Paczki/<TITLE_ID>-<first 16 lowercase SHA-256 digits>.zip` beside its executable. Use **Catalog → Offline packages → Prepare offline**. The filename only identifies a candidate. Studio verifies the entire SHA-256 and title ID before preparation. Repackaged ZIPs require matching catalog entries. Manual entries stay disabled.
+
+ZIPs may be up to 1 GiB with at most 4096 RomFS files, 512 MiB per file and 1 GiB total. The console and Studio now accept PKZ and Unity3D assets, and the exact RomFS path `init.patch` for Luigi’s Mansion 3 only. Console testing is still required.
+
+### Catalog since Studio 0.5.2
 
 The optional top-level `details` map is keyed by the exact source URL. Entries can show a thread, a second credit and reference, an alternative edition, a compatibility note, blocked game versions and a manual-install flag. Older clients ignore this additional information. Keep restricted community catalogs outside Git. To make a private build, use your reviewed catalog.json in place of desktop/catalog.json in the PyInstaller data argument. Alternatively load it at runtime via **Catalog → Open JSON**.
 

@@ -11,14 +11,16 @@ import zipfile
 
 from formats import check
 
-LIMIT = 512 * 1024 * 1024
+MAX_FILE = 512 * 1024 * 1024
+LIMIT = 1024 * 1024 * 1024
 UNPACKED = 1024 * 1024 * 1024
 TID = r"0100[0-9A-Fa-f]{9}000"
 ASSETS = {".msbt", ".msbp", ".sarc", ".szs", ".bea", ".dict", ".data", ".dat", ".bin",
           ".txt", ".json", ".csv", ".xml", ".locres", ".po", ".mo", ".srt", ".vtt",
           ".pack", ".zs", ".zstd", ".otf", ".ttf", ".bffnt", ".bfnt", ".bfres", ".bntx",
           ".arc", ".pak", ".ucas", ".utoc", ".bundle", ".bytes", ".assets", ".resource", ".ress", ".tsv",
-          ".yc", ".zst", ".xtx", ".tbl", ".fnt", ".sblarc", ".sbfarc", ".srsizetable", ".brfnt"}
+          ".yc", ".zst", ".xtx", ".tbl", ".fnt", ".sblarc", ".sbfarc", ".srsizetable", ".brfnt",
+          ".pkz", ".unity3d"}
 
 
 @dataclass(frozen=True)
@@ -86,12 +88,14 @@ def inspect(stream, archive, pin=None):
         if section=="manual_html":
             ignored += 1
             continue
-        check(section=="romfs" and tail and Path(tail[-1]).suffix.lower() in ASSETS,
+        # Luigi's Mansion 3 uses a data container at the RomFS root.
+        lm3 = tid.upper()=="0100DCA0064A6000" and tail==["init.patch"]
+        check(section=="romfs" and tail and (lm3 or Path(tail[-1]).suffix.lower() in ASSETS),
               "Tylko dane RomFS / Only RomFS data • "+name)
         relative = "/".join(tail)
         roots.add(name[:-len(relative)].casefold())
         check(len(roots)==1,"Kilka wariantów RomFS / Multiple RomFS variants")
-        check(relative.casefold() not in seen and entry.file_size <= LIMIT)
+        check(relative.casefold() not in seen and entry.file_size <= MAX_FILE)
         seen.add(relative.casefold())
         total += entry.file_size
         check(total<=UNPACKED and len(files)<4096)
