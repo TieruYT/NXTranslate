@@ -233,8 +233,9 @@ inline void onlineDashboard(Online& source){
                 ScreenFrame frame;
                 box(48,36,8,34,mint);
                 text(70,64,31,white,"NX Translate");
-                text(298,62,20,mint,"0.8.2");
-                text(830,61,20,mint,tr("Online   •   ","Online   •   ")+to_string(source.catalog.size())+tr(" w katalogu"," in catalog"));
+                text(298,62,20,mint,"0.8.3");
+                text(755,61,20,mint,(source.config.ca.starts_with("romfs:/")?string("GitHub / NRO"):tr("Własny serwer","Custom server"))+
+                    "   •   "+to_string(source.catalog.size())+tr(" gier"," games"));
                 box(48,88,1184,2,card);
 
                 text(48,136,24,white,tr("Twoja biblioteka","Your library"));
@@ -310,14 +311,36 @@ inline void traceOnline(const string& step){
     fputc('\n',f);
     fclose(f);
 }
-inline void onlineMenu(){
-    traceOnline("start");
-    queueui::Online source;
-    if(!feed::loadConfig(Home,source.config)){
-        traceOnline("config-error");
-        note=tr("Sprawdź switch/NXTranslate/online.txt na karcie SD.","Check switch/NXTranslate/online.txt on SD.");return;
+// Keep the NRO filesystem mounted for the entire session, including HTTPS
+// redirects and package downloads. Game scans use a separate "game:" mount.
+struct FeedAssets {
+    bool mounted=false;
+    ~FeedAssets(){if(mounted)romfsUnmount("romfs");}
+};
+inline void onlineMenu(bool custom){
+    if(!installer::mkdirSafe(Home)){
+        note=tr("Nie można utworzyć folderu NXTranslate na SD.","Cannot create NXTranslate folder on SD.");return;
     }
-    traceOnline("config-ok");
+    traceOnline(custom?"start-sd":"start-nro");
+    FeedAssets assets;
+    queueui::Online source;
+    if(!custom){
+        Result rc=romfsMountSelf("romfs");
+        if(R_FAILED(rc)){
+            traceOnline("mount-error "+hexid(rc));
+            note=tr("Nie można otworzyć danych NRO. Uruchom plik z karty SD.",
+                    "Cannot mount NRO assets. Launch the file from SD.");return;
+        }
+        assets.mounted=true;
+    }
+    if(!feed::loadConfig(custom?Home:"romfs:",source.config)){
+        traceOnline(custom?"config-error-sd":"config-error-nro");
+        note=custom?tr("Sprawdź online.txt na SD. Samo R otwiera domyślny katalog.",
+                       "Check online.txt on SD. R alone opens the default feed."):
+                    tr("Brak konfiguracji w NRO. Pobierz plik ponownie.","Missing NRO configuration. Download the file again.");
+        return;
+    }
+    traceOnline(custom?"config-ok-sd":"config-ok-nro");
     if(!network){
         if(R_FAILED(socketInitializeDefault())){traceOnline("socket-error");note="Socket init error";return;}
         network=true;
@@ -332,8 +355,8 @@ inline void onlineMenu(){
     else if(state==batch::State::Invalid)
         note=tr("Nieprawidłowy podpis lub format katalogu.","Invalid catalog signature or format.");
     else if(state==batch::State::Cancelled)note=tr("Anulowano.","Cancelled.");
-    else note=tr("Nie pobrano katalogu. Sprawdź Wi-Fi, serwer i online.txt.",
-                 "Catalog unavailable. Check Wi-Fi, server and online.txt.");
+    else note=custom?tr("Sprawdź serwer i konfigurację na SD.","Check the server and SD configuration."):
+                     tr("Nie pobrano katalogu. Sprawdź Wi-Fi i datę konsoli.","Catalog unavailable. Check Wi-Fi and the system date.");
     curl_global_cleanup();
-    traceOnline("exit");
+    traceOnline(string(custom?"sd":"nro")+" state="+to_string(int(state))+" count="+to_string(source.catalog.size()));
 }

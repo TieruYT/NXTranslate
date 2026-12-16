@@ -4,13 +4,13 @@
 
 **NX Translate** to otwarte narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
 
-- 📦 **Pobierz na Switcha:** [Releases (v0.8.2)](https://github.com/TieruYT/NXTranslate/releases)
+- 📦 **Pobierz na Switcha:** [Releases (v0.8.3)](https://github.com/TieruYT/NXTranslate/releases)
 - 📚 **Katalog spolszczeń PL (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Lista gier wg autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Zgłoś nowe spolszczenie lub aktualizację (dla autorów):** [Formularz GitHub Issues](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
 
-## Najważniejsze funkcje (Switch `0.8.2`)
+## Najważniejsze funkcje (Switch `0.8.3`)
 
 - **Dashboard biblioteki po naciśnięciu `R`:** automatyczne sprawdzenie zainstalowanych gier (`Title ID` i dokładna wersja gry) względem podpisanego katalogu online — od razu widzisz liczbę dostępnych spolszczeń, już zainstalowanych, dostępnych aktualizacji, zajętych folderów oraz wolne miejsce na karcie SD.
 - **Spolszcz wszystkie (`A`) i Aktualizuj wszystkie (`X`):** zbiorcze pobieranie przez HTTPS z paskiem postępu, prędkością, szacowanym czasem i automatycznym wznawianiem przerwanych transferów (`HTTP Range`).
@@ -27,15 +27,12 @@
 
 ## Jak zainstalować i używać na Nintendo Switch (dla graczy)
 
-### 1. Pierwsza konfiguracja na karcie SD
-1. Pobierz z zakładki **[Releases](https://github.com/TieruYT/NXTranslate/releases)** paczkę `NXTranslate-0.8.2-Switch.zip` (lub pojedyncze pliki: `NXTranslate-0.8.2.nro`, `cacert.pem`, `online.txt`).
-2. Rozpakuj zawartość do głównego katalogu karty SD, tak aby układ wyglądał następująco:
-   ```text
-   sdmc:/switch/NXTranslate/NXTranslate.nro
-   sdmc:/switch/NXTranslate/cacert.pem
-   sdmc:/switch/NXTranslate/online.txt
-   ```
-   *(Plik `online.txt` z wydania jest już wstępnie skonfigurowany na katalog [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed)).*
+### 1. Instalacja jednym plikiem
+
+1. Pobierz `NXTranslate-0.8.3.nro` z [wydań NX Translate](https://github.com/TieruYT/NXTranslate/releases).
+2. Skopiuj plik do `sdmc:/switch/`. Przy pierwszym użyciu funkcji online aplikacja sama utworzy katalog roboczy `switch/NXTranslate/`.
+
+Przycisk **R** korzysta z adresu katalogu, klucza publicznego Ed25519 i certyfikatów HTTPS wbudowanych w NRO. Po pobraniu katalogu w nagłówku pojawi się **GitHub / NRO**. Poprzednie pliki `online.txt` i `cacert.pem` mogą pozostać na karcie. Tylko przy korzystaniu z [własnego serwera](ONLINE-PL.md) przytrzymaj **B** i naciśnij **R**.
 
 ### 2. Uruchomienie i instalacja spolszczeń
 1. Upewnij się, że Switch jest połączony z Wi-Fi, a gry, które chcesz spolszczyć, są **zamknięte**.
@@ -118,3 +115,5 @@ python -m venv .venv
 ```
 
 Zbudowano z wykorzystaniem [libnx](https://github.com/switchbrew/libnx), [devkitPro](https://devkitpro.org/), FreeType, libjpeg-turbo, libcurl, mbedTLS, libsodium, PyNaCl, python-zstandard oraz Tk. Projekt niezależny, niepowiązany z Nintendo.
+
+Certyfikaty Mozilla pochodzą z pakietu [certifi](https://pypi.org/project/certifi/2026.11.20/). [Licencja zestawu CA](assets/LICENSE-certifi).

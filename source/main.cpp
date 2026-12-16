@@ -195,7 +195,7 @@ struct ScreenFrame {
 };
 void status(const string& label,const string& info,const string& more="",int pct=-1){
     ScreenFrame frame;
-    text(70,96,24,mint,"NX Translate     /     0.8.2");
+    text(70,96,24,mint,"NX Translate     /     0.8.3");
     text(70,225,34,white,label);
     text(70,310,26,muted,info);
     text(70,391,29,mint,more);
@@ -358,7 +358,7 @@ void renderScan(const string& title,bool timedOut){
     auto seconds=armTicksToNs(now-job.started)/1000000000;
     auto idle=armTicksToNs(now-info.tick)/1000000000;
     ScreenFrame frame;
-    text(70,84,24,mint,"NX Translate     /     0.8.2");
+    text(70,84,24,mint,"NX Translate     /     0.8.3");
     text(70,169,32,white,title);
     text(70,222,21,muted,games[pos].name,1120);
     text(70,307,25,white,tr("Ścieżki   ","Paths   ")+to_string(info.seen)+(job.quick?" / 6":"")+
@@ -608,7 +608,7 @@ void draw() {
     ScreenFrame frame;
     box(44,34,8,36,mint);
     text(68,64,32,white,"NX Translate");
-    text(298,62,18,mint,"0.8.2   /   ALPHA");
+    text(298,62,18,mint,"0.8.3   /   ALPHA");
     text(917,60,18,muted,tr("SD + Wi-Fi    /    PL","SD + Wi-Fi    /    EN"));
     text(44,121,22,muted,tr("Biblioteka","Library")+"     "+to_string(games.size()));
     if(!games.empty()) {
@@ -681,14 +681,14 @@ int main() {
             if(browsing) actions(key);
             else if(key&HidNpadButton_Y) refresh();
             else if(key&HidNpadButton_Minus)note=saveLibrary();
+            else if(key&HidNpadButton_R)onlineMenu((padGetButtons(&pad)&HidNpadButton_B)!=0);
             else if(!games.empty()) {
                 if(key&HidNpadButton_AnyDown) ++pos;
                 if(key&HidNpadButton_AnyUp) --pos;
                 if(key&HidNpadButton_AnyRight) pos+=6;
                 if(key&HidNpadButton_AnyLeft) pos-=6;
                 pos=std::clamp(pos,0,int(games.size())-1);
-                if(key&HidNpadButton_R)onlineMenu();
-                else if(key&HidNpadButton_ZL)batchMenu();
+                if(key&HidNpadButton_ZL)batchMenu();
                 else if(key&HidNpadButton_ZR)manageTranslation();
                 else if(key&HidNpadButton_X)startScan(true);
                 else if(key&HidNpadButton_A)startScan(false);

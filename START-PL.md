@@ -1,12 +1,12 @@
-# NX Translate 0.7.0 na Switchu • Studio 0.5.3 na PC
+# NX Translate 0.8.3 na Switchu • Studio 0.5.3 na PC
 
 ## Prywatny projekt
 
 Zaproszeni współpracownicy mogą rozwijać program na gałęziach wspólnego repozytorium i korzystać z lokalnych kopii roboczych. [Licencja](LICENSE) wymaga osobnego pozwolenia na forki, kopie w innych repozytoriach i redystrybucję. [Zasady współpracy](CONTRIBUTING.md) opisują zgłaszanie zmian. Paczki tłumaczeń i zgody autorów przechowujemy poza repozytorium.
 
-## Pobieranie na konsoli w 0.7.0
+## Pobieranie na konsoli w 0.8.3
 
-W bibliotece **R** otwiera podpisany katalog z serwera. **Y** przełącza między własną biblioteką a całą ofertą. **X** zmienia zaznaczenie, **A** pobiera i instaluje zaznaczone pozycje, **B** przerywa. Wznów pobieranie przez ponowne wybranie paczki. Gdy kompletna paczka jest już w Inbox, użyj **ZL**. [Konfiguracja serwera i test](ONLINE-PL.md).
+Skopiuj tylko `NXTranslate-0.8.3.nro` do folderu `switch/`. Uruchom aplikację w hbmenu. W bibliotece naciśnij **R**, aby pobrać podpisany katalog z GitHuba. Na ekranie **GitHub / NRO** wybierz **A** do instalacji, **X** do aktualizacji, **Y** do przeglądania lub **ZR** do zarządzania paczkami. [Opcjonalna konfiguracja własnego serwera](ONLINE-PL.md).
 
 ## Instalacja zbiorcza z SD od 0.6.0
 

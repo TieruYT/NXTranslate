@@ -4,13 +4,13 @@
 
 **NX Translate** is an open homebrew installer/manager for modded Nintendo Switch consoles (Atmosphère) paired with **NX Translate Studio** on Windows. It lets players download, install, update, and safely roll back game translations directly on the Switch over Wi-Fi — without a PC, DBI, or manual folder copying — while giving translators tools to scan game archives, transfer text files over Wi-Fi, edit strings, and publish updates.
 
-- 📦 **Download for Switch:** [Releases (v0.8.2)](https://github.com/TieruYT/NXTranslate/releases)
+- 📦 **Download for Switch:** [Releases (v0.8.3)](https://github.com/TieruYT/NXTranslate/releases)
 - 📚 **Signed Translation Catalog (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Published Games by Author](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Submit a New Translation or Update (Authors):** [GitHub Issues Form](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
 
-## Key Features (Switch `0.8.2`)
+## Key Features (Switch `0.8.3`)
 
 - **Online Dashboard (`R`):** scans your installed library (`Title ID` + exact display version) against the signed catalog and displays ready translations, installed NX mods, available updates, occupied mod folders, version mismatches, and free SD card space.
 - **Install All (`A`) & Update All (`X`):** batch downloads over HTTPS with live progress, speed, ETA, and automatic resume (`HTTP Range`).
@@ -27,15 +27,12 @@
 
 ## Quick Start on Nintendo Switch (Players)
 
-### 1. One-time SD Card Setup
-1. Download `NXTranslate-0.8.2-Switch.zip` (or individual files `NXTranslate-0.8.2.nro`, `cacert.pem`, `online.txt`) from **[Releases](https://github.com/TieruYT/NXTranslate/releases)**.
-2. Extract to the root of your SD card so you have:
-   ```text
-   sdmc:/switch/NXTranslate/NXTranslate.nro
-   sdmc:/switch/NXTranslate/cacert.pem
-   sdmc:/switch/NXTranslate/online.txt
-   ```
-   *(The included `online.txt` is pre-configured for [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed)).*
+### 1. Single-file setup
+
+1. Download `NXTranslate-0.8.3.nro` from [NX Translate releases](https://github.com/TieruYT/NXTranslate/releases).
+2. Copy the file to `sdmc:/switch/`. The app creates its working directory under `switch/NXTranslate/` when you first use the online catalog.
+
+**R** uses the feed address, Ed25519 public key and HTTPS trust store embedded in the NRO. The dashboard shows **GitHub / NRO** after loading the catalog. Existing `online.txt` and `cacert.pem` files can stay on the card. To use a custom server, hold **B** and press **R** to read the configuration from SD.
 
 ### 2. Installing & Updating Translations
 1. Connect your Switch to Wi-Fi and make sure target games are **closed**.
@@ -108,3 +105,5 @@ python -m venv .venv
 ```
 
 Built with [libnx](https://github.com/switchbrew/libnx), [devkitPro](https://devkitpro.org/), FreeType, libjpeg-turbo, libcurl, mbedTLS, libsodium, PyNaCl, python-zstandard, and Tk. Independent project, unaffiliated with Nintendo.
+
+The Mozilla CA bundle comes from [certifi](https://pypi.org/project/certifi/2026.11.20/). [CA bundle license](assets/LICENSE-certifi).

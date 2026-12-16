@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make -j2
+      - run: python3 tests/nro.py build/NXTranslate.nro
       - uses: actions/upload-artifact@v4
         with:
           name: NXTranslate-switch

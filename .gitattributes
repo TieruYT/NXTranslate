@@ -3,3 +3,6 @@
 *.cpp text eol=lf
 Makefile text eol=lf
 *.yml text eol=lf
+assets/mozilla-ca.crt -text
+assets/official.txt text eol=lf
+assets/LICENSE-certifi text eol=lf
