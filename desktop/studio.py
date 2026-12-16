@@ -30,7 +30,7 @@ class Studio:
         self.catalog_library = None
         self.catalog_origin = self.catalog_address = ""
         self.last_ip, self.last_folder = "", ""
-        root.title("NX Translate Studio   •   0.5.1")
+        root.title("NX Translate Studio   •   0.5.2")
         root.geometry("1140x760")
         root.minsize(1000, 690)
         root.configure(bg=PAPER)
@@ -88,7 +88,7 @@ class Studio:
         head = row(NAVY, 0)
         label(head, "  NX", fg="#6ae5c2", font=("Segoe UI", 18, "bold"), pady=12)
         label(head, "Translate Studio", fg="white", font=("Segoe UI", 16, "bold"))
-        label(head, "  0.5.1   /   ALPHA", fg="#a6c4d2", font=("Segoe UI", 9, "bold"))
+        label(head, "  0.5.2   /   ALPHA", fg="#a6c4d2", font=("Segoe UI", 9, "bold"))
         button(head, t("English", "Polski"), self.language, side="right")
         button(head, t("Odbierz Wi-Fi", "Receive Wi-Fi"), self.wireless, True, side="right")
         button(head, t("ZIP na SD / DBI", "ZIP to SD / DBI"), self.prepare_zip, side="right")
@@ -229,6 +229,8 @@ class Studio:
             if row:
                 info = (f"{row.author}   •   {row.language}   •   {row.release or '—'}\n{row.source}\n"
                         +t("Wersje gry","Game versions")+"   "+(", ".join(row.versions) or "—")+"\n\n"+info)
+            if getattr(row,"note",""):
+                info=row.note+"\n\n"+info
             inbox=self.choose_target(parent,info)
             if inbox is None:
                 return

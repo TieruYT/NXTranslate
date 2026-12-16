@@ -100,6 +100,67 @@ class Entry:
             check(pack.sha256==self.sha256,"SHA-256 mismatch / Inna suma SHA-256")
 
 
+@dataclass(frozen=True)
+class Listing(Entry):
+    """Optional catalog information kept separate from author submissions."""
+    note: str = ""
+    thread: str = ""
+    reference: str = ""
+    credit: str = ""
+    other: str = ""
+    other_label: str = ""
+    blocked: tuple = ()
+    manual: bool = False
+
+    def state(self,library):
+        state=super().state(library)
+        if library and self.title_id in library and library[self.title_id][0] in self.blocked:
+            return "blocked"
+        return state
+
+
+def with_details(row,meta):
+    keys=set(Listing.__annotations__)
+    check(isinstance(meta,dict) and set(meta)<=keys and isinstance(meta.get("blocked",[]),list))
+    fields={**meta,"blocked":tuple(meta.get("blocked",[]))}
+    result=Listing(**vars(row),**fields)
+    check(type(result.manual) is bool)
+    for name in ("note","credit","other_label"):
+        value=getattr(result,name)
+        limit=380 if name=="note" else 100
+        check(isinstance(value,str) and value==value.strip() and len(value)<=limit and
+              (not value or value.isprintable()))
+    for link in (result.reference,result.thread,result.other):
+        if link!="":
+            https(link)
+    check(not result.thread or re.fullmatch(r"https://discord\.com/channels/[0-9]+/(?:[0-9]+/threads/)?[0-9]+",result.thread))
+    check(bool(result.other)==bool(result.other_label))
+    check(all(valid_text(v) and v not in result.versions for v in result.blocked))
+    return result
+
+
+def serialize(rows):
+    # Older Studio clients ignore the optional details map.
+    doc={"format":"nxt-catalog-1","entries":[]}
+    details={}
+    for row in rows:
+        doc["entries"].append({k:getattr(row,k) for k in Entry.__annotations__})
+        if isinstance(row,Listing):
+            meta={k:getattr(row,k) for k in Listing.__annotations__ if getattr(row,k)}
+            check(row.source not in details or details[row.source]==meta)
+            details[row.source]=meta
+    if details:
+        doc["details"]=details
+    raw=json.dumps(doc,ensure_ascii=False,indent=2).encode("utf-8")
+    parse(raw)
+    return raw
+
+
+def can_prepare(row,library):
+    return bool(row and row.title_id and not getattr(row,"manual",False)
+                and row.state(library) in ("match","unknown"))
+
+
 def valid_text(value):
     return isinstance(value,str) and 0<len(value)<=160 and value.isprintable() and value==value.strip()
 
@@ -111,6 +172,8 @@ def parse(raw):
           and isinstance(doc.get("entries"),list) and len(doc["entries"])<=5000,
           "Unsupported catalog / Nieznany format katalogu")
     result = []
+    details=doc.get("details",{})
+    check(isinstance(details,dict))
     for item in doc["entries"]:
         check(isinstance(item,dict) and isinstance(item.get("versions",[]),list))
         row = Entry(**{**item,"versions":tuple(item.get("versions",[]))})
@@ -127,7 +190,8 @@ def parse(raw):
             check(row.download=="" and row.permission=="")
             if row.sha256!="":
                 check(row.title_id and row.release and re.fullmatch(DIGEST,row.sha256))
-        result.append(row)
+        result.append(with_details(row,details[row.source]) if row.source in details else row)
+    check(set(details)<={row.source for row in result})
     return result
 
 
@@ -165,7 +229,7 @@ def library(path):
 
 
 def download(row,path,progress=None):
-    check(row.download and row.sha256)
+    check(row.download and row.sha256 and not getattr(row,"manual",False))
     with path.open("xb") as stream:
         digest = receive(row.download,packages.LIMIT,stream.write,progress)
     check(digest==row.sha256, "SHA-256 mismatch / Inna suma SHA-256")

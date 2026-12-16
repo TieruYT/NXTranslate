@@ -20,12 +20,13 @@ class CatalogView:
         win.title(t("NX Translate   /   Katalog tłumaczeń","NX Translate   /   Translation catalog"))
         win.transient(studio.root)
         win.configure(bg="#f0f4f7")
-        win.geometry("990x650")
-        win.minsize(910,540)
+        win.geometry("1080x700")
+        win.minsize(975,605)
         win.protocol("WM_DELETE_WINDOW",lambda: None if studio.busy else win.destroy())
         self.rows = studio.catalog_rows
         self.query = tk.StringVar()
         self.mine = tk.BooleanVar()
+        self.mode = tk.StringVar()
         self.info = tk.StringVar()
         self.status = tk.StringVar()
         self.cache = tempfile.TemporaryDirectory(prefix="nxt-catalog-")
@@ -56,20 +57,33 @@ class CatalogView:
         self.only.pack(side="left")
         button(search,t("Wczytaj bibliotekę Switcha","Load Switch library"),self.load_library)
         button(search,t("Wyczyść","Clear"),self.clear)
+        options=bar()
+        tk.Label(options,text=t("Pokaż","Show"),fg="#182f40",bg=options["bg"]).pack(side="left")
+        self.filters=[t("Wszystkie","All"),t("Moje bez moda","My games without mods"),
+                      t("Z sumą SHA-256","SHA-256 available"),t("Instrukcja ręczna","Manual steps"),
+                      t("Bez ID gry","Missing game ID")]
+        self.mode.set(self.filters[0])
+        filt=ttk.Combobox(options,textvariable=self.mode,values=self.filters,width=21,state="readonly")
+        filt.pack(side="left",padx=8)
+        filt.bind("<<ComboboxSelected>>",self.refresh)
+        self.thread=button(options,"Discord",lambda:self.open_source("thread"))
+        self.reference=button(options,"Bazarowe",lambda:self.open_source("reference"))
+        self.other=button(options,t("Inny wariant","Other edition"),lambda:self.open_source("other"))
         content=tk.Frame(win)
         content.pack(fill="both",expand=True,padx=18)
-        cols=("game","language","author","release","state")
+        cols=("game","author","host","release","state")
         tree=self.tree=ttk.Treeview(content,columns=cols,show="headings",selectmode="browse",height=8)
-        for key,label,width in zip(cols,[t("Gra","Game"),t("Język","Lang"),t("Autor","Author"),
-                                        t("Paczka","Release"),t("Twoja gra","Your game")],[330,65,136,100,170]):
+        for key,label,width in zip(cols,[t("Gra","Game"),t("Autor / wątek","Author / thread"),t("Źródło","Source"),
+                                        t("Paczka","Release"),t("Twoja gra","Your game")],[315,145,115,130,200]):
             tree.column(key,width=width,anchor="w")
             tree.heading(key,text=label,anchor="w")
         scroll=ttk.Scrollbar(content,orient="vertical",command=tree.yview)
         scroll.pack(side="right",fill="y")
         tree.configure(yscrollcommand=scroll.set)
         tree.pack(fill="both",expand=True)
-        tk.Label(win,textvariable=self.info,anchor="w",justify="left",bg="white",fg="#182f40",
-                 padx=12,pady=8,wraplength=870).pack(fill="x",padx=18,pady=(8,0))
+        self.detail=tk.Label(win,textvariable=self.info,anchor="w",justify="left",bg="white",fg="#182f40",
+                 padx=12,pady=8,wraplength=930)
+        self.detail.pack(fill="x",padx=18,pady=(8,0))
         actions=bar()
         self.get=button(actions,t("Pobierz i przygotuj","Download and prepare"),self.fetch,True)
         self.zip=button(actions,t("Wybierz ZIP z dysku","Choose local ZIP"),self.local_zip)
@@ -86,25 +100,38 @@ class CatalogView:
         t = self.t
         lib = self.app.catalog_library
         self.only.configure(state="normal" if lib is not None else "disabled")
-        states = {"unknown":t("Brak danych","Unknown"),"missing":t("Poza listą","Absent"),
+        states = {"blocked":t("Znany problem","Known issue"),"unknown":t("Brak danych","Unknown"),"missing":t("Poza listą","Absent"),
                   "mod":t("Wykryto mod","Mod detected"),"match":t("Wersja zgodna","Version match"),
                   "mismatch":t("Inna wersja","Version mismatch")}
         self.tree.delete(*self.tree.get_children())
         q = self.query.get().strip().casefold()
+        mode=self.filters.index(self.mode.get())
         for i,row in enumerate(self.rows):
+            if mode==1 and (not lib or row.title_id not in lib or lib[row.title_id][1]):
+                continue
+            if mode==2 and not row.sha256 or mode==3 and not getattr(row,"manual",False) or mode==4 and row.title_id:
+                continue
             if self.mine.get() and row.title_id not in (lib or {}):
                 continue
-            if q not in " ".join((row.game,row.language,row.author,row.title_id)).casefold():
+            domain=catalog.https(row.source)
+            host={"drive.google.com":"Google Drive","www.mediafire.com":"MediaFire",
+                  "mega.nz":"MEGA","gamebanana.com":"GameBanana"}.get(domain,domain)
+            if q not in " ".join((row.game,row.language,row.author,row.title_id,host,getattr(row,"credit",""))).casefold():
                 continue
-            self.tree.insert("","end",iid=str(i),values=(row.game,row.language,row.author,
-                row.release or t("Źródło","Link"),states[row.state(lib)]+
-                (t(" • inna wersja"," • version differs") if row.state(lib)=="mod" and row.versions
-                 and lib[row.title_id][0] and lib[row.title_id][0] not in row.versions else "")))
+            state=row.state(lib)
+            label=states[state]
+            if state=="mod" and row.versions and lib[row.title_id][0] and lib[row.title_id][0] not in row.versions:
+                label+=t(" • inna wersja"," • version differs")
+            if not row.title_id:
+                label=t("Brak ID","Missing ID")
+            if getattr(row,"manual",False):
+                label+=t(" • ręcznie"," • manual")
+            self.tree.insert("","end",iid=str(i),values=(row.game,row.author,host,row.release or "—",label))
         ids=self.tree.get_children()
         if ids:
             self.tree.selection_set(ids[0])
         self.select()
-        origin=self.app.catalog_origin or t("Lista startowa • Bazarowe Spolszczenia","Starter list • Bazarowe Spolszczenia")
+        origin=self.app.catalog_origin or t("Katalog wbudowany","Built-in catalog")
         self.status.set(f"{len(ids)} / {len(self.rows)}    •    {origin[:64]}    •    "+
                         (t("Bez biblioteki","No library") if lib is None else t("Biblioteka","Library")+f"   {len(lib)}"))
 
@@ -116,19 +143,39 @@ class CatalogView:
         row=self.selected()
         lib=self.app.catalog_library
         t=self.t
-        allowed=row and row.title_id and row.state(lib) not in ("mod","mismatch","missing")
+        allowed=catalog.can_prepare(row,lib)
+        for key in ("thread","reference","other"):
+            getattr(self,key).configure(state="normal" if getattr(row,key,"") else "disabled")
+        self.other.configure(text=getattr(row,"other_label","") or t("Inny wariant","Other edition"))
+        self.detail.configure(bg="white")
         self.get.configure(state="normal" if allowed and row.download else "disabled")
         self.zip.configure(state="normal" if allowed else "disabled")
         self.source.configure(state="normal" if row else "disabled")
         if not row:
-            self.info.set(t("Brak wyników.","No results."))
+            if lib is None and self.mode.get()==self.filters[1]:
+                self.info.set(t("Najpierw wczytaj raport biblioteki Switcha.","Load your Switch library report first."))
+            else:
+                self.info.set(t("Brak wyników.","No results."))
             return
         version=(lib or {}).get(row.title_id,("",False))[0]
         detail=f"{row.game}   /   {row.author}   •   {row.title_id or '—'}\n"
+        if getattr(row,"credit",""):
+            detail+=t("Podpis w Bazarowych","Bazarowe credit")+"   "+row.credit+"     /     "
         detail+=t("Wersje gry","Game versions")+"   "+(", ".join(row.versions) or "—")
         detail+=t("     Twoja wersja","     Your version")+"   "+(version or "—")
-        detail+="\n"+row.source[:108]+"\n"
-        if row.download:
+        detail+="     /     "+row.language.upper()+"     •     "+catalog.https(row.source)+"\n"
+        if getattr(row,"note",""):
+            detail+=row.note+"\n"
+        if row.state(lib) in ("blocked","mismatch") or (lib and row.title_id in lib and row.versions and
+                lib[row.title_id][0] and lib[row.title_id][0] not in row.versions):
+            self.detail.configure(bg="#fff0d4")
+            detail+=t("Sprawdź wersję. Wstrzymano przygotowanie paczki.","Check the version. Preparation disabled.")
+        elif getattr(row,"manual",False):
+            self.detail.configure(bg="#fff0d4")
+            detail+=t("Wymagana instrukcja autora. Instalacja z katalogu wyłączona.","Follow the author's instructions. Catalog installation disabled.")
+        elif row.state(lib)=="mod":
+            detail+=t("Wykryto mod na SD. Sprawdź jego zawartość przed zmianą.","Existing SD mod. Check its contents first.")
+        elif row.download:
             detail+=t("Dystrybucja","Distribution")+"   "+row.permission+"   •   "+catalog.https(row.download)
         elif row.sha256:
             detail+=t("Wybierz oryginalny ZIP. Studio sprawdzi SHA-256.  ","Choose the original ZIP. Studio checks SHA-256.  ")+row.sha256[:16]
@@ -138,6 +185,7 @@ class CatalogView:
         self.info.set(detail)
 
     def clear(self):
+        self.mode.set(self.filters[0])
         self.app.catalog_library=None
         self.mine.set(False)
         self.query.set("")
@@ -146,6 +194,7 @@ class CatalogView:
     def loaded(self,rows,origin):
         self.app.catalog_rows=self.rows=rows
         self.app.catalog_origin=origin
+        self.mode.set(self.filters[0])
         self.mine.set(False)
         self.query.set("")
         self.refresh()
@@ -176,8 +225,11 @@ class CatalogView:
         self.status.set(t("Pobieranie i sprawdzanie podpisu…","Downloading and verifying…"))
         self.app.run(lambda: catalog.online(address.strip()),done,cleanup=self.refresh)
 
-    def open_source(self):
-        url=self.selected().source
+    def open_source(self,key="source"):
+        url=getattr(self.selected(),key,"")
+        if not url:
+            return
+        catalog.https(url)
         if msg.askyesno("NX Translate",self.t("Otworzyć w przeglądarce?","Open in browser?")+"\n"+url,parent=self.win):
             webbrowser.open(url)
 
@@ -189,7 +241,7 @@ class CatalogView:
 
     def prepare(self,row,path,pack):
         row.verify(pack)
-        if row.state(self.app.catalog_library) in ("missing","mod","mismatch"):
+        if not catalog.can_prepare(row,self.app.catalog_library):
             raise ValueError(self.t("Sprawdź bibliotekę i wersję gry.","Check library and game version."))
         self.app.prepare_zip(path,pack,row,self.win)
 

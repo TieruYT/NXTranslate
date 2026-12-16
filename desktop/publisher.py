@@ -1,6 +1,9 @@
 """Offline catalog preparation. Never uploads anything."""
 import argparse
 import os
+import hashlib
+import shutil
+from dataclasses import replace
 from pathlib import Path
 import json
 from nacl.signing import SigningKey
@@ -8,6 +11,42 @@ import catalog
 import packages
 import tempfile
 import submission
+
+
+def stage(source,archive,base,permission,destination):
+    """Prepare a fresh hosting folder for one reviewed and hash-pinned release."""
+    import urllib.parse
+    from formats import check
+    catalog.https(base)
+    check(urllib.parse.urlsplit(base).path in ("","/") and "?" not in base and "#" not in base,
+          "Expected https://your-download-host")
+    check(catalog.valid_text(permission),"Public permission note required")
+    check(not destination.exists(),"Choose a new directory")
+    rows=catalog.read_local(source)
+    with archive.open("rb") as stream:
+        check(os.fstat(stream.fileno()).st_size<=packages.LIMIT)
+        digest=hashlib.file_digest(stream,"sha256").hexdigest()
+    matches=[i for i,row in enumerate(rows) if row.sha256==digest]
+    check(len(matches)==1,"Exactly one matching SHA-256 entry required")
+    index=matches[0]
+    row=rows[index]
+    check(row.versions and row.release and not row.download and catalog.can_prepare(row,None),
+          "Check game versions, release and manual-install status")
+    rel=f"mods/{row.language}/{row.title_id}/{digest}/mod.zip"
+    rows[index]=replace(row,download=base.rstrip("/")+"/"+rel,permission=permission)
+    doc=catalog.serialize(rows)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
+        tree=Path(tmp)/"stage"
+        target=tree/rel
+        target.parent.mkdir(parents=True)
+        shutil.copyfile(archive,target)
+        pack=packages.preview(target,row)
+        row.verify(pack)
+        packages.validate_payload(target,pack)
+        (tree/"catalog.json").write_bytes(doc)
+        check(not destination.exists())
+        tree.rename(destination)
+    return rows[index]
 
 
 def main():
@@ -24,10 +63,20 @@ def main():
     merge = tasks.add_parser("merge",help="Combine selected catalog entries without signing them")
     merge.add_argument("output",type=Path)
     merge.add_argument("inputs",nargs="+",type=Path)
+    bundle=tasks.add_parser("stage",help="Prepare a local hosting folder from a reviewed catalog entry")
+    bundle.add_argument("catalog",type=Path)
+    bundle.add_argument("zip",type=Path)
+    bundle.add_argument("destination",type=Path)
+    bundle.add_argument("--host",required=True)
+    bundle.add_argument("--permission",required=True,help="Public description of the redistribution permission")
     sign = tasks.add_parser("sign",help="Validate catalog and sign its exact bytes")
     sign.add_argument("seed",type=Path)
     sign.add_argument("catalog",type=Path)
     args = parser.parse_args()
+    if args.action=="stage":
+        row=stage(args.catalog,args.zip,args.host,args.permission,args.destination)
+        print(row.title_id,row.sha256,"Local files only. Review catalog and sign before publishing.")
+        return
     if args.action=="review":
         if args.destination.exists():
             parser.error("Choose a new directory")
@@ -43,7 +92,6 @@ def main():
             print(row.title_id,row.sha256,len(p.paths),"RomFS files,",p.ignored,"skipped")
         return
     if args.action=="merge":
-        from dataclasses import asdict
         rows={}
         for path in args.inputs:
             for row in catalog.read_local(path):
@@ -51,9 +99,7 @@ def main():
                 if key in rows and rows[key].download:
                     parser.error("Conflicting direct downloads. Select one release per author and game.")
                 rows[key]=row
-        raw=json.dumps(dict(format="nxt-catalog-1",entries=[asdict(r) for r in rows.values()]),
-                       ensure_ascii=False,indent=2).encode("utf-8")
-        catalog.parse(raw)
+        raw=catalog.serialize(rows.values())
         with args.output.open("xb") as file:
             file.write(raw)
         print(len(rows),"entries")

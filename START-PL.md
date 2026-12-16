@@ -1,10 +1,12 @@
-# NX Translate 0.5.1 na Switchu • Studio 0.5.1 na PC
+# NX Translate 0.5.1 na Switchu • Studio 0.5.2 na PC
 
 ## Prywatny projekt
 
 Zaproszeni współpracownicy mogą rozwijać program na gałęziach wspólnego repozytorium i korzystać z lokalnych kopii roboczych. [Licencja](LICENSE) wymaga osobnego pozwolenia na forki, kopie w innych repozytoriach i redystrybucję. [Zasady współpracy](CONTRIBUTING.md) opisują zgłaszanie zmian. Paczki tłumaczeń i zgody autorów przechowujemy poza repozytorium.
 
 ## Katalog tłumaczeń
+
+[Instrukcja Studio 0.5.2 i hostingu](STUDIO-PL.md) opisuje filtry, ostrzeżenia i przygotowanie publikacji. Poniższe liczby dotyczą podstawowej listy w kodzie źródłowym. Prywatne kompilacje mogą zawierać rozszerzony katalog.
 
 1. Na PC otwórz **Katalog**. Wbudowana lista obejmuje 29 projektów z [Bazarowych Spolszczeń](https://bazarowespolszczenia.pl/). Wyszukaj grę lub autora i kliknij **Otwórz źródło**. Żaden ZIP z tłumaczeniem nie jest częścią aplikacji.
 2. Opcjonalnie na Switchu w bibliotece 0.5.1 naciśnij **−**. Skopiuj najnowszy plik `switch/NXTranslate/reports/library-*.txt` przez DBI na PC i wybierz **Wczytaj bibliotekę Switcha**. Lista zostaje na PC. ID, wersje i stan modów pochodzą z chwili eksportu i mogą obejmować zarchiwizowane gry.
@@ -47,7 +49,7 @@ Program zachowuje wcześniejsze eksporty. Jeśli folder o danej nazwie już istn
 
 ## Wariant Wi-Fi
 
-1. Połącz PC i konsolę z tą samą zaufaną siecią lokalną. Na PC uruchom NXTranslateStudio-0.5.1.exe. To niepodpisana kompilacja Windows x64.
+1. Połącz PC i konsolę z tą samą zaufaną siecią lokalną. Na PC uruchom NXTranslateStudio-0.5.2.exe. To niepodpisana kompilacja Windows x64.
 2. Na Switchu naciśnij ZR na ekranie wyników. Otwiera to możliwość jednorazowego odbioru na porcie TCP 46202. Na rozpoczęcie połączenia masz 120 sekund.
 3. W Studio kliknij **Odbierz Wi-Fi**, wpisz adres IP z konsoli, wybierz folder na komputerze i kliknij **Połącz**. Studio pamięta ostatni użyty adres i folder po udanym odbiorze do zamknięcia programu.
 4. Porównaj sześć cyfr na obu ekranach. Nie przepisuj ich. Jeśli są identyczne, w ciągu 60 sekund naciśnij **A** na Switchu. Jeśli się różnią lub nie widzisz kodu na PC, naciśnij **B**. Nie udostępniaj zdjęć z kodem.

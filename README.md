@@ -4,11 +4,17 @@
 
 Invited contributors work on branches in this repository. Private local clones are permitted for development under the license. Forks, mirrors and independent redistribution require separate permission. Keep translation packages and private signing material outside Git.
 
-**Switch 0.5.1 alpha · Studio 0.5.1** · Polish and English · [Instrukcja po polsku](START-PL.md)
+**Switch 0.5.1 alpha · Studio 0.5.2** · Polish and English · [Instrukcja po polsku](START-PL.md)
 
 NX Translate is a Switch homebrew library and a Windows editor for game messages. The console exports a small set of archives to the SD card. Studio reads the export or an existing Atmosphère translation ZIP. Manual editing works offline. Optional translation requests go directly from the desktop to Gemini or OpenAI.
 
-### Catalog in 0.5.1
+### Catalog in Studio 0.5.2
+
+The optional top-level `details` map is keyed by the exact source URL. Entries can show a thread, a second credit and reference, an alternative edition, a compatibility note, blocked game versions and a manual-install flag. Older clients ignore this additional information. Keep restricted community catalogs outside Git. To make a private build, use your reviewed catalog.json in place of desktop/catalog.json in the PyInstaller data argument. Alternatively load it at runtime via **Catalog → Open JSON**.
+
+The offline publisher can stage a reviewed hash-pinned ZIP and prepare the catalog for signing. See [Studio and hosting](STUDIO-PL.md).
+
+### ZIP import since 0.5.1
 
 A local catalog can pin an original ZIP to a title ID with a release label and SHA-256, while leaving the download URL empty. Choose **Catalog → Open JSON → Choose local ZIP**. Only this verified mapping or a matching download entry enables import of a single `<mod name>/romfs/` wrapper without an ID. Studio prefers an explicit console layout. Unreal .ucas and .utoc files require matching .pak, .ucas and .utoc siblings and Switch 0.5.1.
 
