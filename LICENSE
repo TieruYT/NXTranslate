@@ -1,58 +1,85 @@
-NX Translate Private Development License
+NX Translate Community License
 Version 1.0
 
-This license applies to the original NX Translate code, tests and documentation.
-The project is administered by GitHub user TieruYT. The respective rights
-holders retain ownership of their work. All rights not expressly granted are
-reserved.
+1. Scope
 
-1. Private development
+The official project is NX Translate and NX Translate Studio, maintained
+by TieruYT at https://github.com/TieruYT/NXTranslate (the Project).
+This license covers the Project's original source code, tests, documentation
+and builds distributed under this license, starting with the revision that
+introduces these terms. Each rights holder grants these permissions only
+for material they are entitled to license and retains ownership of their work.
+All rights not expressly granted are reserved.
 
-An individual who has been invited by the project owner, accepts these terms
-and holds current access to the official private NX Translate repository may,
-worldwide, without payment and on a non-exclusive basis, do the following
-solely to develop and test NX Translate for this project.
+The grants below are worldwide, non-exclusive, royalty-free and for an
+indefinite term. You may not sublicense these rights except under section 5.
 
-- Make private local working clones and necessary backups on devices under
-  that individual's control.
-- Read, run, debug, compile, reproduce, translate, modify and adapt the code
-  and documentation, including creating and testing builds on local devices.
-- Push changes to branches of the official private repository, submit pull
-  requests there and share changes and builds with authorized project members
-  through that repository and its private build system.
+2. Players and Studio users
 
-2. No forks or redistribution
+You may download, copy, install, run, update and back up official builds
+for your own use. The rights holders also grant this permission from now
+on for the official NX Translate v0.8.3 NRO. You may share links to official
+releases, report issues and publish your own reviews and guides. Using
+the software does not give the Project any rights in your translations.
 
-A local working clone under section 1 is permitted. You may not create a
-GitHub fork, mirror the repository, upload it to another remote, maintain
-a separate derivative project, or redistribute or publish the project or
-modified versions, in source or binary form, without separate written
-permission from the relevant rights holders. Keep non-public project
-materials confidential. Do not grant others access or sublicense the work.
+3. Community development
 
-3. Contributions
+You may read, clone, copy, compile, run, debug, translate, modify, adapt
+and test the Project to develop and propose improvements to the official
+Project. You may use GitHub forks, branches and pull requests to share
+proposed changes, and run the Project's build and test workflows, including
+their test artifacts, to review those changes.
 
-You retain ownership of your original contributions. For each contribution
-you intentionally submit under these terms, you grant the project owner
-and authorized project members a non-exclusive, worldwide, royalty-free
-license to reproduce, run, modify, translate, adapt, combine, compile, test
-and share it within this private project as described in section 1. This
-grant covers continued private project development after you leave.
-Submit only work you are entitled to license. Public distribution of a
-contribution requires a separate legal basis or permission.
+Nothing in this license limits rights independently granted under GitHub's
+Terms of Service, including the right to fork public repositories on GitHub.
+See https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
+(sections D.5 and D.6).
 
-4. End of access
+4. Attribution and distribution
 
-Your permission to work with the project ends when your access is withdrawn
-or you leave. Stop using the private materials and remove your working copies
-and backups, except as required by law. Confidentiality and restrictions on
-redistribution continue for non-public material. This does not limit rights
-you already hold independently over your own work.
+Keep authorship, copyright and license notices in copies of the Project.
+You may accurately describe your contributions. You must not claim credit
+for another person's work or present a fork or build as official or endorsed
+by the maintainer without their permission. This license grants no trademark
+rights or permission to use Project branding to imply endorsement.
 
-5. Scope and mandatory rights
+Except as permitted by these terms, independent rights under GitHub's Terms
+of Service, other applicable licenses or applicable law, distributing original
+or modified copies of the Project in source or binary form requires separate
+written permission from the relevant rights holders. This includes publishing
+independent releases, selling copies, redistributing free builds, running
+public mirrors and releasing a renamed version. Giving credit alone does
+not grant permission to redistribute.
 
-Third-party components remain subject to their own terms. This license grants
-no rights to games, translations, fonts, artwork, linked files or trademarks
-belonging to others. Nothing here restricts rights that applicable law does
-not allow the parties to exclude, or changes the terms applicable to GitHub
-as a hosting provider.
+5. Contributions to the official Project
+
+When you intentionally submit a contribution for inclusion in the official
+Project under these terms, you confirm that you have the right to do so.
+You retain ownership of your work. For that contribution you grant the
+maintainer, TieruYT, a license on the terms in section 1 to do the following
+as part of the official Project, including after your participation ends.
+
+- Record and reproduce the contribution in source and compiled form, in
+  whole or in part, temporarily or permanently, including digital storage,
+  loading, execution and display.
+- Test, compile, translate, modify, adapt and combine it with other work,
+  create and use derivative works, and authorize others to exercise those
+  adaptation rights within this scope.
+- Distribute original and modified contributions as part of the Project,
+  including by distributing copies and making source code, documentation
+  and builds publicly available online for access and download at a time
+  and place chosen by each recipient.
+- Sublicense these rights to Project collaborators and hosting providers
+  as needed for those activities, and to recipients under this license
+  and as needed for the Project's use of GitHub under its Terms of Service.
+
+The maintainer will respect your choice of name, pseudonym or anonymity
+for attribution. You keep your copyright. The maintainer may accept or
+decline any proposed change.
+
+6. Other materials and mandatory rights
+
+Third-party components remain subject to their own licenses. This license
+does not cover games, third-party translations, artwork, fonts, certificate
+bundles or other separately licensed materials. It does not limit rights
+that cannot be excluded by law or rights you hold independently.
