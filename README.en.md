@@ -4,7 +4,7 @@
 
 **NX Translate** is an open homebrew installer/manager for modded Nintendo Switch consoles (Atmosphère) paired with **NX Translate Studio** on Windows. It lets players download, install, update, and safely roll back game translations directly on the Switch over Wi-Fi — without a PC, DBI, or manual folder copying — while giving translators tools to scan game archives, transfer text files over Wi-Fi, edit strings, and publish updates.
 
-- 📦 **Download for Switch:** [Releases (v0.8.3)](https://github.com/TieruYT/NXTranslate/releases)
+- 📦 **Download for Switch:** [NXTranslate-0.8.3.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.8.3/NXTranslate-0.8.3.nro)
 - 📚 **Signed Translation Catalog (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Published Games by Author](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Submit a New Translation or Update (Authors):** [GitHub Issues Form](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
@@ -29,7 +29,7 @@
 
 ### 1. Single-file setup
 
-1. Download `NXTranslate-0.8.3.nro` from [NX Translate releases](https://github.com/TieruYT/NXTranslate/releases).
+1. Download [NXTranslate-0.8.3.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.8.3/NXTranslate-0.8.3.nro).
 2. Copy the file to `sdmc:/switch/`. The app creates its working directory under `switch/NXTranslate/` when you first use the online catalog.
 
 **R** uses the feed address, Ed25519 public key and HTTPS trust store embedded in the NRO. The dashboard shows **GitHub / NRO** after loading the catalog. Existing `online.txt` and `cacert.pem` files can stay on the card. To use a custom server, hold **B** and press **R** to read the configuration from SD.
@@ -107,3 +107,9 @@ python -m venv .venv
 Built with [libnx](https://github.com/switchbrew/libnx), [devkitPro](https://devkitpro.org/), FreeType, libjpeg-turbo, libcurl, mbedTLS, libsodium, PyNaCl, python-zstandard, and Tk. Independent project, unaffiliated with Nintendo.
 
 The Mozilla CA bundle comes from [certifi](https://pypi.org/project/certifi/2026.11.20/). [CA bundle license](assets/LICENSE-certifi).
+
+---
+
+## Acknowledgements and Polish translation sources
+
+Thank you to the translators, editors and testers from [Bazarowe Spolszczenia](https://bazarowespolszczenia.pl/) and [their Discord community](https://discord.com/invite/MtkRVHJ6g3) for creating, testing and sharing Polish translations. See the [translation catalog](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) for individual project credits.

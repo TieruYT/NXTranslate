@@ -4,7 +4,7 @@
 
 **NX Translate** to otwarte narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
 
-- 📦 **Pobierz na Switcha:** [Releases (v0.8.3)](https://github.com/TieruYT/NXTranslate/releases)
+- 📦 **Pobierz na Switcha:** [NXTranslate-0.8.3.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.8.3/NXTranslate-0.8.3.nro)
 - 📚 **Katalog spolszczeń PL (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Lista gier wg autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Zgłoś nowe spolszczenie lub aktualizację (dla autorów):** [Formularz GitHub Issues](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
@@ -29,7 +29,7 @@
 
 ### 1. Instalacja jednym plikiem
 
-1. Pobierz `NXTranslate-0.8.3.nro` z [wydań NX Translate](https://github.com/TieruYT/NXTranslate/releases).
+1. Pobierz [NXTranslate-0.8.3.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.8.3/NXTranslate-0.8.3.nro).
 2. Skopiuj plik do `sdmc:/switch/`. Przy pierwszym użyciu funkcji online aplikacja sama utworzy katalog roboczy `switch/NXTranslate/`.
 
 Przycisk **R** korzysta z adresu katalogu, klucza publicznego Ed25519 i certyfikatów HTTPS wbudowanych w NRO. Po pobraniu katalogu w nagłówku pojawi się **GitHub / NRO**. Poprzednie pliki `online.txt` i `cacert.pem` mogą pozostać na karcie. Tylko przy korzystaniu z [własnego serwera](ONLINE-PL.md) przytrzymaj **B** i naciśnij **R**.
@@ -117,3 +117,9 @@ python -m venv .venv
 Zbudowano z wykorzystaniem [libnx](https://github.com/switchbrew/libnx), [devkitPro](https://devkitpro.org/), FreeType, libjpeg-turbo, libcurl, mbedTLS, libsodium, PyNaCl, python-zstandard oraz Tk. Projekt niezależny, niepowiązany z Nintendo.
 
 Certyfikaty Mozilla pochodzą z pakietu [certifi](https://pypi.org/project/certifi/2026.11.20/). [Licencja zestawu CA](assets/LICENSE-certifi).
+
+---
+
+## Podziękowania i źródła spolszczeń
+
+Dziękujemy autorom spolszczeń, korektorom i testerom ze społeczności [Bazarowe Spolszczenia](https://bazarowespolszczenia.pl/) oraz [ich serwera Discord](https://discord.com/invite/MtkRVHJ6g3) za przygotowanie, sprawdzanie i udostępnianie tłumaczeń. Autorów poszczególnych projektów znajdziesz w [katalogu spolszczeń](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md).
