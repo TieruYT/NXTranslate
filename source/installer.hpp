@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 #include <sys/stat.h>
+#include <unistd.h>
 #include <sodium.h>
 #ifdef __SWITCH__
 #include <switch/kernel/random.h>
@@ -56,6 +57,24 @@ inline bool missing(const string& path){
 inline bool directory(const string& path){
     struct stat st{};
     return !info(path,st)&&S_ISDIR(st.st_mode);
+}
+inline bool emptyDir(const string& path){
+    if(!directory(path))return false;
+    DIR* d=opendir(path.c_str());
+    if(!d)return false;
+    bool empty=true;
+    while(true){
+        errno=0;
+        auto* e=readdir(d);
+        if(!e){if(errno&&errno!=ENOENT)empty=false;break;}
+        string leaf=e->d_name;
+        if(leaf!="."&&leaf!=".."){empty=false;break;}
+    }
+    closedir(d);
+    return empty;
+}
+inline bool available(const string& path){
+    return missing(path)||emptyDir(path);
 }
 inline bool mkdirSafe(const string& path){
     return directory(path)||(missing(path)&&mkdir(path.c_str(),0777)==0);
@@ -225,13 +244,15 @@ Result movePackage(const string& sd,const string& id,const string& version,bool 
     Package p;
     if(!parse(from,id,p)||p.zip!=expectedDigest)return Result::Invalid;
     if(!undo&&!supports(p,version))return Result::Version;
-    if(!missing(to))return Result::Conflict;
+    if(!available(to))return Result::Conflict;
     if(!verify(from,p,progress)||!progress(p.bytes))return Result::Invalid;
     if(undo){
         if(!mkdirSafe(sd+"/switch")||!mkdirSafe(sd+"/switch/NXTranslate")||!mkdirSafe(inbox))
             return Result::Storage;
     }else if(!mkdirSafe(sd+"/atmosphere")||!mkdirSafe(mods))return Result::Storage;
-    if(!missing(to))return Result::Conflict;
+    if(!missing(to)){
+        if(!emptyDir(to)||rmdir(to.c_str())!=0)return Result::Conflict;
+    }
     // One same-volume rename. Never delete or overwrite another title directory.
     return rename(from.c_str(),to.c_str())==0?Result::Success:Result::Storage;
 }

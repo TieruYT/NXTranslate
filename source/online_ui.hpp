@@ -28,7 +28,7 @@ struct Online {
     }
     template<class Report> State stage(const Item& item,Report report){
         if(!installer::missing(batch::inbox("sdmc:",item.id)))return State::Inbox;
-        if(!installer::missing("sdmc:/atmosphere/contents/"+item.id))return State::Occupied;
+        if(!installer::available("sdmc:/atmosphere/contents/"+item.id))return State::Occupied;
         uint64_t started=armGetSystemTick(),first=item.bytes;
         auto state=feed::download("sdmc:",config,item,[&](uint64_t bytes){
             first=std::min(first,bytes);

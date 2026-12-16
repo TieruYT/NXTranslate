@@ -4,7 +4,7 @@ void manageTranslation(){
     const string id=hexid(game.id),inbox=string(Home)+"/inbox/"+id;
     const bool undo=exists(content(game.id)+"nxt.txt");
     const string current="sdmc:/atmosphere/contents/"+id;
-    if(!undo&&!installer::missing(current)){
+    if(!undo&&!installer::available(current)){
         note=tr("Folder gry w contents już istnieje. Pozostawiono go bez zmian.",
                 "This game already has a contents folder. No changes made.");return;
     }

@@ -38,9 +38,10 @@ int main(int argc,char** argv){
     assert(install(sd,item(),[](uint64_t){return false;})==State::Cancelled);
     assert(fs::exists(folder));
     ready=item();
-    fs::create_directories(sd+"/atmosphere/contents/"+id);
+    fs::create_directories(sd+"/atmosphere/contents/"+id+"/cheats");
     assert(install(sd,ready,go)==State::Occupied);
-    fs::remove(sd+"/atmosphere/contents/"+id);
+    fs::remove(sd+"/atmosphere/contents/"+id+"/cheats");
+    assert(inspect(sd,id,"Game","1.0",true).state==State::Ready);
     assert(install(sd,ready,go)==State::Done);
     assert(!fs::exists(folder));
     assert(installer::movePackage(sd,id,"1.0",true,ready.zip,go)==installer::Result::Success);

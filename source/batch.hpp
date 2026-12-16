@@ -21,7 +21,7 @@ inline string inbox(const string& sd,const string& id){
 inline State eligibility(const string& sd,const Item& item,const installer::Package& p,
                          bool installed,bool remote){
     if(!installed)return State::Absent;
-    if(!installer::missing(sd+"/atmosphere/contents/"+item.id))return State::Occupied;
+    if(!installer::available(sd+"/atmosphere/contents/"+item.id))return State::Occupied;
     if(remote&&!installer::missing(inbox(sd,item.id)))return State::Inbox;
     if(p.language!="pl")return State::Language;
     if(item.version.empty()||p.versions=="-"||item.version=="-")return State::Unknown;
