@@ -1,0 +1,110 @@
+# NX Translate
+
+🇵🇱 [Polski (domyślny)](./README.md) · 🇬🇧 **English**
+
+**NX Translate** is an open homebrew installer/manager for modded Nintendo Switch consoles (Atmosphère) paired with **NX Translate Studio** on Windows. It lets players download, install, update, and safely roll back game translations directly on the Switch over Wi-Fi — without a PC, DBI, or manual folder copying — while giving translators tools to scan game archives, transfer text files over Wi-Fi, edit strings, and publish updates.
+
+- 📦 **Download for Switch:** [Releases (v0.8.2)](https://github.com/TieruYT/NXTranslate/releases)
+- 📚 **Signed Translation Catalog (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Published Games by Author](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
+- 📝 **Submit a New Translation or Update (Authors):** [GitHub Issues Form](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
+
+---
+
+## Key Features (Switch `0.8.2`)
+
+- **Online Dashboard (`R`):** scans your installed library (`Title ID` + exact display version) against the signed catalog and displays ready translations, installed NX mods, available updates, occupied mod folders, version mismatches, and free SD card space.
+- **Install All (`A`) & Update All (`X`):** batch downloads over HTTPS with live progress, speed, ETA, and automatic resume (`HTTP Range`).
+- **Translation Manager (`ZR`):** view all NX-managed translations and `Inbox` packages — roll back to `Inbox`, reinstall offline, or delete verified `Inbox` copies to free SD space.
+- **Offline SD Batch Install (`ZL`):** install previously prepared packages from `switch/NXTranslate/inbox/` without Wi-Fi.
+- **Safety & Mod Protection:**
+  - `catalog.nxt` is verified using an **Ed25519** digital signature.
+  - Every single file is verified with **SHA-256** before activation.
+  - Existing mods in `atmosphere/contents/<TitleID>/` are **never overwritten** (completely empty placeholder folders are safely recognized as available).
+  - Rollbacks and atomic updates automatically clean up Atmosphère's `romfs_metadata.bin` cache and restore the previous version if anything fails.
+  - Only safe data files inside `romfs/` are installed (no executable `exefs` payloads).
+
+---
+
+## Quick Start on Nintendo Switch (Players)
+
+### 1. One-time SD Card Setup
+1. Download `NXTranslate-0.8.2-Switch.zip` (or individual files `NXTranslate-0.8.2.nro`, `cacert.pem`, `online.txt`) from **[Releases](https://github.com/TieruYT/NXTranslate/releases)**.
+2. Extract to the root of your SD card so you have:
+   ```text
+   sdmc:/switch/NXTranslate/NXTranslate.nro
+   sdmc:/switch/NXTranslate/cacert.pem
+   sdmc:/switch/NXTranslate/online.txt
+   ```
+   *(The included `online.txt` is pre-configured for [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed)).*
+
+### 2. Installing & Updating Translations
+1. Connect your Switch to Wi-Fi and make sure target games are **closed**.
+2. Launch **any game while holding `R`** (Title Override for full RAM) and open **NX Translate** in hbmenu.
+3. Press **`R`** in the library to fetch the signed catalog and open the **Dashboard**.
+4. Choose an action:
+   - **`A` (`Install all`)** — lists exact-version matches (toggle individual titles with **`X`**), then press **`A`** to download, verify SHA-256, and install.
+   - **`X` (`Update all`)** — atomically updates previously installed NX Translate mods when newer releases appear.
+   - **`Y` (`Browse catalog`)** — inspect your matching games; press **`Y`** again to toggle the full catalog.
+   - **`ZR` (`Manage translations`)** — move active mods back to `Inbox` (`A`), reinstall from `Inbox` (`A`), or delete an `Inbox` copy (`X`).
+5. Exit with **`+`**, set console language as required by the mod (usually **English UK / US** for Nintendo titles), and launch the game normally without `R`.
+
+### Main Library Controls
+
+| Button | Action |
+| :--- | :--- |
+| **`R`** | Open **Online Dashboard & Catalog (Wi-Fi)** |
+| **`ZL`** | **Install all from SD** (offline `inbox/` queue) |
+| **`ZR`** | Install or roll back a single selected game |
+| **`−`** | Export library snapshot (`switch/NXTranslate/reports/library-*.txt`) for Studio |
+| **`Y`** | Refresh library |
+| **`L`** | Switch UI language (**Polski / English**) |
+| **`A`** / **`X`** | *(Creators)* Scan host game `RomFS` (`A`) or existing SD mod (`X`) |
+| **`+`** | Exit to hbmenu |
+
+---
+
+## For Translation Authors — Submitting Releases & Updates
+
+Every package keeps **full author attribution, release label, and a direct link to your original source** (GameBanana, MediaFire, Google Drive, Discord, etc.).
+
+1. Check your current listing in **[KATALOG.md](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)** (entries missing an exact game version are marked `⚠️ brak wersji`).
+2. Open the **[Author Submission Form (Issues)](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)** and pick **Zgłoszenie / aktualizacja spolszczenia PL**.
+3. Provide the game title, 16-char **`Title ID`**, verified **game version(s)**, **release version**, a link to the `romfs`-structured ZIP (`atmosphere/contents/<TitleID>/romfs/...`), and distribution consent.
+4. Once reviewed, the feed maintainer signs a new `catalog.nxt` and uploads **only the changed `.nxt` package** to the `feed` release — players immediately see it under **`[ X ] Update all`** in NX Translate `0.8+`.
+
+### Creator Tools (Switch Scanner + PC Studio)
+- Hold **`R`** when launching the target game, then press **`A`** (host `RomFS`) or **`X`** (existing SD mod) to scan candidate text/font archives. Export to SD (**`X`**) or send directly over LAN Wi-Fi (**`ZR`**) to **NX Translate Studio** (`desktop/studio.py`) using visual 6-digit pairing (`libsodium crypto_kx` + `SecretBox`).
+- Studio supports offline editing (`MSBT`/`SARC`/`Yaz0`/`BEA`/`Zstd`, `NLOC`, `DAT`, `TXT`), JSON patch export, optional user-supplied OpenAI/Gemini API translation, and verified package preparation.
+
+---
+
+## For Feed Maintainers — Publishing to GitHub Releases
+
+Keep your 32-byte Ed25519 private seed (`*.seed`) and source ZIPs strictly outside Git.
+
+```powershell
+# 1. Build and sign the static feed directory (catalog.nxt + <sha256>.nxt blobs)
+python desktop/feed.py Katalog-PL.json .\feed private.seed
+
+# 2. Incrementally upload only new/changed blobs and auto-update Release notes & KATALOG.md
+python desktop/publish_gh.py .\feed TieruYT/NXTranslate-feed --tag feed --write-catalog-md ..\NXTranslate-feed\KATALOG.md
+```
+
+---
+
+## Build & Test
+
+Requires **Python 3.13** (with Tk) and **Docker** (Linux containers).
+
+```powershell
+# Build Switch NRO (build/NXTranslate.nro)
+docker run --rm -v "${PWD}:/src" -w /src devkitpro/devkita64 make -j2
+
+# Run Python / Studio tests
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe desktop/studio.py
+```
+
+Built with [libnx](https://github.com/switchbrew/libnx), [devkitPro](https://devkitpro.org/), FreeType, libjpeg-turbo, libcurl, mbedTLS, libsodium, PyNaCl, python-zstandard, and Tk. Independent project, unaffiliated with Nintendo.
