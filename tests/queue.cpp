@@ -38,6 +38,18 @@ int padGetButtonsDown(int*){
     int key=keys.front();keys.erase(keys.begin());return key;
 }
 #include "batch_ui.hpp"
+using u32=uint32_t;
+using u8=unsigned char;
+constexpr u32 bg=7,sky=8;
+constexpr int HidNpadButton_R=512,HidNpadButton_L=1024;
+#define RGBA8_MAXALPHA(a,b,c) (a+b+c)
+vector<u32> cover(128*128);
+vector<u32> buffer(1280*720);
+u32* pixels=buffer.data();
+constexpr int stride=1280;
+const string Home=".";
+vector<u32> decodeCover(const u8*,unsigned long){return {};}
+#include "covers.hpp"
 int main(int argc,char** argv){
     namespace fs=std::filesystem;
     assert(argc==2);
@@ -68,5 +80,19 @@ int main(int argc,char** argv){
     keys={HidNpadButton_Y,HidNpadButton_AnyRight,HidNpadButton_X,HidNpadButton_Y,HidNpadButton_A};
     assert(queueui::dialog(rows,"demo")&&!rows[2].selected);
     assert(keys.empty());
+    rows.resize(35);
+    for(size_t i=0;i<rows.size();i++){
+        auto& r=rows[i];
+        r.id=i<3?hexid(i+1):"0100000000"+std::to_string(100+i)+"000";
+        r.game="A long title with more than three words";
+        r.state=i==0?batch::State::Ready:(i==1?batch::State::External:batch::State::Outside);
+        r.selected=false;
+    }
+    keys={HidNpadButton_AnyRight,HidNpadButton_X,HidNpadButton_A,HidNpadButton_Y,
+          HidNpadButton_R,HidNpadButton_R,HidNpadButton_R,HidNpadButton_R,HidNpadButton_L,
+          HidNpadButton_Y,HidNpadButton_AnyLeft,HidNpadButton_X,HidNpadButton_A};
+    assert(queueui::selectCatalog(rows,2)&&rows[0].selected&&!rows[1].selected&&keys.empty());
+    keys={HidNpadButton_R,HidNpadButton_B};
+    assert(!queueui::selectCatalog(rows,0));
     std::cout<<"Queue controls, two-game install, archived title, catalog filter OK\n";
 }

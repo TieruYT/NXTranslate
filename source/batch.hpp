@@ -2,7 +2,7 @@
 #include "installer.hpp"
 namespace batch {
 using std::string;
-enum class State { Ready, Update, Installed, Unknown, Version, Occupied, Language, Invalid, Absent,
+enum class State { Ready, Update, Installed, Unknown, Version, External, Occupied, Language, Invalid, Absent,
                    Outside, Inbox, Done, Failed, Cancelled, Storage, Transfer };
 struct Item {
     string id, game, version, author, release, installedRelease, versions, zip, manifest;

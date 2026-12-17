@@ -1,4 +1,6 @@
-# NX Translate 0.8.3 na Switchu • Studio 0.5.3 na PC
+# NX Translate na Switchu • Studio 0.5.3 na PC
+
+[Wersja testowa 0.9.0 — aktualizacje, okładki i rozpoznawanie spolszczeń](UPDATE-PL.md)
 
 ## Rozwój projektu
 

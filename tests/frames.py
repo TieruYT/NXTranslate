@@ -23,7 +23,7 @@ using std::vector;
 using std::to_string;
 using u32=uint32_t;
 using u64=uint64_t;
-struct Game {u64 id;string name,version;bool loaded=false,mod=true,ready=false,managed=false;};
+struct Game {u64 id;string name,version;bool loaded=false,mod=true,ready=false,managed=false,manual=false;};
 vector<Game> games={{1,"Luigi","1.0"}};
 vector<u32> cover;
 int pos=0, indexRow=0;
@@ -50,7 +50,7 @@ void framebufferEnd(int*){assert(openFrames==1);openFrames--;presented++;}
 '''
 frame = "struct ScreenFrame" if "struct ScreenFrame" in cpp else "void beginScreen()"
 mock+=section("void back()",frame)+section(frame,"bool proceed()")
-mock+=section("void drawResults()","void actions(")+section("void draw()","int main()")
+mock+=section("void drawResults()","void actions(")+section("void draw()","int main(")
 if "string saveLibrary()" in cpp:
     mock+=r'''
 #include <filesystem>

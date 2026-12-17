@@ -10,7 +10,15 @@
 
 ---
 
-## Najważniejsze funkcje (Switch `0.8.3`)
+## Nowości w wersji testowej 0.9.0
+
+- **R** sprawdza aktualizacje aplikacji przez Wi-Fi. **A** potwierdza pobranie podpisanego wydania, **B** odkłada aktualizację. Zachowana zostaje kopia poprzedniego NRO.
+- **R → Y** otwiera katalog z okładkami z konsoli. Krzyżak wybiera grę, **L / R** przełączają strony, **Y** zmienia zakres, **X** zaznacza i **A** pokazuje listę do potwierdzenia. Przy braku okładki program używa lokalnego JPEG lub inicjałów.
+- **Wgrano ręcznie** wskazuje spolszczenie rozpoznane po SHA-256 plików z podpisanego katalogu. Takie instalacje są tylko do odczytu.
+
+Z 0.8.3 przejdź na 0.9.0 ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
+
+## Funkcje wydania 0.8.3
 
 - **Dashboard biblioteki po naciśnięciu `R`:** automatyczne sprawdzenie zainstalowanych gier (`Title ID` i dokładna wersja gry) względem podpisanego katalogu online — od razu widzisz liczbę dostępnych spolszczeń, już zainstalowanych, dostępnych aktualizacji, zajętych folderów oraz wolne miejsce na karcie SD.
 - **Spolszcz wszystkie (`A`) i Aktualizuj wszystkie (`X`):** zbiorcze pobieranie przez HTTPS z paskiem postępu, prędkością, szacowanym czasem i automatycznym wznawianiem przerwanych transferów (`HTTP Range`).

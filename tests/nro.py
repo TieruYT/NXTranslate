@@ -20,6 +20,10 @@ def embedded(nro):
     version = nro[start+nacp+0x3060:start+nacp+0x3070].split(b"\0")[0].decode("ascii")
     makefile = (root/"Makefile").read_text(encoding="utf-8")
     assert version == re.search(r"^APP_VERSION := (\S+)", makefile, re.M)[1]
+    update = (root/"source/update.hpp").read_text(encoding="utf-8")
+    assert version == re.search(r'Current\[\]="([^"]+)"', update)[1]
+    assert nro[start+nacp:start+nacp+13] == b"NX Translate\0"
+    assert re.search(r'PublicKey\[\]="([a-f0-9]{64})"', update)
     rom = nro[start+image:start+image+length]
     assert len(rom) == length
     header, _, _, dirs, _, _, _, table, size, data = struct.unpack_from("<10Q", rom)

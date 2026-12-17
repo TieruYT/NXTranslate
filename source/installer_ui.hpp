@@ -1,6 +1,11 @@
 #pragma once
 void manageTranslation(){
     auto& game=games[pos];
+    if(game.manual){
+        note=tr("Spolszczenie wgrano ręcznie. NX Translate nie zmienia jego plików.",
+                "Manual translation. NX Translate leaves its files untouched.");
+        return;
+    }
     const string id=hexid(game.id),inbox=string(Home)+"/inbox/"+id;
     const bool undo=exists(content(game.id)+"nxt.txt");
     const string current="sdmc:/atmosphere/contents/"+id;

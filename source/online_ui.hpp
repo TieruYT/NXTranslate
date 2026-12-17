@@ -1,5 +1,6 @@
 #pragma once
 #include "download.hpp"
+#include "covers.hpp"
 namespace queueui {
 inline uint64_t freeSdBytes(){
     s64 bytes=0;
@@ -196,6 +197,8 @@ inline void manageInstalledMenu(){
     }
 }
 inline void onlineDashboard(Online& source){
+    std::map<string,bool> identified;
+    bool skipScan=false;
     while(appletMainLoop()&&!quit){
         List full;
         std::set<string> visited;
@@ -211,12 +214,36 @@ inline void onlineDashboard(Online& source){
             fetch(game,false);
             full.push_back(batch::inspect("sdmc:",id,game.name,game.version,installed(game.id),source.data(id)));
         }
+        for(auto& row:full){
+            if(row.state!=State::Occupied)continue;
+            if(!identified.contains(row.id)&&!skipScan){
+                u64 last=0;
+                identified[row.id]=installer::externalMatch("sdmc:",row.id,*source.data(row.id),[&](uint64_t n){
+                    if(!proceed()){skipScan=true;return false;}
+                    auto now=armGetSystemTick();
+                    if(!last||armTicksToNs(now-last)>160000000ULL){
+                        int pct=int(n*100/row.bytes);
+                        status(tr("Rozpoznawanie spolszczeń na SD","Identifying SD translations"),
+                               row.game,"SHA-256    "+to_string(pct)+" %",pct);
+                        last=now;
+                    }
+                    return true;
+                });
+                if(quit)return;
+            }
+            if(identified[row.id])row.state=State::External;
+        }
+        for(auto& g:games){
+            auto match=identified.find(hexid(g.id));
+            g.manual=g.mod&&!g.managed&&match!=identified.end()&&match->second;
+        }
         size_t matches=full.size();
-        int ready=0,inst=0,updates=0,occupied=0,mismatch=0,inboxCnt=0;
+        int ready=0,inst=0,external=0,updates=0,occupied=0,mismatch=0,inboxCnt=0;
         uint64_t readyBytes=0,updateBytes=0;
         for(const auto& r:full){
             if(r.state==State::Ready){ready++;readyBytes+=r.bytes;}
             else if(r.state==State::Installed)inst++;
+            else if(r.state==State::External)external++;
             else if(r.state==State::Update){updates++;updateBytes+=r.bytes;}
             else if(r.state==State::Occupied)occupied++;
             else if(r.state==State::Inbox)inboxCnt++;
@@ -233,7 +260,7 @@ inline void onlineDashboard(Online& source){
                 ScreenFrame frame;
                 box(48,36,8,34,mint);
                 text(70,64,31,white,"NX Translate");
-                text(298,62,20,mint,"0.8.3");
+                text(298,62,20,mint,"0.9.0");
                 text(755,61,20,mint,(source.config.ca.starts_with("romfs:/")?string("GitHub / NRO"):tr("Własny serwer","Custom server"))+
                     "   •   "+to_string(source.catalog.size())+tr(" gier"," games"));
                 box(48,88,1184,2,card);
@@ -250,14 +277,16 @@ inline void onlineDashboard(Online& source){
                     if(!sub.empty())text(760,y,20,muted,sub);
                 };
                 rowLine(206,mint,tr("Dostępne spolszczenia (gotowe)","Available translations (ready)"),ready,ready?sizeText(readyBytes):"");
-                rowLine(254,sky,tr("Zainstalowane spolszczenia (NX)","Installed translations (NX)"),inst);
+                rowLine(254,sky,tr("Zainstalowane spolszczenia","Installed translations"),inst+external+updates,
+                    "NX  "+to_string(inst+updates)+tr("     Ręczne  ","     Manual  ")+to_string(external));
                 rowLine(302,amber,tr("Dostępne aktualizacje","Available updates"),updates,updates?sizeText(updateBytes):"");
                 rowLine(350,amber,tr("Zajęty folder / inny mod","Occupied folder / other mod"),occupied);
-                rowLine(398,muted,tr("Niezgodna lub nieznana wersja","Version mismatch or unknown"),mismatch+(inboxCnt?0:0),
+                rowLine(398,muted,tr("Niezgodna lub nieznana wersja","Version mismatch or unknown"),mismatch,
                         inboxCnt?tr("W Inbox: ","In Inbox: ")+to_string(inboxCnt):"");
                 rowLine(446,muted,tr("Brak spolszczenia w katalogu","No translation in catalog"),noPatch);
 
-                if(!note.empty())text(48,526,20,amber,note,1180);
+                if(skipScan)text(48,526,20,amber,tr("Przerwano skan. Pozostałe mody są chronione.","Scan stopped. Other mods are protected."));
+                else if(!note.empty())text(48,526,20,amber,note,1180);
                 box(48,548,1184,2,card);
 
                 text(48,592,22,ready?mint:muted,tr("[ A ]  Spolszcz wszystkie","[ A ]  Install all")+(ready?" ("+to_string(ready)+")":""));
@@ -288,9 +317,12 @@ inline void onlineDashboard(Online& source){
             if(key&HidNpadButton_Y){
                 note.clear();
                 List all=full;
-                for(auto& r:all)r.selected=(r.state==State::Ready||r.state==State::Update);
+                for(auto& r:all)r.selected=false;
                 source.more(all,visited);
-                execute(source,all,matches,tr("Katalog online   /   Wi-Fi","Online catalog   /   Wi-Fi"),freeInfo);
+                if(selectCatalog(all,int(matches))){
+                    std::erase_if(all,[](const Item& item){return !item.selected;});
+                    execute(source,all,all.size(),tr("Potwierdź wybór","Review selection"),freeInfo);
+                }
                 break;
             }
             if(key&HidNpadButton_ZR){
@@ -317,6 +349,7 @@ struct FeedAssets {
     bool mounted=false;
     ~FeedAssets(){if(mounted)romfsUnmount("romfs");}
 };
+#include "update_ui.hpp"
 inline void onlineMenu(bool custom){
     if(!installer::mkdirSafe(Home)){
         note=tr("Nie można utworzyć folderu NXTranslate na SD.","Cannot create NXTranslate folder on SD.");return;
@@ -347,6 +380,12 @@ inline void onlineMenu(bool custom){
     }
     traceOnline("socket-ok");
     if(curl_global_init(CURL_GLOBAL_DEFAULT)!=CURLE_OK){traceOnline("curl-init-error");note="Network init error";return;}
+    updater::message.clear();
+    if(!custom&&!updater::checkApplication(assets)){
+        curl_global_cleanup();
+        traceOnline("app-check-exit");return;
+    }
+    if(!updater::message.empty())note=updater::message;
     traceOnline("fetch-catalog");
     status(source.title(),tr("Pobieranie podpisanego katalogu…","Downloading signed catalog…"));
     auto state=feed::index(source.config,source.catalog,[](uint64_t){return proceed();},&source.names);

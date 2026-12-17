@@ -42,7 +42,7 @@ string profile(u64 id){
 struct Game {
     u64 id;
     string name, version;
-    bool loaded = false, mod = false, ready = false, managed = false;
+    bool loaded = false, mod = false, ready = false, managed = false, manual = false;
 };
 vector<Game> games;
 u64 host;
@@ -54,6 +54,19 @@ string note;
 bool exists(const string& path) {
     struct stat st{};
     return stat(path.c_str(), &st) == 0;
+}
+vector<u32> decodeCover(const u8* image,unsigned long size) {
+    vector<u32> cover;
+    auto jpeg = tjInitDecompress();
+    if (!jpeg) return {};
+    int w,h,sub,space;
+    if (!tjDecompressHeader3(jpeg,image,size,&w,&h,&sub,&space) && w==h && (w==128 || w==256 || w==512)) {
+        cover.resize(128*128);
+        if (tjDecompress2(jpeg,image,size,(u8*)cover.data(),128,0,128,TJPF_RGBA,0))
+            cover.clear();
+    }
+    tjDestroy(jpeg);
+    return cover;
 }
 void fetch(Game& g, bool icon) {
     if (g.loaded && !icon) return;
@@ -69,16 +82,7 @@ void fetch(Game& g, bool icon) {
     auto& version = control.nacp.display_version;
     g.version.assign(version, strnlen(version, sizeof(version)));
     if (!icon || bytes <= sizeof(control.nacp) || bytes > sizeof(control)) return;
-    auto jpeg = tjInitDecompress();
-    if (!jpeg) return;
-    int w,h,sub,space;
-    auto size = bytes - sizeof(control.nacp);
-    if (!tjDecompressHeader3(jpeg,control.icon,size,&w,&h,&sub,&space) && w==256 && h==256) {
-        cover.resize(128*128);
-        if (tjDecompress2(jpeg,control.icon,size,(u8*)cover.data(),128,0,128,TJPF_RGBA,0))
-            cover.clear();
-    }
-    tjDestroy(jpeg);
+    cover=decodeCover(control.icon,bytes-sizeof(control.nacp));
 }
 void refresh() {
     games.clear();
@@ -195,7 +199,7 @@ struct ScreenFrame {
 };
 void status(const string& label,const string& info,const string& more="",int pct=-1){
     ScreenFrame frame;
-    text(70,96,24,mint,"NX Translate     /     0.8.3");
+    text(70,96,24,mint,"NX Translate     /     0.9.0");
     text(70,225,34,white,label);
     text(70,310,26,muted,info);
     text(70,391,29,mint,more);
@@ -358,7 +362,7 @@ void renderScan(const string& title,bool timedOut){
     auto seconds=armTicksToNs(now-job.started)/1000000000;
     auto idle=armTicksToNs(now-info.tick)/1000000000;
     ScreenFrame frame;
-    text(70,84,24,mint,"NX Translate     /     0.8.3");
+    text(70,84,24,mint,"NX Translate     /     0.9.0");
     text(70,169,32,white,title);
     text(70,222,21,muted,games[pos].name,1120);
     text(70,307,25,white,tr("Ścieżki   ","Paths   ")+to_string(info.seen)+(job.quick?" / 6":"")+
@@ -608,7 +612,7 @@ void draw() {
     ScreenFrame frame;
     box(44,34,8,36,mint);
     text(68,64,32,white,"NX Translate");
-    text(298,62,18,mint,"0.8.3   /   ALPHA");
+    text(298,62,18,mint,"0.9.0   /   ALPHA");
     text(917,60,18,muted,tr("SD + Wi-Fi    /    PL","SD + Wi-Fi    /    EN"));
     text(44,121,22,muted,tr("Biblioteka","Library")+"     "+to_string(games.size()));
     if(!games.empty()) {
@@ -621,6 +625,7 @@ void draw() {
             text(66,top+31,22,white,g.name,524);
             text(66,top+56,16,muted,hexid(g.id));
             if(g.managed) text(425,top+56,16,mint,"NX   /   MOD");
+            else if(g.manual) text(425,top+56,16,mint,tr("PL   /   Ręczne","PL   /   Manual"));
             else if(g.ready) text(425,top+56,16,amber,"INBOX");
             else if(g.mod) text(425,top+56,16,mint,"SD   /   "+profile(g.id));
         }
@@ -636,7 +641,7 @@ void draw() {
         text(664,352,20,muted,tr("Format profilu","Profile format"));
         text(932,352,20,white,profile(g.id));
         text(664,401,20,muted,tr("Katalog moda","Mod folder"));
-        text(932,401,20,g.mod?mint:muted,g.mod?tr("Wykryto na SD","Detected on SD"):tr("Brak","None"));
+        text(932,401,20,g.mod?mint:muted,g.manual?tr("Ręczne PL","Manual PL"):g.mod?tr("Wykryto na SD","Detected on SD"):tr("Brak","None"));
         text(664,450,20,muted,tr("Gra startowa","Host game"));
         text(932,450,20,white,g.id==host?tr("Tak","Yes"):tr("Nie","No"));
         box(664,483,544,2,active);
@@ -656,7 +661,8 @@ void draw() {
     text(44,698,19,white,tr("↑ ↓ Wybierz    ← → Strona    R Wi-Fi    ZL SD    ZR Jedna    − Lista    Y Odśwież    L English    + Wyjdź",
         "↑ ↓ Select    ← → Page    R Wi-Fi    ZL SD    ZR Single    − List    Y Refresh    L Polski    + Exit"));
 }
-int main() {
+int main(int argc,char** argv) {
+    if(argc>0&&argv&&argv[0])updater::launchedPath=argv[0];
     padConfigureInput(1,HidNpadStyleSet_NpadStandard);
     padInitializeDefault(&pad);
     PlFontData font{};

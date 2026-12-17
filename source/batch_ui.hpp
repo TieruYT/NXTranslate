@@ -11,6 +11,7 @@ inline string label(State s){
     case State::Installed:return tr("Zainstalowano (NX)","Installed (NX)");
     case State::Unknown:return tr("Nieznana wersja","Version unknown");
     case State::Version:return tr("Inna wersja","Version mismatch");
+    case State::External:return tr("Wgrano ręcznie","Manual install");
     case State::Occupied:return tr("Zajęty folder gry","Occupied folder");
     case State::Language:return tr("Inny język","Other language");
     case State::Invalid:return tr("Błąd manifestu","Invalid manifest");

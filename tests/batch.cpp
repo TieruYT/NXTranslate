@@ -62,5 +62,18 @@ int main(int argc,char** argv){
     assert(installer::movePackage(sd,id,"1.0",true,upd.zip,go)==installer::Result::Success);
     assert(item().selected);
     assert(installer::deleteInbox(sd,id)&&!fs::exists(folder));
+    // A manually copied translation may share its folder with other mods.
+    auto manual=sd+"/atmosphere/contents/"+id;
+    fs::create_directories(manual+"/romfs");
+    std::ofstream(manual+"/romfs/en.txt")<<"abc";
+    std::ofstream(manual+"/romfs/unrelated.dat")<<"untouched";
+    assert(installer::externalMatch(sd,id,manifest,go));
+    assert(!installer::externalMatch(sd,id,manifest,[](uint64_t n){return n==0;}));
+    assert(inspect(sd,id,"Game","1.0",true,&manifest).state==State::Occupied);
+    assert(!fs::exists(manual+"/nxt.txt")&&fs::file_size(manual+"/romfs/unrelated.dat")==9);
+    std::ofstream(manual+"/romfs/en.txt")<<"abd";
+    assert(!installer::externalMatch(sd,id,manifest,go));
+    fs::remove(manual+"/romfs/en.txt");
+    assert(!installer::externalMatch(sd,id,manifest,go));
     std::cout<<"Selection, conflicts, cancellation, validation, install, update, delete and undo OK\n";
 }

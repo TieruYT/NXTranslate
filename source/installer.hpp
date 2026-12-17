@@ -163,6 +163,49 @@ inline bool parse(const string& folder,const string& id,Package& p){
     return idValid(id)&&readManifest(folder,data)&&parseManifest(data,id,p);
 }
 
+template<class Report>
+bool checkFile(const string& path,const File& expected,uint64_t& bytes,
+               std::vector<unsigned char>& buffer,Report& progress){
+    bool ok=true;
+    FILE* f=fopen(path.c_str(),"rb");
+    if(!f)return false;
+    crypto_hash_sha256_state h;
+    crypto_hash_sha256_init(&h);
+    uint64_t n=0;
+    while(auto got=fread(buffer.data(),1,buffer.size(),f)){
+        n+=got;bytes+=got;
+        if(n>expected.bytes||!progress(bytes)){ok=false;break;}
+        crypto_hash_sha256_update(&h,buffer.data(),got);
+    }
+    if(ferror(f))ok=false;
+    fclose(f);
+    if(!ok||n!=expected.bytes)return false;
+    unsigned char hash[32];char hex[65];
+    crypto_hash_sha256_final(&h,hash);
+    if(expected.digest!=sodium_bin2hex(hex,sizeof(hex),hash,sizeof(hash)))return false;
+    return true;
+}
+
+// Read only. Extra mods may coexist with a translation. Never adopt the
+// directory or reuse this less restrictive check to authorize moves/deletion.
+template<class Report>
+bool externalMatch(const string& sd,const string& id,const string& manifest,Report progress){
+    Package p;
+    if(!initCrypto()||!parseManifest(manifest,id,p)||p.language!="pl")return false;
+    string folder=sd+"/atmosphere/contents/"+id;
+    if(!directory(folder)||!missing(folder+"/nxt.txt"))return false;
+    uint64_t bytes=0;
+    std::vector<unsigned char> buffer(65536);
+    for(const auto& [rel,file]:p.files){
+        if(!progress(bytes))return false;
+        string path=folder+"/romfs/"+rel;
+        struct stat st{};
+        if(info(path,st)||!S_ISREG(st.st_mode)||uint64_t(st.st_size)!=file.bytes||
+           !checkFile(path,file,bytes,buffer,progress))return false;
+    }
+    return bytes==p.bytes;
+}
+
 // Verify the actual tree, including unexpected files outside romfs.
 // A move is allowed only after the entire directory matches the manifest.
 template<class Report>
@@ -214,22 +257,7 @@ bool verify(const string& folder,const Package& p,Report progress,bool allowCach
             if(!S_ISREG(st.st_mode)||!rel.starts_with("romfs/"))return false;
             auto it=p.files.find(rel.substr(6));
             if(it==p.files.end()||uint64_t(st.st_size)!=it->second.bytes)return false;
-            FILE* f=fopen(path.c_str(),"rb");
-            if(!f)return false;
-            crypto_hash_sha256_state h;
-            crypto_hash_sha256_init(&h);
-            uint64_t n=0;
-            while(auto got=fread(buffer.data(),1,buffer.size(),f)){
-                n+=got;bytes+=got;
-                if(n>it->second.bytes||!progress(bytes)){ok=false;break;}
-                crypto_hash_sha256_update(&h,buffer.data(),got);
-            }
-            if(ferror(f))ok=false;
-            fclose(f);
-            if(!ok||n!=it->second.bytes)return false;
-            unsigned char hash[32];char hex[65];
-            crypto_hash_sha256_final(&h,hash);
-            if(it->second.digest!=sodium_bin2hex(hex,sizeof(hex),hash,sizeof(hash)))return false;
+            if(!checkFile(path,it->second,bytes,buffer,progress))return false;
             ++files;
         }
     }

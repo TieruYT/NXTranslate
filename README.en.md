@@ -10,7 +10,15 @@
 
 ---
 
-## Key Features (Switch `0.8.3`)
+## Preview of version 0.9.0
+
+- Press **R** to check for app updates over Wi-Fi. **A** accepts a signed update and **B** defers it. The previous NRO is backed up alongside the running file. Reopen the app after updating.
+- **R → Y** opens the cover grid. Move with the D-pad, page with **L / R**, toggle the full catalog with **Y**, select with **X**, and review with **A** before confirming. Covers come from console metadata, with optional local JPEGs or title initials as a fallback.
+- **Manual install** means all PL files match the signed catalog by SHA-256. These installations stay read-only.
+
+Install 0.9.0 manually when upgrading from 0.8.3. [Update and recovery guide in Polish](UPDATE-PL.md).
+
+## Features in release 0.8.3
 
 - **Online Dashboard (`R`):** scans your installed library (`Title ID` + exact display version) against the signed catalog and displays ready translations, installed NX mods, available updates, occupied mod folders, version mismatches, and free SD card space.
 - **Install All (`A`) & Update All (`X`):** batch downloads over HTTPS with live progress, speed, ETA, and automatic resume (`HTTP Range`).
