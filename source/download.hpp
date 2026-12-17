@@ -70,7 +70,7 @@ struct Transfer {
 // Older clients reject the entire index if one file type is unknown.
 inline const char* indexName(const Config& cfg){
     return cfg.base=="https://github.com/TieruYT/NXTranslate-feed/releases/download/feed"
-        ?"catalog-v2.nxt":"catalog.nxt";
+        ?"catalog-v3.nxt":"catalog.nxt";
 }
 template<class Report>
 State index(const Config& cfg,Catalog& catalog,Report report,Catalog* names=nullptr,string* verified=nullptr){

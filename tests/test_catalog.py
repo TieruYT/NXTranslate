@@ -43,7 +43,7 @@ class TestCatalog(unittest.TestCase):
 
     def test_github_index(self):
         repo = "TieruYT/NXTranslate-feed"
-        self.assertEqual(publish_gh.index_name(repo, "feed"), "catalog-v2.nxt")
+        self.assertEqual(publish_gh.index_name(repo, "feed"), "catalog-v3.nxt")
         self.assertEqual(publish_gh.index_name(repo, "preview"), "catalog.nxt")
         self.assertEqual(publish_gh.index_name("example/feed", "feed"), "catalog.nxt")
         with self.assertRaises(SystemExit):
@@ -66,7 +66,7 @@ class TestCatalog(unittest.TestCase):
               patch.object(publish_gh, "upload_one", side_effect=capture),
               patch.object(publish_gh, "gh"), patch("builtins.print")):
             publish_gh.publish(self.root, "TieruYT/NXTranslate-feed", "feed")
-        self.assertEqual(sent, [(blob, b"data"), ("catalog-v2.nxt", b"signed")])
+        self.assertEqual(sent, [(blob, b"data"), ("catalog-v3.nxt", b"signed")])
         self.assertEqual(original.read_bytes(), b"signed")
 
     def test_links(self):

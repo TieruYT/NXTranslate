@@ -32,12 +32,19 @@ class Package:
     sha256: str
 
 
-def pokemon_font(title, relative):
+def pokemon_asset(title, relative):
     # Mirror installer::asset. Never allow these extensions globally.
+    if title == "01001F5010DFA000" and relative in {
+        "bin/archive/appli/battle_menu_eng.gfpak", "bin/archive/appli/resident_hud_arc01_eng.gfpak"}:
+        return True
+    if title in {"0100A3D008C5C000", "01008F6008C5E000"}:
+        return relative in {"arc/data.trpfd", "appli/font/bin/FOT-RodinNTLGPro-B.bfotf",
+                            "appli/font/bin/FOT-RodinNTLGPro-DB.bfotf", "appli/font/bin/FOT-UDKakugoC80Pro-B.bfotf",
+                            "appli/font/bin/FOT-UDKakugoC80Pro-DB.bfotf"}
     galar = title in {"0100ABF008968000", "01008DB008C2C000"}
     if galar and relative in {"bin/font/font_data.prmb", "bin/font/or_font.BFOTF"}:
         return True
-    return (galar or title in {"010003F003A34000", "0100187003A36000"}) and relative in {
+    return (galar or title in {"01001F5010DFA000", "010003F003A34000", "0100187003A36000"}) and relative in {
         "bin/font/FOT-RodinNTLGPro-DB.BFOTF", "bin/font/FOT-UDKakugoC80Pro-DB.BFOTF"}
 
 
@@ -99,7 +106,7 @@ def inspect(stream, archive, pin=None):
             continue
         # Luigi's Mansion 3 uses a data container at the RomFS root.
         lm3 = tid.upper()=="0100DCA0064A6000" and tail==["init.patch"]
-        check(section=="romfs" and tail and (lm3 or pokemon_font(tid.upper(), "/".join(tail))
+        check(section=="romfs" and tail and (lm3 or pokemon_asset(tid.upper(), "/".join(tail))
               or Path(tail[-1]).suffix.lower() in ASSETS),
               "Tylko dane RomFS / Only RomFS data • "+name)
         relative = "/".join(tail)

@@ -6,15 +6,18 @@
 
 **NX Translate** to narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
 
-- 📦 **Pobierz na Switcha:** [NXTranslate-0.9.5.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.5/NXTranslate-0.9.5.nro)
+- 📦 **Pobierz na Switcha:** [NXTranslate-0.9.6.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.6/NXTranslate-0.9.6.nro)
 - 📚 **Katalog spolszczeń PL (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Lista gier wg autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Zgłoś nowe spolszczenie lub aktualizację (dla autorów):** [Formularz GitHub Issues](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
 
-## Nowości w 0.9.5
+## Nowości w 0.9.6
 
-- W [katalogu 38 gier](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) są już **Pokémon Sword i Shield** (gra 1.3.2, spolszczenie b2) oraz **Let’s Go, Pikachu! i Eevee!** (gra 1.0.2, spolszczenie c05). Wszystkie cztery spolszczenia są w fazie testów.
+- **Pokémon Legends: Arceus** (gra 1.1.1, a7), **Scarlet i Violet** (gra 4.0.0, standardowe a0) są dostępne przez Wi-Fi. Podziękowania dla DekodującySzyfr23, Voxara, tomx86 i Antrixa. [Źródła i wersje](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md).
+- [Narzędzie PC dla FireRed i LeafGreen](docs/pokemon-delta.md) nakłada łatki XDelta na własne pliki gry.
+
+- W [katalogu 41 gier](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) są już **Pokémon Sword i Shield** (gra 1.3.2, spolszczenie b2) oraz **Let’s Go, Pikachu! i Eevee!** (gra 1.0.2, spolszczenie c05). Wszystkie cztery spolszczenia są w fazie testów.
 - Naciśnij **R**, by odświeżyć katalog. **Wgrano ręcznie** oznacza, że pliki spolszczenia na karcie już pasują. Instalator ich nie nadpisze.
 
 ## Oficjalne polskie wydania
@@ -26,7 +29,7 @@
 
 - **Instalacja próbna** obejmuje też 12 paczek bez ustalonej wersji docelowej. Zamknij grę, wybierz jej okładkę i naciśnij **A**. Po przeczytaniu ostrzeżenia wybierz **X**, aby spróbować, lub **B**, aby anulować. Gra może się zamknąć. Cofnij zmianę z okładki przez **X → ZR → A**.
 - **[Baza zgodności](COMPATIBILITY.md)** pokazuje wskazówki autorów i zgłoszenia graczy dla konkretnych wydań. „Spolszcz wszystkie” nadal wymaga dokładnego dopasowania.
-- **[Test instalatora 0.9.5](docs/test-0.9.5.md)** objął wszystkie 38 paczek i 5813 plików na symulowanej karcie SD.
+- **[Test instalatora 0.9.6](docs/test-0.9.6.md)** objął wszystkie 41 paczek i 8065 plików na symulowanej karcie SD.
 - **Limit 50 000 ścieżek** dotyczy tylko skanera plików. Instalacja spolszczenia z katalogu nie wymaga skanu gry.
 
 ## Biblioteka
@@ -43,14 +46,14 @@ Po uruchomieniu widzisz okładki swoich gier. Pierwsze są tytuły gotowe do ins
 
 W 0.9.0–0.9.3 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie uruchom program w hbmenu. W 0.8.3 i starszych wersjach skopiuj nowy plik NRO ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
 
-## Funkcje wydania 0.9.5
+## Funkcje wydania 0.9.6
 
 - **Dashboard biblioteki po naciśnięciu `R`:** automatyczne sprawdzenie zainstalowanych gier (`Title ID` i dokładna wersja gry) względem podpisanego katalogu online — od razu widzisz liczbę dostępnych spolszczeń, już zainstalowanych, dostępnych aktualizacji, zajętych folderów oraz wolne miejsce na karcie SD.
 - **Spolszcz wszystkie (`A`) i Aktualizuj wszystkie (`X`):** zbiorcze pobieranie przez HTTPS z paskiem postępu, prędkością, szacowanym czasem i automatycznym wznawianiem przerwanych transferów (`HTTP Range`).
 - **Zarządzaj spolszczeniami (`R → ZR`):** lista aktywnych spolszczeń NX i paczek w `Inbox` — jedno kliknięcie cofa tłumaczenie do `Inbox`, przywraca je albo bezpiecznie usuwa kopię z `Inbox`, zwalniając miejsce na SD.
 - **Tryb offline z karty SD (`X → ZL`):** zbiorcza instalacja paczek znajdujących się już w `switch/NXTranslate/inbox/`.
 - **Bezpieczeństwo i ochrona modów:**
-  - Katalog `catalog-v2.nxt` jest weryfikowany podpisem cyfrowym **Ed25519**.
+  - Katalog `catalog-v3.nxt` jest weryfikowany podpisem cyfrowym **Ed25519**.
   - Każdy plik paczki jest weryfikowany przez **SHA-256** przed aktywacją.
   - Istniejące mody w `atmosphere/contents/<TitleID>/` **nigdy nie są nadpisywane** (puste foldery bez plików są bezpiecznie rozpoznawane jako wolne).
   - Przy cofaniu i aktualizacji aplikacja automatycznie czyści cache Atmosphère `romfs_metadata.bin` i przy błędzie przywraca poprzednią wersję.
@@ -62,7 +65,7 @@ W 0.9.0–0.9.3 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i po
 
 ### 1. Instalacja jednym plikiem
 
-1. Pobierz [NXTranslate-0.9.5.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.5/NXTranslate-0.9.5.nro).
+1. Pobierz [NXTranslate-0.9.6.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.6/NXTranslate-0.9.6.nro).
 2. Skopiuj plik do `sdmc:/switch/`. Przy pierwszym użyciu funkcji online aplikacja sama utworzy katalog roboczy `switch/NXTranslate/`.
 
 Przycisk **R** korzysta z adresu katalogu, klucza publicznego Ed25519 i certyfikatów HTTPS wbudowanych w NRO. Po pobraniu katalogu w nagłówku pojawi się **GitHub / NRO**. Poprzednie pliki `online.txt` i `cacert.pem` mogą pozostać na karcie. Tylko przy korzystaniu z [własnego serwera](ONLINE-PL.md) przytrzymaj **B** i naciśnij **R**.
@@ -106,8 +109,8 @@ Każde spolszczenie w katalogu zachowuje **pełne oznaczenie autora, wersji wyda
    - **Numer wydania spolszczenia** (np. `v1.2`),
    - **Link do paczki ZIP** o strukturze `atmosphere/contents/<TitleID>/romfs/...` (obecnie automatyczny instalator obsługuje wyłącznie pliki w `romfs/`),
    - **Potwierdzenie zgody** na udostępnienie paczki w katalogu NX Translate.
-4. Po zweryfikowaniu paczki opiekun katalogu generuje nowy podpisany `catalog-v2.nxt` oraz plik `<sha256>.nxt` i wrzuca zmienioną paczkę oraz indeks na Release `feed`.
-5. Gracze z NX Translate 0.9.5 i zgodną instalacją zarządzaną przez aplikację zobaczą aktualizację pod **`[ X ] Aktualizuj wszystkie`** i zaktualizują jednym kliknięciem.
+4. Po zweryfikowaniu paczki opiekun katalogu generuje nowy podpisany `catalog-v3.nxt` oraz plik `<sha256>.nxt` i wrzuca zmienioną paczkę oraz indeks na Release `feed`.
+5. Gracze z NX Translate 0.9.6 i zgodną instalacją zarządzaną przez aplikację zobaczą aktualizację pod **`[ X ] Aktualizuj wszystkie`** i zaktualizują jednym kliknięciem.
 
 ### Narzędzia dla twórców (skanowanie + NX Translate Studio na PC)
 - **Wyciąganie plików tekstowych ze Switcha:** uruchom wybraną grę z przytrzymanym **`R`**, na ekranie okładek otwórz **X** (lista i narzędzia) i wybierz **`A`** (skan `RomFS` gry startowej) lub **`X`** (skan istniejącego moda na SD). Na ekranie wyników **`X`** kopiuje znalezione pliki na kartę SD (`switch/NXTranslate/exports/` lub `mods/`), a **`ZR`** przesyła je bezpośrednio po Wi-Fi do **NX Translate Studio** na PC (parowanie 6-cyfrowym kodem na ekranie, szyfrowane `libsodium crypto_kx` + `SecretBox`).
@@ -128,9 +131,9 @@ python desktop/feed.py Katalog-PL.json .\feed prywatny.seed
 python desktop/publish_gh.py .\feed TieruYT/NXTranslate-feed --tag feed --write-catalog-md ..\NXTranslate-feed\KATALOG.md
 ```
 
-Oficjalny katalog dla 0.9.5 ma nazwę `catalog-v2.nxt`. Plik `catalog.nxt` i jego paczki pozostają dostępne dla starszych wersji. Lokalny serwer nadal używa `catalog.nxt`.
+Oficjalny katalog dla 0.9.6 ma nazwę `catalog-v3.nxt`. Pliki `catalog-v2.nxt` i `catalog.nxt` oraz ich paczki pozostają dostępne dla starszych wersji. Lokalny serwer nadal używa `catalog.nxt`.
 
-Skrypt `desktop/publish_gh.py` pomija już wgrane paczki, wysyła równolegle nowe pliki `.nxt`, na samym końcu podmienia `catalog-v2.nxt` i automatycznie generuje czytelną tabelę gier i autorów w opisie Release'u.
+Skrypt `desktop/publish_gh.py` pomija już wgrane paczki, wysyła równolegle nowe pliki `.nxt`, na samym końcu podmienia `catalog-v3.nxt` i automatycznie generuje czytelną tabelę gier i autorów w opisie Release'u.
 
 ---
 

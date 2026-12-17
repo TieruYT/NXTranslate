@@ -30,7 +30,7 @@ int main(int argc,char** argv){
     assert(sodium_init()>=0);
     feed::Config source;
     source.base="https://github.com/TieruYT/NXTranslate-feed/releases/download/feed";
-    assert(string(feed::indexName(source))=="catalog-v2.nxt");
+    assert(string(feed::indexName(source))=="catalog-v3.nxt");
     source.base="http://127.0.0.1:8080";
     assert(string(feed::indexName(source))=="catalog.nxt");
     if(argc==3){

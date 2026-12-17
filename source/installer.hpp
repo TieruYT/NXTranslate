@@ -95,9 +95,16 @@ inline bool number(const string& s,uint64_t& n){
 inline bool asset(string rel,const string& title=""){
     if(title=="0100DCA0064A6000"&&rel=="init.patch")return true;
     // Restrict the extra font formats to the reviewed Pokémon paths.
+    if(title=="01001F5010DFA000"&&(rel=="bin/archive/appli/battle_menu_eng.gfpak"||
+       rel=="bin/archive/appli/resident_hud_arc01_eng.gfpak"))return true;
+    if(title=="0100A3D008C5C000"||title=="01008F6008C5E000"){
+        if(rel=="arc/data.trpfd"||rel=="appli/font/bin/FOT-RodinNTLGPro-B.bfotf"||
+           rel=="appli/font/bin/FOT-RodinNTLGPro-DB.bfotf"||rel=="appli/font/bin/FOT-UDKakugoC80Pro-B.bfotf"||
+           rel=="appli/font/bin/FOT-UDKakugoC80Pro-DB.bfotf")return true;
+    }
     const bool galar=title=="0100ABF008968000"||title=="01008DB008C2C000";
     if(galar&&(rel=="bin/font/font_data.prmb"||rel=="bin/font/or_font.BFOTF"))return true;
-    if((galar||title=="010003F003A34000"||title=="0100187003A36000")&&
+    if((galar||title=="01001F5010DFA000"||title=="010003F003A34000"||title=="0100187003A36000")&&
        (rel=="bin/font/FOT-RodinNTLGPro-DB.BFOTF"||rel=="bin/font/FOT-UDKakugoC80Pro-DB.BFOTF"))return true;
     static const std::set<string> types={"msbt","msbp","sarc","szs","bea","dict","data","dat","bin",
         "txt","json","csv","xml","locres","po","mo","srt","vtt","pack","zs","zstd","otf","ttf",

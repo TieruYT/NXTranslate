@@ -17,6 +17,10 @@ int main(int argc,char** argv){
     assert(installer::asset("data/test.pkz")&&installer::asset("assets/level.unity3d"));
     assert(installer::asset("init.patch","0100DCA0064A6000"));
     assert(!installer::asset("init.patch",id)&&!installer::asset("data/init.patch","0100DCA0064A6000"));
+    assert(installer::asset("arc/data.trpfd","0100A3D008C5C000"));
+    assert(!installer::asset("arc/data.trpfd","01001F5010DFA000"));
+    assert(installer::asset("bin/archive/appli/battle_menu_eng.gfpak","01001F5010DFA000"));
+    assert(!installer::asset("bin/archive/appli/unknown.gfpak","01001F5010DFA000"));
     const char* font="bin/font/FOT-RodinNTLGPro-DB.BFOTF";
     assert(installer::asset(font,"010003F003A34000")&&installer::asset(font,"0100187003A36000"));
     assert(installer::asset("bin/font/font_data.prmb","01008DB008C2C000"));
