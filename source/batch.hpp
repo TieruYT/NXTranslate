@@ -3,7 +3,7 @@
 namespace batch {
 using std::string;
 enum class State { Ready, Trial, Update, Installed, Unknown, Version, External, Occupied, Language, Invalid, Absent,
-                   Official, OfficialCheck, PackAvailable, PackDetected, PackUnknown, NoCatalog, Unchecked, Outside, Inbox, Done, Failed, Cancelled, Storage, Transfer };
+                   Official, OfficialCheck, WonderVersion, WonderPatch, WonderDetected, PackAvailable, PackDetected, PackUnknown, NoCatalog, Unchecked, Outside, Inbox, Done, Failed, Cancelled, Storage, Transfer };
 struct Item {
     string id, game, version, author, release, installedRelease, versions, zip, manifest;
     uint64_t bytes=0;

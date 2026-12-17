@@ -29,7 +29,7 @@ inline int priority(State state){
     case State::Ready:return 0;
     case State::Update:return 1;
     case State::Inbox:return 2;
-    case State::Official:case State::PackDetected:
+    case State::WonderDetected:case State::Official:case State::PackDetected:
     case State::Installed:case State::External:return 3;
     case State::NoCatalog:case State::Unchecked:return 5;
     default:return 4;
@@ -76,7 +76,7 @@ inline void tileArt(int x,int y,const Item& row,const vector<u32>& image){
     text(x+12,y+113,14,dim?grey(muted):muted,row.id.substr(8),110);
 }
 inline u32 tone(State state){
-    if(state==State::Official||state==State::PackDetected)return sky;
+    if(state==State::WonderDetected||state==State::Official||state==State::PackDetected)return sky;
     if(state==State::Ready)return mint;
     if(state==State::External||state==State::Installed)return sky;
     if(state==State::Outside||state==State::Absent||priority(state)==5)return muted;
@@ -136,7 +136,15 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     if(official::known(row.state)){
         text(895,315,16,muted,tr("Wersja gry","Game version"));
         text(895,344,20,white,row.version.empty()?"—":row.version,320);
-        if(row.state==State::OfficialCheck){
+        if(row.state==State::WonderVersion||row.state==State::WonderPatch||row.state==State::WonderDetected){
+            text(895,390,17,sky,tr("Polski w grze • IPS masagratora","Built-in PL • IPS by masagrator"),320);
+            text(895,424,17,white,tr("Gra 1.1.0, 1.2.0 lub 1.2.1","Game 1.1.0, 1.2.0 or 1.2.1"),320);
+            text(895,458,17,white,row.state==State::WonderVersion?
+                tr("Brak łatki dla tej wersji.","No patch for this version."):
+                row.state==State::WonderDetected?tr("Plik IPS zgodny. Sprawdź grę.","IPS matches. Check in game."):
+                tr("Nie wykryto zgodnej łatki.","No matching patch found."),320);
+            text(895,492,16,muted,tr("Ręcznie • Graj Po Polsku","Manual • Graj Po Polsku"),320);
+        }else if(row.state==State::OfficialCheck){
             text(895,394,18,amber,tr("Sprawdź wersję na Switchu 1","Check Switch 1 support"),320);
             text(895,433,17,white,tr("Dane o wydaniu są niepewne.","Edition details are uncertain."),320);
             text(895,469,16,muted,tr("Sprawdź język w opcjach gry.","Check in-game settings."),320);

@@ -54,6 +54,8 @@ int main(int argc,char** argv){
     namespace fs=std::filesystem;
     assert(argc==2);
     fs::current_path(argv[1]);
+    for(auto ver:{"","1.0.0","1.2.2"})assert(official::wonder("sdmc:",ver)==batch::State::WonderVersion);
+    for(auto ver:{"1.1.0","1.2.0","1.2.1"})assert(official::wonder("sdmc:",ver)==batch::State::WonderPatch);
     for(auto& g:games){
         string id=hexid(g.id);
         auto dir=batch::inbox("sdmc:",id);

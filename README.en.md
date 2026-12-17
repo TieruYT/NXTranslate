@@ -14,6 +14,7 @@
 
 ## What’s new in 0.9.6
 
+- **Super Mario Bros. Wonder** has a separate library status. Version 1.1.0 uses patch 1.1.0. Versions 1.2.0 and 1.2.1 use patch 1.2.0. NX Translate checks the local IPS file by SHA-256. Installation is manual. [Source – masagrator, Graj Po Polsku](https://grajpopolsku.pl/forum/viewtopic.php?t=4656#p46660).
 - **Pokémon Legends: Arceus** (game 1.1.1, a7), **Scarlet and Violet** (game 4.0.0, standard a0) are available over Wi-Fi. [Credits and sources](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md).
 - [PC tool for FireRed and LeafGreen](docs/pokemon-delta.md) applies XDelta patches to your own game files.
 

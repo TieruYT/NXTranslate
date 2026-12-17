@@ -45,7 +45,8 @@ struct Library {
                 Item row;
                 row.id=id;row.game=g.name;row.version=g.version;
                 row.state=homeCatalog.empty()?State::Unchecked:State::NoCatalog;
-                row.state=official::classify(g.id,row.state,official::readMeta);
+                row.state=g.id==0x010015100B514000ULL?official::wonder("sdmc:",row.version):
+                    official::classify(g.id,row.state,official::readMeta);
                 rows.push_back(std::move(row));
             }
         }
