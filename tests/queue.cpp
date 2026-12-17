@@ -135,6 +135,8 @@ int main(int argc,char** argv){
     assert(official::classify(game,State::NoCatalog,unavailable)==State::PackUnknown);
     assert(official::classify(game,State::External,noRead)==State::External);
     assert(official::classify(game+0x2000,State::NoCatalog,noRead)==State::NoCatalog);
+    for(size_t i=1;i<std::size(official::titles);++i)
+        assert(official::titles[i-1].game<official::titles[i].game);
     for(const auto& item:official::titles)if(!item.pack)
         assert(official::classify(item.game,State::NoCatalog,noRead)==State::Official);
     for(auto state:{State::PackAvailable,State::PackUnknown,State::PackDetected,State::Official}){
