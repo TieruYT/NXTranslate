@@ -288,7 +288,7 @@ inline void onlineDashboard(Online& source,const string& target=""){
                 ScreenFrame frame;
                 box(48,36,8,34,mint);
                 text(70,64,31,white,"NX Translate");
-                text(298,62,20,mint,"0.9.8");
+                text(298,62,20,mint,"0.9.9");
                 text(755,61,20,mint,(source.config.ca.starts_with("romfs:/")?string("GitHub / NRO"):tr("Własny serwer","Custom server"))+
                     "   •   "+to_string(source.catalog.size())+tr(" gier"," games"));
                 box(48,88,1184,2,card);

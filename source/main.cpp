@@ -12,6 +12,7 @@
 #include <sys/stat.h>
 #include <vector>
 #include "bridge.hpp"
+#include "titles.hpp"
 #include "installer.hpp"
 
 using std::string;
@@ -76,9 +77,23 @@ void fetch(Game& g, bool icon) {
     u64 bytes = 0;
     if (R_FAILED(nsGetApplicationControlData(NsApplicationControlSource_Storage, g.id,
             &control, sizeof(control), &bytes)) || bytes < sizeof(control.nacp)) return;
-    NacpLanguageEntry* entry = nullptr;
-    if (R_SUCCEEDED(nacpGetLanguageEntry(&control.nacp, &entry)) && entry && entry->name[0])
-        g.name.assign(entry->name, strnlen(entry->name, sizeof(entry->name)));
+    static_assert(sizeof(NacpLanguageEntry)==titles::Entry);
+    static_assert(sizeof(NacpStruct)==0x4000);
+    auto name=titles::readName(reinterpret_cast<const u8*>(&control.nacp),sizeof(control.nacp),
+        [](const u8* entries)->size_t{
+            // Give libnx only the original 16 language slots, never compressed bytes.
+            static NacpStruct plain;
+            plain=control.nacp;
+            memcpy(&plain,entries,titles::Block);
+            reinterpret_cast<u8*>(&plain)[titles::Format]=0;
+            NacpLanguageEntry* entry=nullptr;
+            if(R_SUCCEEDED(nacpGetLanguageEntry(&plain,&entry))&&entry)
+                for(size_t i=0;i<16;++i)
+                    if(reinterpret_cast<const u8*>(entry)==reinterpret_cast<const u8*>(&plain)+i*titles::Entry)return i;
+            return 0;
+        });
+    if(!name.empty())g.name=std::move(name);
+    else if(g.id==0x010015100B514000ULL)g.name="Super Mario Bros. Wonder";
     auto& version = control.nacp.display_version;
     g.version.assign(version, strnlen(version, sizeof(version)));
     if (!icon || bytes <= sizeof(control.nacp) || bytes > sizeof(control)) return;
@@ -201,7 +216,7 @@ struct ScreenFrame {
 };
 void status(const string& label,const string& info,const string& more="",int pct=-1,bool cancellable=true){
     ScreenFrame frame;
-    text(70,96,24,mint,"NX Translate     /     0.9.8");
+    text(70,96,24,mint,"NX Translate     /     0.9.9");
     text(70,225,34,white,label);
     text(70,310,26,muted,info);
     text(70,391,29,mint,more);
@@ -364,7 +379,7 @@ void renderScan(const string& title,bool timedOut){
     auto seconds=armTicksToNs(now-job.started)/1000000000;
     auto idle=armTicksToNs(now-info.tick)/1000000000;
     ScreenFrame frame;
-    text(70,84,24,mint,"NX Translate     /     0.9.8");
+    text(70,84,24,mint,"NX Translate     /     0.9.9");
     text(70,169,32,white,title);
     text(70,222,21,muted,games[pos].name,1120);
     text(70,307,25,white,tr("Ścieżki   ","Paths   ")+to_string(info.seen)+(job.quick?" / 6":"")+
@@ -615,7 +630,7 @@ void draw() {
     ScreenFrame frame;
     box(44,34,8,36,mint);
     text(68,64,32,white,"NX Translate");
-    text(298,62,18,mint,"0.9.8   /   ALPHA");
+    text(298,62,18,mint,"0.9.9   /   ALPHA");
     text(917,60,18,muted,tr("SD + Wi-Fi    /    PL","SD + Wi-Fi    /    EN"));
     text(44,121,22,muted,tr("Biblioteka","Library")+"     "+to_string(games.size()));
     if(!games.empty()) {
