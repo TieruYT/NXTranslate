@@ -6,11 +6,17 @@
 
 **NX Translate** is a homebrew installer/manager for modded Nintendo Switch consoles (Atmosphère) paired with **NX Translate Studio** on Windows. It lets players download, install, update, and safely roll back game translations directly on the Switch over Wi-Fi — without a PC, DBI, or manual folder copying — while giving translators tools to scan game archives, transfer text files over Wi-Fi, edit strings, and publish updates.
 
-- 📦 **Download for Switch:** [NXTranslate-0.10.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.10.0/NXTranslate-0.10.0.nro)
+- 📦 **Download for Switch:** [NXTranslate-0.11.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.11.0/NXTranslate-0.11.0.nro)
 - 📚 **Signed Translation Catalog (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Published Games by Author](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Submit a New Translation or Update (Authors):** [GitHub Issues Form](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
+
+## What’s new in 0.11.0
+
+**Legacy of Kain: Soul Reaver 1&2 Remastered** is game 44. Polish translation by [Nosgothica](https://github.com/Grupa-Polonizacyjna-Nosgothica/sr-remaster-pl) ([support the team](https://ko-fi.com/veritaware)), Switch port by **Tieru**. Set both the console and subtitles to **English**. The target version is unknown, so select the cover and read the warning before pressing **A → X** for a single trial.
+
+**Experimental offline settings** for Castle of No Escape 2 and the European FIA European Truck Racing Championship follow [masagrator’s notes](https://github.com/masagrator/FLiNSGM). Hold **R** while launching the target game, open NX Translate, select its cover, confirm with **A**, then launch normally. Use the same cover to undo. Tested on synthetic configurations only. Unrecognized layouts and existing mods block installation.
 
 ## What’s new in 0.10.0
 
@@ -35,7 +41,7 @@ NX Translate moves its own folder between `atmosphere/exefs_patches/NXTranslate-
 - **Pokémon Legends: Arceus** (game 1.1.1, a7), **Scarlet and Violet** (game 4.0.0, standard a0) are available over Wi-Fi. [Credits and sources](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md).
 - [PC tool for FireRed and LeafGreen](docs/pokemon-delta.md) applies XDelta patches to your own game files.
 
-- The [43-game catalog](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) includes **Pokémon Sword and Shield** (game 1.3.2, translation b2) and **Let’s Go, Pikachu! and Eevee!** (game 1.0.2, translation c05). All four translations are test releases.
+- The [44-game catalog](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) includes **Pokémon Sword and Shield** (game 1.3.2, translation b2) and **Let’s Go, Pikachu! and Eevee!** (game 1.0.2, translation c05). All four translations are test releases.
 - Press **R** to refresh. **Manual install** means the translation files match the catalog. NX Translate leaves them in place.
 
 ## Official Polish releases
@@ -62,16 +68,16 @@ The home screen shows your library as a cover grid, with available translations 
 - **R → Y** opens the cover grid. Move with the D-pad, page with **L / R**, toggle the full catalog with **Y**, select with **X**, and review with **A** before confirming. Covers come from console metadata, with optional local JPEGs or title initials as a fallback.
 - **Manual install** means all PL files match the signed catalog by SHA-256. These installations stay read-only.
 
-From 0.9.0–0.9.9, press **R**, accept with **A** and reopen the app in hbmenu. From 0.8.3 or earlier, copy the new NRO manually. [Update and recovery guide in Polish](UPDATE-PL.md).
+From 0.9.0–0.10.0, press **R**, accept with **A** and reopen the app in hbmenu. From 0.8.3 or earlier, copy the new NRO manually. [Update and recovery guide in Polish](UPDATE-PL.md).
 
-## Features in release 0.10.0
+## Features in release 0.11.0
 
 - **Online Dashboard (`R`):** scans your installed library (`Title ID` + exact display version) against the signed catalog and displays ready translations, installed NX mods, available updates, occupied mod folders, version mismatches, and free SD card space.
 - **Install All (`A`) & Update All (`X`):** batch downloads over HTTPS with live progress, speed, ETA, and automatic resume (`HTTP Range`).
 - **Translation Manager (`R → ZR`):** view all NX-managed translations and `Inbox` packages — roll back to `Inbox`, reinstall offline, or delete verified `Inbox` copies to free SD space.
 - **Offline SD Batch Install (`X → ZL`):** install previously prepared packages from `switch/NXTranslate/inbox/` without Wi-Fi.
 - **Safety & Mod Protection:**
-  - `catalog-v3.nxt` is verified using an **Ed25519** digital signature.
+  - `catalog-v4.nxt` is verified using an **Ed25519** digital signature.
   - Every single file is verified with **SHA-256** before activation.
   - Existing mods in `atmosphere/contents/<TitleID>/` are **never overwritten** (completely empty placeholder folders are safely recognized as available).
   - Rollbacks and atomic updates automatically clean up Atmosphère's `romfs_metadata.bin` cache and restore the previous version if anything fails.
@@ -83,7 +89,7 @@ From 0.9.0–0.9.9, press **R**, accept with **A** and reopen the app in hbmenu.
 
 ### 1. Single-file setup
 
-1. Download [NXTranslate-0.10.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.10.0/NXTranslate-0.10.0.nro).
+1. Download [NXTranslate-0.11.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.11.0/NXTranslate-0.11.0.nro).
 2. Copy the file to `sdmc:/switch/`. The app creates its working directory under `switch/NXTranslate/` when you first use the online catalog.
 
 **R** uses the feed address, Ed25519 public key and HTTPS trust store embedded in the NRO. The dashboard shows **GitHub / NRO** after loading the catalog. Existing `online.txt` and `cacert.pem` files can stay on the card. To use a custom server, hold **B** and press **R** to read the configuration from SD.
@@ -121,7 +127,7 @@ Every package keeps **full author attribution, release label, and a direct link 
 1. Check your current listing in **[KATALOG.md](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)** (entries missing an exact game version are marked `⚠️ brak wersji`).
 2. Open the **[Author Submission Form (Issues)](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)** and pick **Zgłoszenie / aktualizacja spolszczenia PL**.
 3. Provide the game title, 16-char **`Title ID`**, verified **game version(s)**, **release version**, a link to the `romfs`-structured ZIP (`atmosphere/contents/<TitleID>/romfs/...`), and distribution consent.
-4. Once reviewed, the feed maintainer signs a new `catalog-v3.nxt` and uploads the new index and the changed package to the `feed` release — players immediately see it under **`[ X ] Update all`** for compatible managed installations in NX Translate `0.9.6+`.
+4. Once reviewed, the feed maintainer signs a new `catalog-v4.nxt` and uploads the new index and the changed package to the `feed` release — players immediately see it under **`[ X ] Update all`** for compatible managed installations in NX Translate `0.11.0+`.
 
 ### Creator Tools (Switch Scanner + PC Studio)
 - Hold **`R`** when launching the target game, open the list with **X** on the home screen, then press **`A`** (host `RomFS`) or **`X`** (existing SD mod) to scan candidate text/font archives. Export to SD (**`X`**) or send directly over LAN Wi-Fi (**`ZR`**) to **NX Translate Studio** (`desktop/studio.py`) using visual 6-digit pairing (`libsodium crypto_kx` + `SecretBox`).
@@ -141,7 +147,7 @@ python desktop/feed.py Katalog-PL.json .\feed private.seed
 python desktop/publish_gh.py .\feed TieruYT/NXTranslate-feed --tag feed --write-catalog-md ..\NXTranslate-feed\KATALOG.md
 ```
 
-The official feed uses `catalog-v3.nxt` starting with 0.9.6. Keep `catalog-v2.nxt`, `catalog.nxt` and their packages available for older clients. LAN servers still use `catalog.nxt`.
+The official feed uses `catalog-v4.nxt` starting with 0.11.0. Keep `catalog-v3.nxt`, `catalog-v2.nxt`, `catalog.nxt` and their packages available for older clients. LAN servers still use `catalog.nxt`.
 
 ---
 

@@ -30,7 +30,7 @@ int main(int argc,char** argv){
     assert(sodium_init()>=0);
     feed::Config source;
     source.base="https://github.com/TieruYT/NXTranslate-feed/releases/download/feed";
-    assert(string(feed::indexName(source))=="catalog-v3.nxt");
+    assert(string(feed::indexName(source))=="catalog-v4.nxt");
     source.base="http://127.0.0.1:8080";
     assert(string(feed::indexName(source))=="catalog.nxt");
     if(argc==3){
@@ -48,6 +48,7 @@ int main(int argc,char** argv){
     assert(validPath("sdmc:/switch/NXTranslate/NXTranslate-0.9.0.nro"));
     for(auto p:{"sdmc:/switch/../x.nro","sdmc:/switch/.nro","sdmc:/other/test.nro","sdmc:/switch/x.nro.bak","nxlink:/test.nro"})
         assert(!validPath(p));
+    assert(versionCode("0.11.0")>versionCode("0.10.0"));
     assert(versionCode("0.10.0")>versionCode("0.9.9"));
     for(auto v:{"0.1","1.2.3.4","0.1.x","01.2.3","1.0.1000","1.2."})assert(versionCode(v)<0);
     string next="9.99.99";

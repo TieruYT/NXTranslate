@@ -93,6 +93,15 @@ inline bool number(const string& s,uint64_t& n){
     return true;
 }
 inline bool asset(string rel,const string& title=""){
+    if(title=="010079901C898000"&&(
+        rel=="1/PIX/TBC_EN_HD.DDS"||
+        rel=="1/PIX/VERSE_EN_HD.DDS"||
+        rel=="1/TEX/FONT0.DDS"||
+        rel=="1/TEX/FONT0_OG.DDS"||
+        rel=="1/TEX/FONT1.DDS"||
+        rel=="2/PIX/THEEND_EN_HD.DDS"||
+        rel=="2/TEX/FONT0.DDS"||
+        rel=="2/TEX/FONT0_OG.DDS"))return true;
     if(title=="0100217023F6C000"&&(rel=="game.win"||rel=="translations.ini"))return true;
     if(title=="0100DCA0064A6000"&&rel=="init.patch")return true;
     // Restrict the extra font formats to the reviewed Pokémon paths.
@@ -221,6 +230,13 @@ bool externalMatch(const string& sd,const string& id,const string& manifest,Repo
     for(const auto& [rel,file]:p.files){
         if(!progress(bytes))return false;
         string path=folder+"/romfs/"+rel;
+        // The original Tieru ZIP puts the MIT notice outside the title tree.
+        // Only relax read-only recognition, never installation or removal.
+        if(id=="010079901C898000"&&rel=="Nosgothica-LICENSE.txt"&&missing(path)&&
+           file.digest=="7e8a3bfa35469f8032cc318348a7d61445c66d5e015263ee4a1b6becab0a964f"){
+            bytes+=file.bytes;
+            continue;
+        }
         struct stat st{};
         if(info(path,st)||!S_ISREG(st.st_mode)||uint64_t(st.st_size)!=file.bytes||
            !checkFile(path,file,bytes,buffer,progress))return false;

@@ -125,6 +125,39 @@ inline bool changeSpecial(const Item& row){
     return !cancelled;
 }
 
+inline void configAction(const Item& row,const localpl::Profile& p){
+    bool undo=row.state==State::ConfigActive;
+    if(!undo&&row.state!=State::ConfigReady)return;
+    {
+        ScreenFrame frame;
+        text(64,84,26,mint,undo?tr("Cofnąć ustawienia PL?","Undo PL settings?"):
+            tr("Test lokalnego języka PL","Local Polish language test"));
+        text(64,175,34,white,row.game,1140);
+        text(64,239,20,sky,p.path);
+        text(64,318,21,white,undo?tr("Ustawienia NX wrócą do katalogu local-pl na SD.",
+            "NX settings will move back to local-pl on SD."):
+            tr("Program sprawdzi format i zapisze zmienioną kopię na SD. Możliwe błędy czcionki.",
+               "Checks the format and writes a modified copy to SD. Some glyphs may be missing."));
+        text(64,640,22,mint,tr("A   Potwierdź        B   Anuluj","A   Confirm        B   Cancel"));
+    }
+    bool released=false;
+    while(true){
+        if(!proceed())return;
+        if(!(padGetButtons(&pad)&HidNpadButton_A))released=true;
+        if(released&&(padGetButtonsDown(&pad)&HidNpadButton_A))break;
+        svcSleepThread(16000000);
+    }
+    if(!undo&&(hexid(host)!=row.id||mounted||R_FAILED(romfsMountFromCurrentProcess("game")))){
+        note=tr("Uruchom tę grę z R i otwórz NX Translate.","Hold R launching this game, then open NX Translate.");return;
+    }
+    bool ok=localpl::change("sdmc:",p,row.state,undo?"":"game:");
+    if(!undo)romfsUnmount("game");
+    if(!ok)note=tr("Nie zmieniono gry. Sprawdź format pliku i folder moda na SD.",
+        "Game unchanged. Check the file format and SD mod folder.");
+    else note=undo?tr("Cofnięto ustawienia PL.","Polish settings disabled."):
+        tr("Zapisano ustawienia. Uruchom grę bez R.","Settings saved. Launch the game without R.");
+}
+
 struct Library {
     List rows;
     Art art;
@@ -176,6 +209,7 @@ struct Library {
                 row.state=homeCatalog.empty()?State::Unchecked:State::NoCatalog;
                 row.state=g.id==wonder::Title?official::wonder("sdmc:",row.version):
                     official::classify(g.id,row.state,official::readMeta);
+                if(auto cfg=localpl::find(id))row.state=localpl::inspect("sdmc:",*cfg,g.id==host);
                 if(auto profile=language::find(id)){
                     auto ips=language::inspect("sdmc:",*profile,row.version);
                     if((row.state!=State::PackDetected&&ips!=State::WonderVersion)||
@@ -224,6 +258,12 @@ struct Library {
         if(!(k&(HidNpadButton_A|HidNpadButton_X)))return;
         auto id=selected();
         auto state=rows[cursor].state;
+        if(auto cfg=localpl::find(id);cfg&&(k&HidNpadButton_A)&&
+           (state==State::ConfigReady||state==State::ConfigActive)){
+            configAction(rows[cursor],*cfg);
+            if(!quit)rebuild();
+            return;
+        }
         if((k&HidNpadButton_A)&&special::actionable(state)){
             if(changeSpecial(rows[cursor])&&!quit)rebuild();
             return;

@@ -35,6 +35,17 @@ class Package:
 def extra_romfs_asset(title, relative):
     # Called after normalization and path checks in inspect().
     ext = Path(relative).suffix.lower()
+    if title == "010079901C898000":
+        return relative in {
+            "1/PIX/TBC_EN_HD.DDS",
+            "1/PIX/VERSE_EN_HD.DDS",
+            "1/TEX/FONT0.DDS",
+            "1/TEX/FONT0_OG.DDS",
+            "1/TEX/FONT1.DDS",
+            "2/PIX/THEEND_EN_HD.DDS",
+            "2/TEX/FONT0.DDS",
+            "2/TEX/FONT0_OG.DDS",
+        }
     if title == "0100217023F6C000":
         return relative in {"game.win", "translations.ini"}
     if title == "010038B015560000":

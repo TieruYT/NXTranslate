@@ -21,6 +21,10 @@ inline string label(State s){
     case State::WonderManaged:return tr("IPS PL (NX)","PL IPS (NX)");
     case State::WonderOld:return tr("Inna wersja IPS","Old IPS version");
     case State::WonderConflict:return tr("Konflikt IPS","IPS conflict");
+    case State::ConfigHost:return tr("PL • uruchom z R","PL • launch with R");
+    case State::ConfigReady:return tr("PL • test offline","PL • offline test");
+    case State::ConfigActive:return tr("PL • ustawienia NX","PL • NX settings");
+    case State::ConfigConflict:return tr("Inny mod / konflikt","Mod conflict");
     case State::LocalReady:return tr("Gotowe na SD","Ready on SD");
     case State::LocalMissing:return tr("Wymaga paczki SD","SD pack needed");
     case State::LocalVersion:return tr("Inna wersja gry","Version mismatch");

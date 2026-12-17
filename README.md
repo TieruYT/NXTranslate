@@ -6,11 +6,21 @@
 
 **NX Translate** to narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
 
-- 📦 **Pobierz na Switcha:** [NXTranslate-0.10.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.10.0/NXTranslate-0.10.0.nro)
+- 📦 **Pobierz na Switcha:** [NXTranslate-0.11.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.11.0/NXTranslate-0.11.0.nro)
 - 📚 **Katalog spolszczeń PL (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Lista gier wg autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Zgłoś nowe spolszczenie lub aktualizację (dla autorów):** [Formularz GitHub Issues](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
+
+## Nowości w 0.11.0
+
+**Legacy of Kain: Soul Reaver 1&2 Remastered** dołącza do katalogu jako 44. gra. Tłumaczenie PC przygotowała [Grupa Polonizacyjna Nosgothica](https://github.com/Grupa-Polonizacyjna-Nosgothica/sr-remaster-pl) ([wesprzyj autorów](https://ko-fi.com/veritaware)), a port na Switcha przygotował **Tieru**. Paczka zawiera licencję MIT, polskie menu, napisy, czcionki i grafiki. Dubbing pozostaje angielski.
+
+Ustaw język konsoli i napisy w grze na **English**. W bibliotece wybierz okładkę i naciśnij **A → X** po przeczytaniu ostrzeżenia. Numer testowanej wersji gry jest nieznany, więc „Spolszcz wszystkie” pomija tę paczkę. Jeśli masz już ręczną instalację, aplikacja jej nie nadpisze. W zgłoszeniu błędu podaj numer wersji z menu HOME (przycisk **+**).
+
+**Dwa eksperymentalne profile offline** dla Castle of No Escape 2 (`0100F5500FA0E000`) oraz europejskiego FIA European Truck Racing Championship (`01007510040E8000`) wykorzystują [opisy masagratora](https://github.com/masagrator/FLiNSGM). Uruchom daną grę z przytrzymanym **R**, otwórz NX Translate, wybierz jej okładkę i potwierdź przyciskiem **A**. Uruchom grę ponownie bez R. Aby cofnąć zmianę, wybierz **A → Cofnij ustawienia** na okładce.
+
+Program tworzy lokalną kopię ustawień dla LayeredFS. Nieznany format lub zajęty folder blokują zapis. Profile sprawdzono na przykładowych konfiguracjach na PC. Potrzebne są testy rzeczywistych plików i polskich znaków na Switchu.
 
 ## Nowości w 0.10.0
 
@@ -37,7 +47,7 @@ NX Translate przenosi własny folder między `atmosphere/exefs_patches/NXTransla
 - **Pokémon Legends: Arceus** (gra 1.1.1, a7), **Scarlet i Violet** (gra 4.0.0, standardowe a0) są dostępne przez Wi-Fi. Podziękowania dla DekodującySzyfr23, Voxara, tomx86 i Antrixa. [Źródła i wersje](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md).
 - [Narzędzie PC dla FireRed i LeafGreen](docs/pokemon-delta.md) nakłada łatki XDelta na własne pliki gry.
 
-- W [katalogu 43 gier](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) są już **Pokémon Sword i Shield** (gra 1.3.2, spolszczenie b2) oraz **Let’s Go, Pikachu! i Eevee!** (gra 1.0.2, spolszczenie c05). Wszystkie cztery spolszczenia są w fazie testów.
+- W [katalogu 44 gier](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) są już **Pokémon Sword i Shield** (gra 1.3.2, spolszczenie b2) oraz **Let’s Go, Pikachu! i Eevee!** (gra 1.0.2, spolszczenie c05). Wszystkie cztery spolszczenia są w fazie testów.
 - Naciśnij **R**, by odświeżyć katalog. **Wgrano ręcznie** oznacza, że pliki spolszczenia na karcie już pasują. Instalator ich nie nadpisze.
 
 ## Oficjalne polskie wydania
@@ -64,16 +74,16 @@ Po uruchomieniu widzisz okładki swoich gier. Pierwsze są tytuły gotowe do ins
 - **R → Y** otwiera katalog z okładkami z konsoli. Krzyżak wybiera grę, **L / R** przełączają strony, **Y** zmienia zakres, **X** zaznacza i **A** pokazuje listę do potwierdzenia. Przy braku okładki program używa lokalnego JPEG lub inicjałów.
 - **Wgrano ręcznie** wskazuje spolszczenie rozpoznane po SHA-256 plików z podpisanego katalogu. Takie instalacje są tylko do odczytu.
 
-W 0.9.0–0.9.9 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie uruchom program w hbmenu. W 0.8.3 i starszych wersjach skopiuj nowy plik NRO ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
+W 0.9.0–0.10.0 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie uruchom program w hbmenu. W 0.8.3 i starszych wersjach skopiuj nowy plik NRO ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
 
-## Funkcje wydania 0.10.0
+## Funkcje wydania 0.11.0
 
 - **Dashboard biblioteki po naciśnięciu `R`:** automatyczne sprawdzenie zainstalowanych gier (`Title ID` i dokładna wersja gry) względem podpisanego katalogu online — od razu widzisz liczbę dostępnych spolszczeń, już zainstalowanych, dostępnych aktualizacji, zajętych folderów oraz wolne miejsce na karcie SD.
 - **Spolszcz wszystkie (`A`) i Aktualizuj wszystkie (`X`):** zbiorcze pobieranie przez HTTPS z paskiem postępu, prędkością, szacowanym czasem i automatycznym wznawianiem przerwanych transferów (`HTTP Range`).
 - **Zarządzaj spolszczeniami (`R → ZR`):** lista aktywnych spolszczeń NX i paczek w `Inbox` — jedno kliknięcie cofa tłumaczenie do `Inbox`, przywraca je albo bezpiecznie usuwa kopię z `Inbox`, zwalniając miejsce na SD.
 - **Tryb offline z karty SD (`X → ZL`):** zbiorcza instalacja paczek znajdujących się już w `switch/NXTranslate/inbox/`.
 - **Bezpieczeństwo i ochrona modów:**
-  - Katalog `catalog-v3.nxt` jest weryfikowany podpisem cyfrowym **Ed25519**.
+  - Katalog `catalog-v4.nxt` jest weryfikowany podpisem cyfrowym **Ed25519**.
   - Każdy plik paczki jest weryfikowany przez **SHA-256** przed aktywacją.
   - Istniejące mody w `atmosphere/contents/<TitleID>/` **nigdy nie są nadpisywane** (puste foldery bez plików są bezpiecznie rozpoznawane jako wolne).
   - Przy cofaniu i aktualizacji aplikacja automatycznie czyści cache Atmosphère `romfs_metadata.bin` i przy błędzie przywraca poprzednią wersję.
@@ -85,7 +95,7 @@ W 0.9.0–0.9.9 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i po
 
 ### 1. Instalacja jednym plikiem
 
-1. Pobierz [NXTranslate-0.10.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.10.0/NXTranslate-0.10.0.nro).
+1. Pobierz [NXTranslate-0.11.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.11.0/NXTranslate-0.11.0.nro).
 2. Skopiuj plik do `sdmc:/switch/`. Przy pierwszym użyciu funkcji online aplikacja sama utworzy katalog roboczy `switch/NXTranslate/`.
 
 Przycisk **R** korzysta z adresu katalogu, klucza publicznego Ed25519 i certyfikatów HTTPS wbudowanych w NRO. Po pobraniu katalogu w nagłówku pojawi się **GitHub / NRO**. Poprzednie pliki `online.txt` i `cacert.pem` mogą pozostać na karcie. Tylko przy korzystaniu z [własnego serwera](ONLINE-PL.md) przytrzymaj **B** i naciśnij **R**.
@@ -129,7 +139,7 @@ Każde spolszczenie w katalogu zachowuje **pełne oznaczenie autora, wersji wyda
    - **Numer wydania spolszczenia** (np. `v1.2`),
    - **Link do paczki ZIP** o strukturze `atmosphere/contents/<TitleID>/romfs/...` (obecnie automatyczny instalator obsługuje wyłącznie pliki w `romfs/`),
    - **Potwierdzenie zgody** na udostępnienie paczki w katalogu NX Translate.
-4. Po zweryfikowaniu paczki opiekun katalogu generuje nowy podpisany `catalog-v3.nxt` oraz plik `<sha256>.nxt` i wrzuca zmienioną paczkę oraz indeks na Release `feed`.
+4. Po zweryfikowaniu paczki opiekun katalogu generuje nowy podpisany `catalog-v4.nxt` oraz plik `<sha256>.nxt` i wrzuca zmienioną paczkę oraz indeks na Release `feed`.
 5. Gracze z NX Translate 0.9.6 i zgodną instalacją zarządzaną przez aplikację zobaczą aktualizację pod **`[ X ] Aktualizuj wszystkie`** i zaktualizują jednym kliknięciem.
 
 ### Narzędzia dla twórców (skanowanie + NX Translate Studio na PC)
@@ -151,9 +161,9 @@ python desktop/feed.py Katalog-PL.json .\feed prywatny.seed
 python desktop/publish_gh.py .\feed TieruYT/NXTranslate-feed --tag feed --write-catalog-md ..\NXTranslate-feed\KATALOG.md
 ```
 
-Oficjalny katalog dla 0.9.6 ma nazwę `catalog-v3.nxt`. Pliki `catalog-v2.nxt` i `catalog.nxt` oraz ich paczki pozostają dostępne dla starszych wersji. Lokalny serwer nadal używa `catalog.nxt`.
+Oficjalny katalog dla 0.11.0 ma nazwę `catalog-v4.nxt`. Pliki `catalog-v3.nxt`, `catalog-v2.nxt` i `catalog.nxt` oraz ich paczki pozostają dostępne dla starszych wersji. Lokalny serwer nadal używa `catalog.nxt`.
 
-Skrypt `desktop/publish_gh.py` pomija już wgrane paczki, wysyła równolegle nowe pliki `.nxt`, na samym końcu podmienia `catalog-v3.nxt` i automatycznie generuje czytelną tabelę gier i autorów w opisie Release'u.
+Skrypt `desktop/publish_gh.py` pomija już wgrane paczki, wysyła równolegle nowe pliki `.nxt`, na samym końcu podmienia `catalog-v4.nxt` i automatycznie generuje czytelną tabelę gier i autorów w opisie Release'u.
 
 ---
 
