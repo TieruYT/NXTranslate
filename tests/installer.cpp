@@ -21,6 +21,14 @@ int main(int argc,char** argv){
     assert(!installer::asset("arc/data.trpfd","01001F5010DFA000"));
     assert(installer::asset("bin/archive/appli/battle_menu_eng.gfpak","01001F5010DFA000"));
     assert(!installer::asset("bin/archive/appli/unknown.gfpak","01001F5010DFA000"));
+    assert(installer::asset("resources/release/master/nxd/text/battle/a.pzd","010038B015560000"));
+    assert(installer::asset("resources/release/master/nxd/text.nxd","010038B015560000"));
+    assert(!installer::asset("resources/release/master/nxd/a.pzd","010038B015560000"));
+    assert(installer::asset("id/us/chapter.idd","010076F0049A2000"));
+    assert(installer::asset("mess/jp/common.mes","010076F0049A2000"));
+    assert(!installer::asset("mess/jp/../common.mes","010076F0049A2000"));
+    assert(installer::asset("data005.cpk","01007960049A0000"));
+    assert(!installer::asset("data005.cpk",id)&&!installer::asset("data006.cpk","01007960049A0000"));
     const char* font="bin/font/FOT-RodinNTLGPro-DB.BFOTF";
     assert(installer::asset(font,"010003F003A34000")&&installer::asset(font,"0100187003A36000"));
     assert(installer::asset("bin/font/font_data.prmb","01008DB008C2C000"));

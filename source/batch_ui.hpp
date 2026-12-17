@@ -21,6 +21,14 @@ inline string label(State s){
     case State::WonderManaged:return tr("IPS PL (NX)","PL IPS (NX)");
     case State::WonderOld:return tr("Inna wersja IPS","Old IPS version");
     case State::WonderConflict:return tr("Konflikt IPS","IPS conflict");
+    case State::LocalReady:return tr("Gotowe na SD","Ready on SD");
+    case State::LocalMissing:return tr("Wymaga paczki SD","SD pack needed");
+    case State::LocalVersion:return tr("Inna wersja gry","Version mismatch");
+    case State::LocalConflict:return tr("Sprawdź pliki SD","Check SD files");
+    case State::LocalManual:return tr("Wgrano ręcznie","Manual install");
+    case State::LocalActive:return tr("Wgrano z SD (NX)","SD install (NX)");
+    case State::LocalRecover:return tr("Dokończ cofanie","Finish rollback");
+    case State::LocalSkipped:return tr("Pominięto skan","Scan skipped");
     case State::WonderVersion:return tr("PL • sprawdź wersję","PL • check version");
     case State::WonderPatch:return tr("PL • wymagany IPS","PL • IPS required");
     case State::WonderDetected:return tr("Wykryto IPS PL","PL IPS detected");

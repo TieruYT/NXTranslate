@@ -69,6 +69,22 @@ class TestCatalog(unittest.TestCase):
         self.assertEqual(sent, [(blob, b"data"), ("catalog-v3.nxt", b"signed")])
         self.assertEqual(original.read_bytes(), b"signed")
 
+    def test_scoped_game_assets(self):
+        for tid, rel in [("01007960049A0000", "data005.cpk"),
+                         ("010076F0049A2000", "mess/us/test.mes"),
+                         ("010076F0049A2000", "id/jp/test.idd"),
+                         ("010038B015560000", "resources/release/master/nxd/a.nxd"),
+                         ("010038B015560000", "resources/release/master/nxd/text/a.pzd")]:
+            for game, path in [(tid, rel), (self.row.title_id, rel), (tid, "extra/" + rel)]:
+                archive = self.root / "test.zip"
+                with zipfile.ZipFile(archive, "w") as out:
+                    out.writestr(f"atmosphere/contents/{game}/romfs/{path}", b"test")
+                if game == tid and path == rel:
+                    self.assertEqual(packages.preview(archive).title, tid)
+                else:
+                    with self.assertRaises(ValueError):
+                        packages.preview(archive)
+
     def test_links(self):
         starter=catalog.read_local()
         self.assertEqual(len(starter),29)

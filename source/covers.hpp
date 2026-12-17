@@ -1,5 +1,6 @@
 #pragma once
 #include "official.hpp"
+#include "special.hpp"
 namespace queueui {
 constexpr int Columns=4,PageSize=Columns*2;
 using Art=std::map<string,vector<u32>>;
@@ -28,7 +29,8 @@ inline int priority(State state){
     switch(state){
     case State::Ready:return 0;
     case State::Update:return 1;
-    case State::Inbox:return 2;
+    case State::LocalReady:case State::LocalRecover:case State::Inbox:return 2;
+    case State::LocalActive:case State::LocalManual:
     case State::WonderManaged:case State::WonderDetected:case State::Official:case State::PackDetected:
     case State::Installed:case State::External:return 3;
     case State::NoCatalog:case State::Unchecked:return 5;
@@ -76,6 +78,8 @@ inline void tileArt(int x,int y,const Item& row,const vector<u32>& image){
     text(x+12,y+113,14,dim?grey(muted):muted,row.id.substr(8),110);
 }
 inline u32 tone(State state){
+    if(state==State::LocalReady)return mint;
+    if(state==State::LocalActive||state==State::LocalManual)return sky;
     if(state==State::WonderManaged||state==State::WonderDetected||state==State::Official||state==State::PackDetected)return sky;
     if(state==State::Ready)return mint;
     if(state==State::External||state==State::Installed)return sky;
@@ -93,7 +97,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     bool mine=own&&limit==own;
     if(home){
         text(64,60,29,white,"NX Translate");
-        text(282,58,18,mint,"0.9.7");
+        text(282,58,18,mint,"0.9.8");
         text(414,58,21,white,(mine?tr("Gry z wpisem PL","PL listings"):tr("Moje gry","My games"))+"   /   "+to_string(limit));
         text(879,58,19,mint,tr("Gotowe  ","Ready  ")+to_string(count)+
              tr("     •     Wpisy PL  ","     •     PL entries  ")+to_string(own),360);
@@ -133,7 +137,22 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     }
     text(895,261,19,tone(row.state),label(row.state),322);
     box(895,280,321,1,active);
-    if(official::known(row.state)){
+    if(auto p=special::find(row.id);home&&p&&row.manifest.empty()){
+        text(895,312,17,muted,tr("Gra   /   wymagana wersja","Game   /   required version"),320);
+        text(895,342,20,white,(row.version.empty()?"—":row.version)+"   /   "+p->version,320);
+        text(895,387,18,sky,string(p->author)+"   /   "+p->release,320);
+        text(895,418,17,white,*p->ipsName?"RomFS + IPS":"ZeldaPL + ExeFS",320);
+        string hint=row.state==State::LocalManual?tr("Ręczna instalacja. Tylko odczyt.","Manual install. Read only."):
+            row.state==State::LocalConflict?tr("Konflikt lub niepełne pliki.","Conflicting or incomplete files."):
+            row.state==State::LocalVersion?tr("Wymagana dokładna wersja.","Exact version required."):
+            row.state==State::LocalRecover?tr("Cofnij przed startem gry.","Roll back before playing."):
+            row.state==State::LocalActive?tr("Cofanie zachowa paczkę na SD.","Undo keeps the package on SD."):
+            row.state==State::LocalReady?tr("Zweryfikowano pliki na SD.","SD files verified."):
+            row.state==State::LocalSkipped?tr("Odśwież bibliotekę.","Refresh the library."):
+            tr("Lokalna paczka z PC","Local package from PC");
+        text(895,472,16,white,hint,320);
+        text(895,507,16,muted,"switch/NXTranslate/special/",320);
+    }else if(official::known(row.state)){
         text(895,315,16,muted,tr("Wersja gry","Game version"));
         text(895,344,20,white,row.version.empty()?"—":row.version,320);
         if(row.id=="010015100B514000"){
@@ -216,6 +235,8 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         }
         box(42,642,1196,1,card);
         text(42,686,20,batch::canTry(row)?amber:mint,batch::canTry(row)?trialAction(row):
+              row.state==State::LocalReady?tr("A   Zainstaluj z SD","A   Install from SD"):
+              (row.state==State::LocalActive||row.state==State::LocalRecover)?tr("A   Cofnij do SD","A   Undo to SD"):
               row.state==State::WonderPatch?tr("A   Włącz polski","A   Enable Polish"):
               (row.state==State::WonderManaged||row.state==State::WonderOld)?tr("A   Cofnij IPS","A   Undo IPS"):
               row.state==State::Ready?tr("A   Spolszcz grę","A   Install translation"):

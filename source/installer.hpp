@@ -118,6 +118,13 @@ inline bool asset(string rel,const string& title=""){
     if(dot==string::npos)return false;
     auto ext=rel.substr(dot+1);
     for(char& c:ext)c=std::tolower(static_cast<unsigned char>(c));
+    // Additional RomFS assets only for the reviewed Switch editions.
+    if(title=="010038B015560000"&&rel.starts_with("resources/release/master/nxd/")&&
+       (ext=="nxd"||(ext=="pzd"&&rel.starts_with("resources/release/master/nxd/text/"))))return true;
+    if(title=="010076F0049A2000"&&
+       ((ext=="idd"&&(rel.starts_with("id/jp/")||rel.starts_with("id/us/")))||
+        (ext=="mes"&&(rel.starts_with("mess/jp/")||rel.starts_with("mess/us/")))))return true;
+    if(title=="01007960049A0000"&&rel=="data005.cpk")return true;
     return types.count(ext);
 }
 inline bool supports(const Package& p,const string& version){

@@ -12,6 +12,10 @@
 
 ---
 
+## Wersja testowa 0.9.8
+
+[Instalacja i cofanie trzech paczek lokalnych](SPECIAL-PL.md) obejmuje Zeldę ToTK 1.4.3, Fire Emblem Three Houses 1.2.0 i Unicorn Overlord 1.05. Paczki są dostarczane osobno.
+
 ## Nowości w 0.9.7
 
 **Super Mario Bros. Wonder** może korzystać z polskich tekstów wbudowanych w grę. Obie łatki IPS32 przygotował [masagrator na Graj Po Polsku](https://grajpopolsku.pl/forum/viewtopic.php?t=4656#p46660). Są wbudowane w NRO i działają offline.

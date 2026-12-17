@@ -41,6 +41,54 @@ inline void changeWonder(const Item& row){
                    tr("Włączono IPS PL. Uruchom grę ponownie.","Polish IPS enabled. Restart the game.");
 }
 
+inline special::Progress localProgress(const Item& row){
+    return [last=u64(0),name=row.game,total=row.bytes](uint64_t n) mutable {
+        auto now=armGetSystemTick();
+        if(last&&armTicksToNs(now-last)<150000000)return true;
+        last=now;
+        if(!proceed())return false;
+        int pct=int(n*100/total);
+        status(tr("Sprawdzanie paczki lokalnej","Checking local package"),name,"SHA-256    "+to_string(pct)+" %",pct);
+        return true;
+    };
+}
+
+inline bool changeSpecial(const Item& row){
+    auto p=special::find(row.id);
+    if(!p)return false;
+    bool install=row.state==State::LocalReady;
+    {
+        ScreenFrame frame;
+        text(64,84,26,mint,install?tr("Zainstalować paczkę z SD?","Install local package?"):
+                                     tr("Cofnąć do folderu lokalnego?","Return to local storage?"));
+        text(64,175,34,white,row.game,1140);
+        text(64,235,22,sky,row.version+"     /     "+p->author+"     /     "+p->release);
+        text(64,320,22,amber,!install?tr("Pliki wrócą do switch/NXTranslate/special/.","Files return to switch/NXTranslate/special/."):
+            *p->ipsName?tr("Łatka IPS zmienia kod gry podczas uruchamiania.","This IPS changes game code at launch."):
+            tr("Gra uruchomi dodatkowy kod loadera ZeldaPL.","The game will run the ZeldaPL loader."));
+        text(64,385,20,white,tr("Przed zmianą zamknij tę grę.","Close this game before making changes."));
+        text(64,640,22,mint,tr("A   Potwierdź        B   Anuluj","A   Confirm        B   Cancel"));
+    }
+    bool released=false;
+    while(true){
+        if(!proceed())return false;
+        if(!(padGetButtons(&pad)&HidNpadButton_A))released=true;
+        if(released&&(padGetButtonsDown(&pad)&HidNpadButton_A))break;
+        svcSleepThread(16000000);
+    }
+    special::Paths x("sdmc:",*p);
+    bool cancelled=false;
+    auto report=localProgress(row);
+    auto progress=[&](uint64_t n){
+        if(!report(n))cancelled=true;
+        return !cancelled;
+    };
+    if(!special::change(x,*p,row.version,installed(strtoull(p->id,nullptr,16)),row.state,progress))
+        note=cancelled?tr("Anulowano przed zapisem.","Cancelled before writing."):tr("Przerwano. Sprawdź stan paczki przed grą.","Stopped. Check package status before playing.");
+    else note=install?tr("Zainstalowano z SD.","Installed from SD."):tr("Cofnięto do folderu lokalnego.","Returned to local storage.");
+    return !cancelled;
+}
+
 struct Library {
     List rows;
     Art art;
@@ -70,7 +118,20 @@ struct Library {
             fetch(g,false);
             string id=hexid(g.id);
             auto it=homeCatalog.find(id);
-            if(it!=homeCatalog.end()){
+            if(auto p=special::find(id)){
+                Item row;
+                row.id=id;row.game=g.name;row.version=g.version;
+                row.author=p->author;row.release=p->release;row.versions=p->version;row.bytes=p->bytes;
+                special::Paths x("sdmc:",*p);
+                special::Check check{*p,localProgress(row)};
+                row.state=skip?State::LocalSkipped:check.inspect(x,row.version,installed(g.id));
+                if(quit)return;
+                if(check.stopped){skip=true;row.state=State::LocalSkipped;}
+                if(row.state==State::LocalManual)identified[id]=true;
+                g.mod=exists(content(g.id)+"romfs")||exists(content(g.id)+"ZeldaPL");
+                g.managed=g.mod&&exists(content(g.id)+"nxt.txt");
+                rows.push_back(std::move(row));
+            }else if(it!=homeCatalog.end()){
                 rows.push_back(batch::inspect("sdmc:",id,g.name,g.version,installed(g.id),&it->second));
                 rows.back().selected=false;
             }else{
@@ -88,7 +149,7 @@ struct Library {
         ready=matches=0;
         for(auto& row:rows){
             if(priority(row.state)<5)matches++;
-            if(row.state==State::Ready)ready++;
+            if(row.state==State::Ready||row.state==State::LocalReady)ready++;
         }
         if(!matches||matches==int(rows.size()))filtered=false;
         focus(previous);
@@ -120,6 +181,10 @@ struct Library {
         if(!(k&(HidNpadButton_A|HidNpadButton_X)))return;
         auto id=selected();
         auto state=rows[cursor].state;
+        if((k&HidNpadButton_A)&&special::actionable(state)){
+            if(changeSpecial(rows[cursor])&&!quit)rebuild();
+            return;
+        }
         if((k&HidNpadButton_A)&&id=="010015100B514000"&&
            (state==State::WonderPatch||state==State::WonderManaged||state==State::WonderOld)){
             changeWonder(rows[cursor]);

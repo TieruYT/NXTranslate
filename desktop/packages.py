@@ -32,6 +32,19 @@ class Package:
     sha256: str
 
 
+def extra_romfs_asset(title, relative):
+    # Called after normalization and path checks in inspect().
+    ext = Path(relative).suffix.lower()
+    if title == "010038B015560000":
+        root = "resources/release/master/nxd/"
+        return ((ext == ".nxd" and relative.startswith(root)) or
+                (ext == ".pzd" and relative.startswith(root + "text/")))
+    if title == "010076F0049A2000":
+        return ((ext == ".idd" and relative.startswith(("id/jp/", "id/us/"))) or
+                (ext == ".mes" and relative.startswith(("mess/jp/", "mess/us/"))))
+    return title == "01007960049A0000" and relative == "data005.cpk"
+
+
 def pokemon_asset(title, relative):
     # Mirror installer::asset. Never allow these extensions globally.
     if title == "01001F5010DFA000" and relative in {
@@ -107,7 +120,7 @@ def inspect(stream, archive, pin=None):
         # Luigi's Mansion 3 uses a data container at the RomFS root.
         lm3 = tid.upper()=="0100DCA0064A6000" and tail==["init.patch"]
         check(section=="romfs" and tail and (lm3 or pokemon_asset(tid.upper(), "/".join(tail))
-              or Path(tail[-1]).suffix.lower() in ASSETS),
+              or extra_romfs_asset(tid.upper(), "/".join(tail)) or Path(tail[-1]).suffix.lower() in ASSETS),
               "Tylko dane RomFS / Only RomFS data • "+name)
         relative = "/".join(tail)
         roots.add(name[:-len(relative)].casefold())
