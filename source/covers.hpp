@@ -29,7 +29,7 @@ inline int priority(State state){
     case State::Ready:return 0;
     case State::Update:return 1;
     case State::Inbox:return 2;
-    case State::WonderDetected:case State::Official:case State::PackDetected:
+    case State::WonderManaged:case State::WonderDetected:case State::Official:case State::PackDetected:
     case State::Installed:case State::External:return 3;
     case State::NoCatalog:case State::Unchecked:return 5;
     default:return 4;
@@ -76,7 +76,7 @@ inline void tileArt(int x,int y,const Item& row,const vector<u32>& image){
     text(x+12,y+113,14,dim?grey(muted):muted,row.id.substr(8),110);
 }
 inline u32 tone(State state){
-    if(state==State::WonderDetected||state==State::Official||state==State::PackDetected)return sky;
+    if(state==State::WonderManaged||state==State::WonderDetected||state==State::Official||state==State::PackDetected)return sky;
     if(state==State::Ready)return mint;
     if(state==State::External||state==State::Installed)return sky;
     if(state==State::Outside||state==State::Absent||priority(state)==5)return muted;
@@ -93,7 +93,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     bool mine=own&&limit==own;
     if(home){
         text(64,60,29,white,"NX Translate");
-        text(282,58,18,mint,"0.9.6");
+        text(282,58,18,mint,"0.9.7");
         text(414,58,21,white,(mine?tr("Gry z wpisem PL","PL listings"):tr("Moje gry","My games"))+"   /   "+to_string(limit));
         text(879,58,19,mint,tr("Gotowe  ","Ready  ")+to_string(count)+
              tr("     •     Wpisy PL  ","     •     PL entries  ")+to_string(own),360);
@@ -136,14 +136,17 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     if(official::known(row.state)){
         text(895,315,16,muted,tr("Wersja gry","Game version"));
         text(895,344,20,white,row.version.empty()?"—":row.version,320);
-        if(row.state==State::WonderVersion||row.state==State::WonderPatch||row.state==State::WonderDetected){
+        if(row.id=="010015100B514000"){
             text(895,390,17,sky,tr("Polski w grze • IPS masagratora","Built-in PL • IPS by masagrator"),320);
             text(895,424,17,white,tr("Gra 1.1.0, 1.2.0 lub 1.2.1","Game 1.1.0, 1.2.0 or 1.2.1"),320);
-            text(895,458,17,white,row.state==State::WonderVersion?
-                tr("Brak łatki dla tej wersji.","No patch for this version."):
-                row.state==State::WonderDetected?tr("Plik IPS zgodny. Sprawdź grę.","IPS matches. Check in game."):
-                tr("Nie wykryto zgodnej łatki.","No matching patch found."),320);
-            text(895,492,16,muted,tr("Ręcznie • Graj Po Polsku","Manual • Graj Po Polsku"),320);
+            string hint=row.state==State::WonderVersion?tr("Brak łatki dla tej wersji.","No patch for this version."):
+                row.state==State::WonderDetected?tr("Wgrano ręcznie. Bez zmian.","Manual install. Read only."):
+                row.state==State::WonderManaged?tr("Łatka aktywna na SD.","Patch active on SD."):
+                row.state==State::WonderOld?tr("Najpierw cofnij starą łatkę.","Undo the old patch first."):
+                row.state==State::WonderConflict?tr("Sprawdź pliki IPS na SD.","Check IPS files on SD."):
+                tr("Dostępna w aplikacji offline.","Included in the app offline.");
+            text(895,458,17,white,hint,320);
+            text(895,492,16,muted,"Graj Po Polsku",320);
         }else if(row.state==State::OfficialCheck){
             text(895,394,18,amber,tr("Sprawdź wersję na Switchu 1","Check Switch 1 support"),320);
             text(895,433,17,white,tr("Dane o wydaniu są niepewne.","Edition details are uncertain."),320);
@@ -213,6 +216,8 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         }
         box(42,642,1196,1,card);
         text(42,686,20,batch::canTry(row)?amber:mint,batch::canTry(row)?trialAction(row):
+              row.state==State::WonderPatch?tr("A   Włącz polski","A   Enable Polish"):
+              (row.state==State::WonderManaged||row.state==State::WonderOld)?tr("A   Cofnij IPS","A   Undo IPS"):
               row.state==State::Ready?tr("A   Spolszcz grę","A   Install translation"):
               row.state==State::Update?tr("A   Aktualizuj","A   Update"):tr("A   Szczegóły gry","A   Game details"),350);
         text(461,686,20,white,tr("X   Lista i narzędzia","X   List and tools"));

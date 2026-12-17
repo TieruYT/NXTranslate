@@ -6,15 +6,24 @@
 
 **NX Translate** to narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
 
-- 📦 **Pobierz na Switcha:** [NXTranslate-0.9.6.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.6/NXTranslate-0.9.6.nro)
+- 📦 **Pobierz na Switcha:** [NXTranslate-0.9.7.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.7/NXTranslate-0.9.7.nro)
 - 📚 **Katalog spolszczeń PL (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Lista gier wg autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Zgłoś nowe spolszczenie lub aktualizację (dla autorów):** [Formularz GitHub Issues](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
 
-## Nowości w 0.9.6
+## Nowości w 0.9.7
 
-- **Super Mario Bros. Wonder** ma osobny status w bibliotece. Wersja 1.1.0 używa łatki 1.1.0, a 1.2.0 i 1.2.1 używają łatki 1.2.0. NX Translate sprawdza plik IPS na SD po sumie SHA-256. Instalacja pozostaje ręczna. [Autor i źródło – masagrator, Graj Po Polsku](https://grajpopolsku.pl/forum/viewtopic.php?t=4656#p46660).
+**Super Mario Bros. Wonder** może korzystać z polskich tekstów wbudowanych w grę. Obie łatki IPS32 przygotował [masagrator na Graj Po Polsku](https://grajpopolsku.pl/forum/viewtopic.php?t=4656#p46660). Są wbudowane w NRO i działają offline.
+
+1. Zamknij grę. W bibliotece NX Translate wybierz okładkę Wonder i naciśnij **A**.
+2. Sprawdź wersję i potwierdź przyciskiem **A** lub anuluj przez **B**. Do gry **1.1.0** program wybierze łatkę **1.1.0**, a do **1.2.0 i 1.2.1** łatkę **1.2.0**. Inne wersje, w tym 1.0.0, są zablokowane.
+3. Uruchom grę ponownie. Aby wyłączyć łatkę, zamknij grę i na tej samej okładce wybierz **A → Cofnij IPS → A**. Po zmianie wersji gry najpierw cofnij starą łatkę, jeśli aplikacja o to poprosi.
+
+NX Translate przenosi własny folder między `atmosphere/exefs_patches/NXTranslate-WonderPL` i `switch/NXTranslate/ips/Wonder-<wersja łatki>`. Ręczne instalacje są tylko do odczytu. Zmodyfikowany folder blokuje cofanie. IPS działa osobno od „Spolszcz wszystkie”.
+
+## Pokémon
+
 - **Pokémon Legends: Arceus** (gra 1.1.1, a7), **Scarlet i Violet** (gra 4.0.0, standardowe a0) są dostępne przez Wi-Fi. Podziękowania dla DekodującySzyfr23, Voxara, tomx86 i Antrixa. [Źródła i wersje](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md).
 - [Narzędzie PC dla FireRed i LeafGreen](docs/pokemon-delta.md) nakłada łatki XDelta na własne pliki gry.
 
@@ -47,7 +56,7 @@ Po uruchomieniu widzisz okładki swoich gier. Pierwsze są tytuły gotowe do ins
 
 W 0.9.0–0.9.3 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie uruchom program w hbmenu. W 0.8.3 i starszych wersjach skopiuj nowy plik NRO ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
 
-## Funkcje wydania 0.9.6
+## Funkcje wydania 0.9.7
 
 - **Dashboard biblioteki po naciśnięciu `R`:** automatyczne sprawdzenie zainstalowanych gier (`Title ID` i dokładna wersja gry) względem podpisanego katalogu online — od razu widzisz liczbę dostępnych spolszczeń, już zainstalowanych, dostępnych aktualizacji, zajętych folderów oraz wolne miejsce na karcie SD.
 - **Spolszcz wszystkie (`A`) i Aktualizuj wszystkie (`X`):** zbiorcze pobieranie przez HTTPS z paskiem postępu, prędkością, szacowanym czasem i automatycznym wznawianiem przerwanych transferów (`HTTP Range`).
@@ -66,7 +75,7 @@ W 0.9.0–0.9.3 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i po
 
 ### 1. Instalacja jednym plikiem
 
-1. Pobierz [NXTranslate-0.9.6.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.6/NXTranslate-0.9.6.nro).
+1. Pobierz [NXTranslate-0.9.7.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.7/NXTranslate-0.9.7.nro).
 2. Skopiuj plik do `sdmc:/switch/`. Przy pierwszym użyciu funkcji online aplikacja sama utworzy katalog roboczy `switch/NXTranslate/`.
 
 Przycisk **R** korzysta z adresu katalogu, klucza publicznego Ed25519 i certyfikatów HTTPS wbudowanych w NRO. Po pobraniu katalogu w nagłówku pojawi się **GitHub / NRO**. Poprzednie pliki `online.txt` i `cacert.pem` mogą pozostać na karcie. Tylko przy korzystaniu z [własnego serwera](ONLINE-PL.md) przytrzymaj **B** i naciśnij **R**.

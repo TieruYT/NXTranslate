@@ -1,5 +1,5 @@
 #pragma once
-#include "batch.hpp"
+#include "wonder.hpp"
 #include <algorithm>
 
 namespace official {
@@ -413,24 +413,11 @@ State classify(uint64_t id,State original,Read read){
     }
     return State::PackUnknown;
 }
-// These fingerprints identify the exact masagrator patches. Read only.
 inline State wonder(const std::string& sd,const std::string& version){
-    const bool first=version=="1.1.0";
-    if(!first&&version!="1.2.0"&&version!="1.2.1")return State::WonderVersion;
-    const auto name=first?"CDD6A04E8603C221AAF2A7060550B3581B96EF38000000000000000000000000.ips":
-                          "FF773E90972D544EB79406EAA65396D53C43EFB9000000000000000000000000.ips";
-    const auto digest=first?"a6b621c401e741ea2f64d3aee2b3949cb21f6b4a3dcb27d0319489ced063c82a":
-                            "64770bba10ae619d819f09ca1e1869e188b59b1b729a02bf6e23e5c2dc480dbc";
-    const auto path=sd+"/atmosphere/exefs_patches/SuperMarioBrosWonderPL/"+name;
-    struct stat st{};
-    if(installer::info(path,st)||!S_ISREG(st.st_mode)||st.st_size!=23||!installer::initCrypto())
-        return State::WonderPatch;
-    std::vector<unsigned char> buffer(32);
-    uint64_t bytes=0;
-    auto go=[](uint64_t){return true;};
-    return installer::checkFile(path,{digest,23},bytes,buffer,go)?State::WonderDetected:State::WonderPatch;
+    return ::wonder::inspect(sd,version);
 }
 inline bool known(State s){
+    if(s==State::WonderManaged||s==State::WonderOld||s==State::WonderConflict)return true;
     if(s==State::WonderVersion||s==State::WonderPatch||s==State::WonderDetected)return true;
     return s==State::Official||s==State::OfficialCheck||s==State::PackAvailable||s==State::PackDetected||s==State::PackUnknown;
 }

@@ -6,15 +6,22 @@
 
 **NX Translate** is a homebrew installer/manager for modded Nintendo Switch consoles (Atmosphère) paired with **NX Translate Studio** on Windows. It lets players download, install, update, and safely roll back game translations directly on the Switch over Wi-Fi — without a PC, DBI, or manual folder copying — while giving translators tools to scan game archives, transfer text files over Wi-Fi, edit strings, and publish updates.
 
-- 📦 **Download for Switch:** [NXTranslate-0.9.6.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.6/NXTranslate-0.9.6.nro)
+- 📦 **Download for Switch:** [NXTranslate-0.9.7.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.7/NXTranslate-0.9.7.nro)
 - 📚 **Signed Translation Catalog (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Published Games by Author](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Submit a New Translation or Update (Authors):** [GitHub Issues Form](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
 
-## What’s new in 0.9.6
+## What’s new in 0.9.7
 
-- **Super Mario Bros. Wonder** has a separate library status. Version 1.1.0 uses patch 1.1.0. Versions 1.2.0 and 1.2.1 use patch 1.2.0. NX Translate checks the local IPS file by SHA-256. Installation is manual. [Source – masagrator, Graj Po Polsku](https://grajpopolsku.pl/forum/viewtopic.php?t=4656#p46660).
+**Super Mario Bros. Wonder** can use its built-in Polish text. Both IPS32 patches by [masagrator on Graj Po Polsku](https://grajpopolsku.pl/forum/viewtopic.php?t=4656#p46660) are bundled for offline use.
+
+Close the game. Select Wonder in the library, press **A**, then confirm with **A** or cancel with **B**. Game 1.1.0 uses patch 1.1.0. Games 1.2.0 and 1.2.1 use patch 1.2.0. Other versions are blocked. Restart the game. To undo, close the game and use **A** on the same cover, then confirm. Undo the previous patch first if prompted after an update.
+
+NX Translate moves its own folder between `atmosphere/exefs_patches/NXTranslate-WonderPL` and `switch/NXTranslate/ips/Wonder-<patch version>`. Manual installs remain read-only. Changes to the managed folder block rollback. IPS patches are excluded from batch installation.
+
+## Pokémon
+
 - **Pokémon Legends: Arceus** (game 1.1.1, a7), **Scarlet and Violet** (game 4.0.0, standard a0) are available over Wi-Fi. [Credits and sources](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md).
 - [PC tool for FireRed and LeafGreen](docs/pokemon-delta.md) applies XDelta patches to your own game files.
 
@@ -47,7 +54,7 @@ The home screen shows your library as a cover grid, with available translations 
 
 From 0.9.0–0.9.3, press **R**, accept with **A** and reopen the app in hbmenu. From 0.8.3 or earlier, copy the new NRO manually. [Update and recovery guide in Polish](UPDATE-PL.md).
 
-## Features in release 0.9.6
+## Features in release 0.9.7
 
 - **Online Dashboard (`R`):** scans your installed library (`Title ID` + exact display version) against the signed catalog and displays ready translations, installed NX mods, available updates, occupied mod folders, version mismatches, and free SD card space.
 - **Install All (`A`) & Update All (`X`):** batch downloads over HTTPS with live progress, speed, ETA, and automatic resume (`HTTP Range`).
@@ -66,7 +73,7 @@ From 0.9.0–0.9.3, press **R**, accept with **A** and reopen the app in hbmenu.
 
 ### 1. Single-file setup
 
-1. Download [NXTranslate-0.9.6.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.6/NXTranslate-0.9.6.nro).
+1. Download [NXTranslate-0.9.7.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.7/NXTranslate-0.9.7.nro).
 2. Copy the file to `sdmc:/switch/`. The app creates its working directory under `switch/NXTranslate/` when you first use the online catalog.
 
 **R** uses the feed address, Ed25519 public key and HTTPS trust store embedded in the NRO. The dashboard shows **GitHub / NRO** after loading the catalog. Existing `online.txt` and `cacert.pem` files can stay on the card. To use a custom server, hold **B** and press **R** to read the configuration from SD.

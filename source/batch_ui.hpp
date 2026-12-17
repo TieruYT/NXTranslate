@@ -18,6 +18,9 @@ inline string label(State s){
     case State::Language:return tr("Inny język","Other language");
     case State::Invalid:return tr("Błąd manifestu","Invalid manifest");
     case State::Absent:return tr("Brak instalacji / NS","Not installed / NS");
+    case State::WonderManaged:return tr("IPS PL (NX)","PL IPS (NX)");
+    case State::WonderOld:return tr("Inna wersja IPS","Old IPS version");
+    case State::WonderConflict:return tr("Konflikt IPS","IPS conflict");
     case State::WonderVersion:return tr("PL • sprawdź wersję","PL • check version");
     case State::WonderPatch:return tr("PL • wymagany IPS","PL • IPS required");
     case State::WonderDetected:return tr("Wykryto IPS PL","PL IPS detected");

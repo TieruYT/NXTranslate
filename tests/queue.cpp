@@ -56,6 +56,44 @@ int main(int argc,char** argv){
     fs::current_path(argv[1]);
     for(auto ver:{"","1.0.0","1.2.2"})assert(official::wonder("sdmc:",ver)==batch::State::WonderVersion);
     for(auto ver:{"1.1.0","1.2.0","1.2.1"})assert(official::wonder("sdmc:",ver)==batch::State::WonderPatch);
+    {
+        using batch::State;
+        const string sd="ips-sd";
+        fs::create_directory(sd);
+        auto state=[&](string v){return wonder::inspect(sd,v);};
+        auto change=[&](string v,State expected){return wonder::change(sd,v,expected,true);};
+        assert(!change("1.0.0",State::WonderPatch));
+        assert(!wonder::change(sd,"1.1.0",State::WonderPatch,false));
+        for(auto v:{"1.1.0","1.2.0","1.2.1"}){
+            auto p=wonder::select(v);
+            assert(p&&batch::hash(wonder::payload(*p))==p->digest);
+            assert(change(v,State::WonderPatch));
+            assert(state(v)==State::WonderManaged&&!change(v,State::WonderPatch));
+            assert(change(v,State::WonderManaged)&&state(v)==State::WonderPatch);
+            assert(wonder::owned(wonder::inbox(sd,*p),*p));
+        }
+        assert(change("1.1.0",State::WonderPatch));
+        assert(state("1.2.1")==State::WonderOld&&!change("1.2.1",State::WonderPatch));
+        assert(change("1.2.1",State::WonderOld)&&change("1.2.1",State::WonderPatch));
+        const auto& p=*wonder::select("1.2.1");
+        auto box=wonder::inbox(sd,p),live=wonder::live(sd),file=live+"/"+p.filename;
+        std::ofstream(box)<<"occupied";
+        assert(!change("1.2.1",State::WonderManaged)&&fs::exists(file));
+        fs::remove(box);
+        std::ofstream(live+"/other.txt")<<"protected";
+        assert(state("1.2.1")==State::WonderConflict&&!change("1.2.1",State::WonderManaged));
+        fs::remove(live+"/other.txt");
+        std::ofstream(file)<<string(23,'x');
+        assert(state("1.2.1")==State::WonderConflict&&!change("1.2.1",State::WonderManaged));
+        std::ofstream(file,std::ios::binary)<<wonder::payload(p);
+        assert(change("1.2.1",State::WonderManaged));
+        string manual=wonder::root(sd)+"/Manual";
+        fs::create_directory(manual);
+        std::ofstream(manual+"/"+p.filename,std::ios::binary)<<wonder::payload(p);
+        assert(state("1.2.1")==State::WonderDetected&&!change("1.2.1",State::WonderPatch));
+        assert(!change("1.2.1",State::WonderManaged)&&fs::exists(manual+"/"+p.filename));
+        std::cout<<"Wonder IPS version selection, manual installs, changed files and rollback OK\n";
+    }
     for(auto& g:games){
         string id=hexid(g.id);
         auto dir=batch::inbox("sdmc:",id);

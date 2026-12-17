@@ -9,6 +9,38 @@ inline void loadHomeCatalog(){
         feed::loadSnapshot(config,"romfs:/catalog.nxt",homeCatalog);
 }
 
+inline void changeWonder(const Item& row){
+    bool undo=row.state==State::WonderManaged||row.state==State::WonderOld;
+    auto patch=undo?wonder::active("sdmc:"):wonder::select(row.version);
+    if(!patch||wonder::inspect("sdmc:",row.version)!=row.state){
+        note=tr("Stan IPS zmienił się. Spróbuj ponownie.","IPS status changed. Try again.");return;
+    }
+    {
+        ScreenFrame frame;
+        text(64,84,26,mint,undo?tr("Cofnąć łatkę IPS?","Undo IPS patch?"):tr("Włączyć polski przez IPS?","Enable Polish via IPS?"));
+        text(64,175,34,white,row.game,1140);
+        text(64,235,22,sky,tr("Gra  ","Game  ")+row.version+"     /     IPS  "+patch->version+"     /     masagrator • Graj Po Polsku");
+        text(64,320,22,white,undo?tr("Łatka NX wróci do lokalnego Inbox. Możesz ją włączyć ponownie.",
+            "The NX patch returns to the local Inbox. You can enable it again."):
+            tr("Łatka wymusi polski język przy kolejnym uruchomieniu gry.",
+               "The patch forces Polish on the next game launch."));
+        text(64,376,20,muted,"SD  /  atmosphere  /  exefs_patches  /  NXTranslate-WonderPL");
+        text(64,640,22,mint,tr("A   Potwierdź        B   Anuluj","A   Confirm        B   Cancel"));
+    }
+    bool released=false;
+    while(true){
+        if(!proceed())return;
+        if(!(padGetButtons(&pad)&HidNpadButton_A))released=true;
+        if(released&&(padGetButtonsDown(&pad)&HidNpadButton_A))break;
+        svcSleepThread(16000000);
+    }
+    if(!wonder::change("sdmc:",row.version,row.state,undo||installed(wonder::Title)))
+        note=tr("Nie zmieniono IPS. Sprawdź instalację gry, pliki i miejsce na SD.",
+                "IPS unchanged. Check the game installation, files and SD space.");
+    else note=undo?tr("Cofnięto IPS. Uruchom grę ponownie.","IPS disabled. Restart the game."):
+                   tr("Włączono IPS PL. Uruchom grę ponownie.","Polish IPS enabled. Restart the game.");
+}
+
 struct Library {
     List rows;
     Art art;
@@ -45,7 +77,7 @@ struct Library {
                 Item row;
                 row.id=id;row.game=g.name;row.version=g.version;
                 row.state=homeCatalog.empty()?State::Unchecked:State::NoCatalog;
-                row.state=g.id==0x010015100B514000ULL?official::wonder("sdmc:",row.version):
+                row.state=g.id==wonder::Title?official::wonder("sdmc:",row.version):
                     official::classify(g.id,row.state,official::readMeta);
                 rows.push_back(std::move(row));
             }
@@ -88,6 +120,12 @@ struct Library {
         if(!(k&(HidNpadButton_A|HidNpadButton_X)))return;
         auto id=selected();
         auto state=rows[cursor].state;
+        if((k&HidNpadButton_A)&&id=="010015100B514000"&&
+           (state==State::WonderPatch||state==State::WonderManaged||state==State::WonderOld)){
+            changeWonder(rows[cursor]);
+            if(!quit)rebuild();
+            return;
+        }
         if((k&HidNpadButton_A)&&(state==State::Ready||state==State::Update||batch::canTry(rows[cursor]))){
             onlineMenu(false,id);
             if(!quit)rebuild();
