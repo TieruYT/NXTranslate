@@ -9,22 +9,30 @@ inline void loadHomeCatalog(){
         feed::loadSnapshot(config,"romfs:/catalog.nxt",homeCatalog);
 }
 
-inline void changeWonder(const Item& row){
+inline void changeLanguage(const Item& row){
+    auto profile=language::find(row.id);
     bool undo=row.state==State::WonderManaged||row.state==State::WonderOld;
-    auto patch=undo?wonder::active("sdmc:"):wonder::select(row.version);
-    if(!patch||wonder::inspect("sdmc:",row.version)!=row.state){
+    auto patch=profile?nullptr:undo?wonder::active("sdmc:"):wonder::select(row.version);
+    if(profile?language::inspect("sdmc:",*profile,row.version)!=row.state:
+       (!patch||wonder::inspect("sdmc:",row.version)!=row.state)){
         note=tr("Stan IPS zmienił się. Spróbuj ponownie.","IPS status changed. Try again.");return;
     }
     {
         ScreenFrame frame;
         text(64,84,26,mint,undo?tr("Cofnąć łatkę IPS?","Undo IPS patch?"):tr("Włączyć polski przez IPS?","Enable Polish via IPS?"));
         text(64,175,34,white,row.game,1140);
-        text(64,235,22,sky,tr("Gra  ","Game  ")+row.version+"     /     IPS  "+patch->version+"     /     masagrator • Graj Po Polsku");
+        text(64,235,22,sky,tr("Gra  ","Game  ")+row.version+"     /     IPS  "+(profile?profile->version:patch->version)+
+            (profile?"     /     masagrator • GitHub":"     /     masagrator • Graj Po Polsku"));
         text(64,320,22,white,undo?tr("Łatka NX wróci do lokalnego Inbox. Możesz ją włączyć ponownie.",
             "The NX patch returns to the local Inbox. You can enable it again."):
+            profile?tr("Pierwsze pobranie z GitHub wymaga Wi-Fi. Po instalacji uruchom grę ponownie.",
+                       "First download from GitHub needs Wi-Fi. Restart the game after installing."):
             tr("Łatka wymusi polski język przy kolejnym uruchomieniu gry.",
                "The patch forces Polish on the next game launch."));
-        text(64,376,20,muted,"SD  /  atmosphere  /  exefs_patches  /  NXTranslate-WonderPL");
+        text(64,376,20,muted,string("SD  /  atmosphere  /  exefs_patches  /  NXTranslate-")+(profile?profile->id:"WonderPL"));
+        if(!undo&&row.id=="010044500C182000")
+            text(64,434,20,amber,tr("Civilization VI może wymagać dodatkowego pliku XML dla części tekstów.",
+                "Civilization VI may need an additional XML file for some strings."));
         text(64,640,22,mint,tr("A   Potwierdź        B   Anuluj","A   Confirm        B   Cancel"));
     }
     bool released=false;
@@ -34,7 +42,35 @@ inline void changeWonder(const Item& row){
         if(released&&(padGetButtonsDown(&pad)&HidNpadButton_A))break;
         svcSleepThread(16000000);
     }
-    if(!wonder::change("sdmc:",row.version,row.state,undo||installed(wonder::Title)))
+    FeedAssets assets;
+    bool started=false,failed=false,cancelled=false;
+    auto fetchPatch=[&](const language::File& file,string& data){
+        failed=true;
+        status(tr("Pobieranie IPS","Downloading IPS"),row.game,"GitHub / masagrator");
+        if(!started){
+            if(!network){
+                if(R_FAILED(socketInitializeDefault()))return false;
+                network=true;
+            }
+            assets.mounted=R_SUCCEEDED(romfsMountSelf("romfs"));
+            if(!assets.mounted||curl_global_init(CURL_GLOBAL_DEFAULT)!=CURLE_OK)return false;
+            started=true;
+        }
+        feed::Config cfg;
+        cfg.ca="romfs:/cacert.pem";cfg.base=language::Base;
+        feed::Transfer transfer;
+        transfer.body=&data;transfer.limit=file.size;
+        transfer.progress=[&](uint64_t){if(!proceed())cancelled=true;return !cancelled;};
+        failed=transfer.get(cfg,file.path)!=State::Ready||!language::valid(file,data);
+        return !failed&&!cancelled;
+    };
+    bool ok=profile?language::change("sdmc:",*profile,row.version,row.state,
+                        undo||installed(strtoull(profile->id,nullptr,16)),fetchPatch):
+                    wonder::change("sdmc:",row.version,row.state,undo||installed(wonder::Title));
+    if(started)curl_global_cleanup();
+    if(cancelled)note=tr("Anulowano. IPS bez zmian.","Cancelled. IPS unchanged.");
+    else if(failed)note=tr("Błąd pobierania lub weryfikacji IPS. Sprawdź Wi-Fi.","IPS download or verification failed. Check Wi-Fi.");
+    else if(!ok)
         note=tr("Nie zmieniono IPS. Sprawdź instalację gry, pliki i miejsce na SD.",
                 "IPS unchanged. Check the game installation, files and SD space.");
     else note=undo?tr("Cofnięto IPS. Uruchom grę ponownie.","IPS disabled. Restart the game."):
@@ -140,6 +176,13 @@ struct Library {
                 row.state=homeCatalog.empty()?State::Unchecked:State::NoCatalog;
                 row.state=g.id==wonder::Title?official::wonder("sdmc:",row.version):
                     official::classify(g.id,row.state,official::readMeta);
+                if(auto profile=language::find(id)){
+                    auto ips=language::inspect("sdmc:",*profile,row.version);
+                    if((row.state!=State::PackDetected&&ips!=State::WonderVersion)||
+                       row.state==State::NoCatalog||row.state==State::Unchecked||
+                       ips==State::WonderManaged||ips==State::WonderOld||ips==State::WonderConflict)
+                        row.state=ips;
+                }
                 rows.push_back(std::move(row));
             }
         }
@@ -185,9 +228,9 @@ struct Library {
             if(changeSpecial(rows[cursor])&&!quit)rebuild();
             return;
         }
-        if((k&HidNpadButton_A)&&id=="010015100B514000"&&
+        if((k&HidNpadButton_A)&&(id=="010015100B514000"||language::find(id))&&
            (state==State::WonderPatch||state==State::WonderManaged||state==State::WonderOld)){
-            changeWonder(rows[cursor]);
+            changeLanguage(rows[cursor]);
             if(!quit)rebuild();
             return;
         }

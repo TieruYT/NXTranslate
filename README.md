@@ -6,11 +6,15 @@
 
 **NX Translate** to narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
 
-- 📦 **Pobierz na Switcha:** [NXTranslate-0.9.9.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.9/NXTranslate-0.9.9.nro)
+- 📦 **Pobierz na Switcha:** [NXTranslate-0.10.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.10.0/NXTranslate-0.10.0.nro)
 - 📚 **Katalog spolszczeń PL (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Lista gier wg autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Zgłoś nowe spolszczenie lub aktualizację (dla autorów):** [Formularz GitHub Issues](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
+
+## Nowości w 0.10.0
+
+**8 kolejnych gier z [łatkami IPS masagratora](https://github.com/masagrator/PLSwitchPatches)**. Wybierz okładkę → **A → Włącz polski**. Pierwsze pobranie wymaga Wi-Fi. Cofanie i ponowne włączenie działają offline. IPS pozostają poza akcją „Spolszcz wszystkie”. [Wersje gier, ograniczenia i przegląd 60 opisów FLiNSGM](docs/FLiNSGM.md).
 
 ## Nowości w 0.9.9
 
@@ -60,9 +64,9 @@ Po uruchomieniu widzisz okładki swoich gier. Pierwsze są tytuły gotowe do ins
 - **R → Y** otwiera katalog z okładkami z konsoli. Krzyżak wybiera grę, **L / R** przełączają strony, **Y** zmienia zakres, **X** zaznacza i **A** pokazuje listę do potwierdzenia. Przy braku okładki program używa lokalnego JPEG lub inicjałów.
 - **Wgrano ręcznie** wskazuje spolszczenie rozpoznane po SHA-256 plików z podpisanego katalogu. Takie instalacje są tylko do odczytu.
 
-W 0.9.0–0.9.3 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie uruchom program w hbmenu. W 0.8.3 i starszych wersjach skopiuj nowy plik NRO ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
+W 0.9.0–0.9.9 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie uruchom program w hbmenu. W 0.8.3 i starszych wersjach skopiuj nowy plik NRO ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
 
-## Funkcje wydania 0.9.9
+## Funkcje wydania 0.10.0
 
 - **Dashboard biblioteki po naciśnięciu `R`:** automatyczne sprawdzenie zainstalowanych gier (`Title ID` i dokładna wersja gry) względem podpisanego katalogu online — od razu widzisz liczbę dostępnych spolszczeń, już zainstalowanych, dostępnych aktualizacji, zajętych folderów oraz wolne miejsce na karcie SD.
 - **Spolszcz wszystkie (`A`) i Aktualizuj wszystkie (`X`):** zbiorcze pobieranie przez HTTPS z paskiem postępu, prędkością, szacowanym czasem i automatycznym wznawianiem przerwanych transferów (`HTTP Range`).
@@ -81,7 +85,7 @@ W 0.9.0–0.9.3 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i po
 
 ### 1. Instalacja jednym plikiem
 
-1. Pobierz [NXTranslate-0.9.9.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.9/NXTranslate-0.9.9.nro).
+1. Pobierz [NXTranslate-0.10.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.10.0/NXTranslate-0.10.0.nro).
 2. Skopiuj plik do `sdmc:/switch/`. Przy pierwszym użyciu funkcji online aplikacja sama utworzy katalog roboczy `switch/NXTranslate/`.
 
 Przycisk **R** korzysta z adresu katalogu, klucza publicznego Ed25519 i certyfikatów HTTPS wbudowanych w NRO. Po pobraniu katalogu w nagłówku pojawi się **GitHub / NRO**. Poprzednie pliki `online.txt` i `cacert.pem` mogą pozostać na karcie. Tylko przy korzystaniu z [własnego serwera](ONLINE-PL.md) przytrzymaj **B** i naciśnij **R**.

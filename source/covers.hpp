@@ -1,5 +1,6 @@
 #pragma once
 #include "official.hpp"
+#include "language_ips.hpp"
 #include "special.hpp"
 namespace queueui {
 constexpr int Columns=4,PageSize=Columns*2;
@@ -97,7 +98,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     bool mine=own&&limit==own;
     if(home){
         text(64,60,29,white,"NX Translate");
-        text(282,58,18,mint,"0.9.9");
+        text(282,58,18,mint,"0.10.0");
         text(414,58,21,white,(mine?tr("Gry z wpisem PL","PL listings"):tr("Moje gry","My games"))+"   /   "+to_string(limit));
         text(879,58,19,mint,tr("Gotowe  ","Ready  ")+to_string(count)+
              tr("     •     Wpisy PL  ","     •     PL entries  ")+to_string(own),360);
@@ -155,17 +156,20 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     }else if(official::known(row.state)){
         text(895,315,16,muted,tr("Wersja gry","Game version"));
         text(895,344,20,white,row.version.empty()?"—":row.version,320);
-        if(row.id=="010015100B514000"){
+        auto profile=language::find(row.id);
+        if(row.id=="010015100B514000"||(profile&&row.state!=State::PackDetected&&
+            row.state!=State::PackUnknown&&row.state!=State::PackAvailable)){
             text(895,390,17,sky,tr("Polski w grze • IPS masagratora","Built-in PL • IPS by masagrator"),320);
-            text(895,424,17,white,tr("Gra 1.1.0, 1.2.0 lub 1.2.1","Game 1.1.0, 1.2.0 or 1.2.1"),320);
+            text(895,424,17,white,profile?tr("Gra ","Game ")+profile->version:tr("Gra 1.1.0, 1.2.0 lub 1.2.1","Game 1.1.0, 1.2.0 or 1.2.1"),320);
             string hint=row.state==State::WonderVersion?tr("Brak łatki dla tej wersji.","No patch for this version."):
                 row.state==State::WonderDetected?tr("Wgrano ręcznie. Bez zmian.","Manual install. Read only."):
                 row.state==State::WonderManaged?tr("Łatka aktywna na SD.","Patch active on SD."):
                 row.state==State::WonderOld?tr("Najpierw cofnij starą łatkę.","Undo the old patch first."):
                 row.state==State::WonderConflict?tr("Sprawdź pliki IPS na SD.","Check IPS files on SD."):
+                profile?tr("Pierwsze pobranie przez Wi-Fi.","First download via Wi-Fi."):
                 tr("Dostępna w aplikacji offline.","Included in the app offline.");
             text(895,458,17,white,hint,320);
-            text(895,492,16,muted,"Graj Po Polsku",320);
+            text(895,492,16,muted,profile?"GitHub / PLSwitchPatches":"Graj Po Polsku",320);
         }else if(row.state==State::OfficialCheck){
             text(895,394,18,amber,tr("Sprawdź wersję na Switchu 1","Check Switch 1 support"),320);
             text(895,433,17,white,tr("Dane o wydaniu są niepewne.","Edition details are uncertain."),320);
