@@ -45,6 +45,7 @@ struct Library {
                 Item row;
                 row.id=id;row.game=g.name;row.version=g.version;
                 row.state=homeCatalog.empty()?State::Unchecked:State::NoCatalog;
+                row.state=official::classify(g.id,row.state,official::readMeta);
                 rows.push_back(std::move(row));
             }
         }
@@ -86,7 +87,7 @@ struct Library {
         if(!(k&(HidNpadButton_A|HidNpadButton_X)))return;
         auto id=selected();
         auto state=rows[cursor].state;
-        if((k&HidNpadButton_A)&&(state==State::Ready||state==State::Update)){
+        if((k&HidNpadButton_A)&&(state==State::Ready||state==State::Update||batch::canTry(rows[cursor]))){
             onlineMenu(false,id);
             if(!quit)rebuild();
             return;

@@ -80,7 +80,7 @@ State index(const Config& cfg,Catalog& catalog,Report report,Catalog* names=null
 }
 template<class Report>
 State download(const string& sd,const Config& cfg,const Item& item,Report report){
-    if((item.state!=State::Ready&&item.state!=State::Update)||!item.selected||!installer::hashValid(item.manifest)||
+    if(!batch::installable(item.state)||!item.selected||!installer::hashValid(item.manifest)||
        !item.bytes||item.bytes>installer::MaxTotal)return State::Invalid;
     string home=sd+"/switch/NXTranslate",cache=cacheFile(home,item);
     if(!installer::mkdirSafe(home+"/downloads"))return State::Storage;

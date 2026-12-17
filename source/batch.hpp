@@ -2,14 +2,23 @@
 #include "installer.hpp"
 namespace batch {
 using std::string;
-enum class State { Ready, Update, Installed, Unknown, Version, External, Occupied, Language, Invalid, Absent,
-                   NoCatalog, Unchecked, Outside, Inbox, Done, Failed, Cancelled, Storage, Transfer };
+enum class State { Ready, Trial, Update, Installed, Unknown, Version, External, Occupied, Language, Invalid, Absent,
+                   Official, PackAvailable, PackDetected, PackUnknown, NoCatalog, Unchecked, Outside, Inbox, Done, Failed, Cancelled, Storage, Transfer };
 struct Item {
     string id, game, version, author, release, installedRelease, versions, zip, manifest;
     uint64_t bytes=0;
     State state=State::Invalid;
     bool selected=false;
 };
+// A trial is scoped to one explicitly confirmed item, never a global setting.
+inline bool canTry(const Item& item){
+    return item.state==State::Version&&item.installedRelease.empty()&&
+        item.version!=""&&item.version!="-"&&!item.versions.empty()&&item.versions!="-"&&
+        installer::idValid(item.id)&&installer::hashValid(item.manifest);
+}
+inline bool installable(State state){
+    return state==State::Ready||state==State::Update||state==State::Trial;
+}
 inline string hash(const string& data){
     unsigned char sha[32];char hex[65];
     crypto_hash_sha256(sha,reinterpret_cast<const unsigned char*>(data.data()),data.size());
@@ -32,6 +41,12 @@ inline State eligibility(const string& sd,const Item& item,const installer::Pack
     if(remote&&!installer::missing(inbox(sd,item.id)))return State::Inbox;
     if(p.language!="pl")return State::Language;
     if(item.version.empty()||p.versions=="-"||item.version=="-")return State::Unknown;
+    if(item.state==State::Trial){
+        if(isUpdate)return State::Occupied;
+        if(!item.selected||p.title!=item.id||p.versions!=item.versions||p.zip!=item.zip||
+           installer::supports(p,item.version))return State::Invalid;
+        return State::Trial;
+    }
     if(!installer::supports(p,item.version))return State::Version;
     return isUpdate?State::Update:State::Ready;
 }
@@ -56,14 +71,14 @@ inline Item inspect(const string& sd,const string& id,const string& game,const s
 }
 template<class Report>
 State install(const string& sd,const Item& item,Report progress){
-    if(!item.selected||(item.state!=State::Ready&&item.state!=State::Update)||!installer::idValid(item.id))
+    if(!item.selected||!installable(item.state)||!installer::idValid(item.id))
         return State::Invalid;
     string data;
     installer::Package p;
     if(!installer::readManifest(inbox(sd,item.id),data)||hash(data)!=item.manifest||
        !installer::parseManifest(data,item.id,p))return State::Invalid;
     auto state=eligibility(sd,item,p,true,false);
-    if(state!=State::Ready&&state!=State::Update)return state;
+    if(!installable(state))return state;
     bool stop=false;
     auto tick=[&](uint64_t bytes){
         stop=!progress(bytes);
@@ -71,7 +86,7 @@ State install(const string& sd,const Item& item,Report progress){
     };
     auto result=state==State::Update?
         installer::updatePackage(sd,item.id,item.version,item.zip,tick):
-        installer::movePackage(sd,item.id,item.version,false,item.zip,tick);
+        installer::movePackage(sd,item.id,item.version,false,item.zip,tick,state==State::Trial?&data:nullptr);
     if(stop)return State::Cancelled;
     switch(result){
         case installer::Result::Success:return State::Done;

@@ -150,7 +150,7 @@ State unpack(const string& sd,const Item& item,const string& manifest,Report rep
     if(!item.selected||!installer::idValid(item.id)||batch::hash(manifest)!=item.manifest||
        !installer::parseManifest(manifest,item.id,pack)||pack.bytes!=item.bytes)return State::Invalid;
     auto check=batch::eligibility(sd,item,pack,true,true);
-    if(check!=State::Ready&&check!=State::Update)return check;
+    if(!batch::installable(check))return check;
     const string cache=cacheFile(home,item),target=inbox+"/"+item.id;
     uint64_t length=0;
     if(!regularSize(cache,length)||length!=item.bytes)return State::Transfer;

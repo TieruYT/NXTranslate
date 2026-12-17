@@ -201,7 +201,7 @@ struct ScreenFrame {
 };
 void status(const string& label,const string& info,const string& more="",int pct=-1,bool cancellable=true){
     ScreenFrame frame;
-    text(70,96,24,mint,"NX Translate     /     0.9.1");
+    text(70,96,24,mint,"NX Translate     /     0.9.2");
     text(70,225,34,white,label);
     text(70,310,26,muted,info);
     text(70,391,29,mint,more);
@@ -364,7 +364,7 @@ void renderScan(const string& title,bool timedOut){
     auto seconds=armTicksToNs(now-job.started)/1000000000;
     auto idle=armTicksToNs(now-info.tick)/1000000000;
     ScreenFrame frame;
-    text(70,84,24,mint,"NX Translate     /     0.9.1");
+    text(70,84,24,mint,"NX Translate     /     0.9.2");
     text(70,169,32,white,title);
     text(70,222,21,muted,games[pos].name,1120);
     text(70,307,25,white,tr("Ścieżki   ","Paths   ")+to_string(info.seen)+(job.quick?" / 6":"")+
@@ -429,7 +429,7 @@ void startScan(bool fromMod){
         back();
         if(timedOut)note=tr("Przekroczono czas odczytu. ","Read timed out. ")+string(job.read().path);
         else if(job.cancel)note=tr("Anulowano skan.","Scan cancelled.");
-        else if(reachedLimit)note=tr("Limit 50 000 ścieżek.","50,000 path limit.");
+        else if(reachedLimit)note=tr("Skan osiągnął limit 50 000 ścieżek. Instalacja z okładki: B, potem A.","Scan reached 50,000 paths. To install, press B then A on the cover.");
         else if(!job.errorText.empty())note=job.errorText;
         else note=(overlay?"SD  0x":"RomFS  0x")+hexid(job.error).substr(8);
         return;
@@ -615,7 +615,7 @@ void draw() {
     ScreenFrame frame;
     box(44,34,8,36,mint);
     text(68,64,32,white,"NX Translate");
-    text(298,62,18,mint,"0.9.1   /   ALPHA");
+    text(298,62,18,mint,"0.9.2   /   ALPHA");
     text(917,60,18,muted,tr("SD + Wi-Fi    /    PL","SD + Wi-Fi    /    EN"));
     text(44,121,22,muted,tr("Biblioteka","Library")+"     "+to_string(games.size()));
     if(!games.empty()) {

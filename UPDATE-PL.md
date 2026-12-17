@@ -1,8 +1,17 @@
-# NX Translate 0.9.1 na Switchu
+# NX Translate 0.9.2 na Switchu
 
 ## Pierwsze uruchomienie
 
-Na konsoli z 0.8.3 skopiuj nowy plik NRO do `sdmc:/switch/`. Najwygodniej nadać mu stałą nazwę `NXTranslate.nro`. Aplikacja przy aktualizacji zachowuje nazwę uruchomionego pliku. Starszy plik 0.8.3 może zostać obok na czas testów. W hbmenu wybieraj po numerze wersji. Jeśli masz już 0.9.0, uruchom ją, naciśnij R i potwierdź pobranie przyciskiem A. Po aktualizacji 0.9.1 może nadal mieć nazwę pliku z 0.9.0.
+Na konsoli z 0.8.3 skopiuj nowy plik NRO do `sdmc:/switch/`. Najwygodniej nadać mu stałą nazwę `NXTranslate.nro`. Aplikacja przy aktualizacji zachowuje nazwę uruchomionego pliku. Starszy plik 0.8.3 może zostać obok na czas testów. W hbmenu wybieraj po numerze wersji. Jeśli masz już 0.9.0 lub 0.9.1, uruchom ją, naciśnij R i potwierdź pobranie przyciskiem A. Po aktualizacji 0.9.2 może nadal mieć nazwę pliku z 0.9.0.
+
+## Próba dla innej wersji gry
+
+1. Zamknij grę. Otwórz hbmenu przez inną grę z przytrzymanym **R**. W NX Translate wybierz okładkę ze statusem **Inna wersja** i naciśnij **A**. Do instalacji nie jest potrzebny skan RomFS.
+2. Po pobraniu podpisanego katalogu sprawdź wersję gry i wersję podaną przez autora spolszczenia. Gra może się zamknąć lub wyświetlać błędne teksty. **B** anuluje. **X** potwierdza jedną próbę. Instalacja zbiorcza nadal pomija niezgodne wersje.
+3. Po instalacji wyjdź przyciskiem **+**. Uruchom grę normalnie z językiem wymaganym przez autora. Zmiana dotyczy wyłącznie nakładki na SD.
+4. Aby cofnąć, zamknij grę i otwórz NX Translate przez inną grę. Na okładce właściwego tytułu naciśnij **X**, następnie **ZR** i potwierdź **A**. Paczka trafi do Inbox. Aby ponowić próbę przez Wi-Fi po wycofaniu, najpierw usuń tę kopię z Inbox w **R → ZR**.
+
+Próba dotyczy wyłącznie pojedynczej polskiej paczki z podaną wersją gry, przy wolnym folderze moda i braku paczki w Inbox. Sprawdzenie podpisu katalogu, sum SHA-256 i ochrona istniejących modów pozostają aktywne. Zgoda nie jest zapisywana.
 
 ## Okładki na starcie
 

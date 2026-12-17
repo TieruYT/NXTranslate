@@ -251,10 +251,10 @@ inline void onlineDashboard(Online& source,const string& target=""){
         if(direct){
             direct=false;
             auto chosen=std::find_if(full.begin(),full.end(),[&](const Item& r){return r.id==target;});
-            if(chosen!=full.end()&&(chosen->state==State::Ready||chosen->state==State::Update)){
+            if(chosen!=full.end()&&(chosen->state==State::Ready||chosen->state==State::Update||batch::canTry(*chosen))){
                 List one{*chosen};
                 one.front().selected=true;
-                execute(source,one,1,tr("Potwierdź wybór","Review selection"));
+                execute(source,one,1,tr("Potwierdź wybór","Review selection"),"",true);
                 return;
             }
             note=tr("Ta gra nie kwalifikuje się do instalacji w bieżącym katalogu.",
@@ -283,7 +283,7 @@ inline void onlineDashboard(Online& source,const string& target=""){
                 ScreenFrame frame;
                 box(48,36,8,34,mint);
                 text(70,64,31,white,"NX Translate");
-                text(298,62,20,mint,"0.9.1");
+                text(298,62,20,mint,"0.9.2");
                 text(755,61,20,mint,(source.config.ca.starts_with("romfs:/")?string("GitHub / NRO"):tr("Własny serwer","Custom server"))+
                     "   •   "+to_string(source.catalog.size())+tr(" gier"," games"));
                 box(48,88,1184,2,card);
@@ -306,7 +306,7 @@ inline void onlineDashboard(Online& source,const string& target=""){
                 rowLine(350,amber,tr("Zajęty folder / inny mod","Occupied folder / other mod"),occupied);
                 rowLine(398,muted,tr("Niezgodna lub nieznana wersja","Version mismatch or unknown"),mismatch,
                         inboxCnt?tr("W Inbox: ","In Inbox: ")+to_string(inboxCnt):"");
-                rowLine(446,muted,tr("Brak spolszczenia w katalogu","No translation in catalog"),noPatch);
+                rowLine(446,muted,tr("Bez paczki fanowskiej w katalogu","No fan package in catalog"),noPatch);
 
                 if(skipScan)text(48,526,20,amber,tr("Przerwano skan. Pozostałe mody są chronione.","Scan stopped. Other mods are protected."));
                 else if(!note.empty())text(48,526,20,amber,note,1180);
@@ -344,7 +344,7 @@ inline void onlineDashboard(Online& source,const string& target=""){
                 source.more(all,visited);
                 if(selectCatalog(all,int(matches))){
                     std::erase_if(all,[](const Item& item){return !item.selected;});
-                    execute(source,all,all.size(),tr("Potwierdź wybór","Review selection"),freeInfo);
+                    execute(source,all,all.size(),tr("Potwierdź wybór","Review selection"),freeInfo,true);
                 }
                 break;
             }

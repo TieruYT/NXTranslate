@@ -6,6 +6,7 @@ using batch::Item;
 using List=vector<Item>;
 inline string label(State s){
     switch(s){
+    case State::Trial:return tr("Próba","Trial");
     case State::Ready:return tr("Gotowe","Ready");
     case State::Update:return tr("Aktualizacja","Update");
     case State::Installed:return tr("Zainstalowano (NX)","Installed (NX)");
@@ -16,7 +17,11 @@ inline string label(State s){
     case State::Language:return tr("Inny język","Other language");
     case State::Invalid:return tr("Błąd manifestu","Invalid manifest");
     case State::Absent:return tr("Brak instalacji / NS","Not installed / NS");
-    case State::NoCatalog:return tr("Brak w katalogu","No listing");
+    case State::Official:return tr("Oficjalne PL","Official PL");
+    case State::PackDetected:return tr("Wykryto DLC PL","PL DLC detected");
+    case State::PackAvailable:return tr("Dostępne DLC PL","PL DLC available");
+    case State::PackUnknown:return tr("DLC PL • sprawdź","Check PL DLC");
+    case State::NoCatalog:return tr("PL nieustalone","PL unverified");
     case State::Unchecked:return tr("Brak danych","No data");
     case State::Outside:return tr("Poza biblioteką","Not in library");
     case State::Inbox:return tr("Paczka w Inbox","Already in Inbox");
@@ -57,8 +62,8 @@ inline void drawList(const List& list,int cursor,int limit,const string& title,b
         row.installedRelease+" -> "+row.release:row.release;
     text(48,546,20,white,row.id+"    /    "+row.author+"    /    "+relText,1160);
     text(48,584,19,muted,tr("Wymagana wersja gry   ","Game version required   ")+row.versions,1160);
-    text(48,626,19,amber,done?tr("Zamknij podsumowanie. ZR pozwala wycofać mod wybranej gry.",
-        "Close summary. Use ZR on a game to undo its installation."):
+    text(48,626,19,amber,done?tr("Cofanie z okładki gry: X, potem ZR i A.",
+        "To undo, press X on the game cover, then ZR and A."):
         tr("Zamknij gry. Instaluj tylko zaufane paczki. B przerywa kolejne instalacje.",
         "Close games. Install trusted files only. B stops remaining installations."));
     text(48,685,20,mint,done?tr("↑ ↓   Wybierz       B   Wróć","↑ ↓   Select       B   Back"):
@@ -101,11 +106,46 @@ inline bool dialog(List& list,const string& title,const string& summary="",const
     }
     quit=true;return false;
 }
+inline bool confirmTrial(const Item& row){
+    {
+        ScreenFrame frame;
+        text(56,73,28,amber,tr("Próba na innej wersji gry","Try a different game version"));
+        text(56,145,30,white,row.game,1160);
+        text(56,192,19,muted,row.id+"    /    "+row.author+"    /    "+row.release,1160);
+        text(56,262,24,white,tr("Twoja gra","Your game"));
+        text(470,262,24,amber,row.version,680);
+        text(56,308,24,white,tr("Wersja podana przez autora","Version listed by author"));
+        text(470,308,24,mint,row.versions,680);
+        text(56,389,22,amber,tr("Gra może się nie uruchomić, zamknąć lub wyświetlać błędne teksty.",
+                                 "The game may fail to start, crash or display incorrect text."),1150);
+        text(56,433,20,white,tr("Zamknij grę przed instalacją. Ta zgoda dotyczy tylko tej próby.",
+                                 "Close the game first. This confirmation applies only to this attempt."),1150);
+        text(56,494,20,muted,tr("Aby cofnąć, na okładce gry naciśnij X, potem ZR i potwierdź przyciskiem A.",
+                                 "To undo, select the cover, press X, then ZR and confirm with A."),1150);
+        box(56,583,1168,2,card);
+        text(56,646,23,white,tr("B   Anuluj","B   Cancel"));
+        text(487,646,23,amber,tr("X   Zainstaluj mimo różnicy wersji","X   Install despite version mismatch"));
+    }
+    while(appletMainLoop()&&!quit){
+        padUpdate(&pad);
+        auto key=padGetButtonsDown(&pad);
+        if(key&HidNpadButton_Plus){quit=true;return false;}
+        if(key&HidNpadButton_B)return false;
+        if(key&HidNpadButton_X)return true;
+        svcSleepThread(16000000);
+    }
+    quit=true;return false;
+}
 template<class Source>
-bool execute(Source& src,List& list,size_t matches,const string& title,const string& extra=""){
+bool execute(Source& src,List& list,size_t matches,const string& title,const string& extra="",bool singleReview=false){
     if(list.empty()){note=src.emptyMessage();return false;}
     std::stable_partition(list.begin(),list.end(),[](auto& row){return row.selected;});
-    if(!dialog(list,title,"",extra))return false;
+    for(const auto& row:list)if(row.state==State::Trial)return false;
+    bool trial=singleReview&&matches==1&&list.size()==1&&list[0].selected&&batch::canTry(list[0]);
+    if(trial){
+        if(!confirmTrial(list.front()))return false;
+        list.front().state=State::Trial;
+    }else if(!dialog(list,title,"",extra))return false;
     list.resize(matches);
     if(!src.space(list)){note=tr("Za mało miejsca na SD lub błąd karty.","Not enough free space or SD error.");return false;}
     int total=0,current=0,ok=0,failed=0;
@@ -138,6 +178,8 @@ bool execute(Source& src,List& list,size_t matches,const string& title,const str
     if(quit)return true;
     string summary=tr("Zainstalowano  ","Installed  ")+to_string(ok)+tr("     Pominięto  ","     Skipped  ")+
         to_string(list.size()-ok-failed)+tr("     Błędy  ","     Errors  ")+to_string(failed);
+    if(trial&&ok)summary=tr("Zainstalowano na próbę. Aby cofnąć, na okładce wybierz X, potem ZR i A.",
+                           "Trial installed. To undo, press X on the cover, then ZR and A.");
     dialog(list,tr("Podsumowanie","Summary"),summary);
     if(!quit){refresh();note=summary;}
     return true;

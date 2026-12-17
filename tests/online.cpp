@@ -36,7 +36,10 @@ int main(int argc,char** argv){
         auto row=batch::inspect(sd,id,id,version,true,&data);
         if(version=="-"){assert(row.state==State::Unknown);skipped++;continue;}
         assert(row.state==State::Ready&&row.selected);
-        assert(batch::inspect(sd,id,id,"999.test",true,&data).state==State::Version);
+        auto trial=batch::inspect(sd,id,id,"999.test",true,&data);
+        assert(trial.state==State::Version&&!trial.selected&&batch::canTry(trial));
+        assert(download(sd,cfg,trial,go)==State::Invalid);
+        assert(!batch::canTry(batch::inspect(sd,id,id,"",true,&data)));
         auto cache=cacheFile(home,row),inbox=batch::inbox(sd,id);
         if(!passed){
             assert(download(sd,cfg,row,[](uint64_t n){return n<65536;})==State::Cancelled);
@@ -59,6 +62,30 @@ int main(int argc,char** argv){
         assert(installer::movePackage(sd,id,version,true,pack.zip,go)==installer::Result::Success);
         assert(installer::verify(inbox,pack,go));
         std::cout<<id<<"  "<<pack.files.size()<<" files OK"<<std::endl;
+        // The confirmation applies to one fresh install. No batch selection,
+        // alteration of the declared version or permission to replace a mod.
+        assert(installer::deleteInbox(sd,id));
+        trial.selected=true;
+        trial.state=State::Trial;
+        assert(download(sd,cfg,trial,go)==State::Ready);
+        auto live=sd+"/atmosphere/contents/"+id;
+        fs::create_directories(live+"/cheats");
+        assert(unpack(sd,trial,data,go)==State::Occupied);
+        fs::remove(live+"/cheats");
+        assert(unpack(sd,trial,data,go)==State::Ready);
+        assert(installer::movePackage(sd,id,trial.version,false,pack.zip,go)==installer::Result::Version);
+        auto tampered=trial;
+        tampered.versions="3.0.4";
+        assert(batch::install(sd,tampered,go)==State::Invalid);
+        std::ofstream(live+"/keep.txt")<<"protected";
+        assert(batch::install(sd,trial,go)==State::Occupied);
+        assert(fs::remove(live+"/keep.txt"));
+        assert(batch::install(sd,trial,go)==State::Done);
+        string raw;
+        assert(installer::readManifest(live,raw)&&raw==data);
+        assert(installer::movePackage(sd,id,trial.version,true,pack.zip,go)==installer::Result::Success);
+        assert(batch::inspect(sd,id,id,trial.version,true).state==State::Version);
+        assert(installer::verify(inbox,pack,go));
         passed++;
     }
     assert(passed);

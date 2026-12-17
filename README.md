@@ -6,27 +6,33 @@
 
 **NX Translate** to narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
 
-- 📦 **Pobierz na Switcha:** [NXTranslate-0.9.1.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.1/NXTranslate-0.9.1.nro)
+- 📦 **Pobierz na Switcha:** [NXTranslate-0.9.2.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.2/NXTranslate-0.9.2.nro)
 - 📚 **Katalog spolszczeń PL (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Lista gier wg autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Zgłoś nowe spolszczenie lub aktualizację (dla autorów):** [Formularz GitHub Issues](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
 
-## Nowości w 0.9.1
+## Nowości w 0.9.2
+
+- **Próba dla jednej gry**. Przy statusie „Inna wersja” naciśnij **A** na okładce. Sprawdź obie wersje, a następnie wybierz **X**, aby zainstalować na próbę, lub **B**, aby anulować. Gra może się nie uruchomić. Cofanie z okładki gry działa przez **X → ZR → A**. [Szczegóły próby](UPDATE-PL.md)
+- **Oficjalne PL i dodatki językowe**. Pierwsze cztery rozpoznawane gry to Diablo II, Diablo III, Hades i Disco Elysium. [Znaczenie oznaczeń](OFFICIAL-PL.md)
+- **Limit 50 000 ścieżek** dotyczy tylko skanera plików. Instalacja spolszczenia z katalogu nie wymaga skanu gry.
+
+## Biblioteka
 
 Po uruchomieniu widzisz okładki swoich gier. Pierwsze są tytuły gotowe do instalacji i aktualizacji. Dalej znajdziesz paczki w Inbox, istniejące spolszczenia i gry wymagające sprawdzenia. Szare okładki oznaczają brak wpisu w katalogu. Kolorowa okładka z żółtym opisem może oznaczać inną wersję gry.
 
 - **Y** przełącza między całą biblioteką i grami z katalogu. **ZL / ZR** zmieniają strony.
-- **A** dla gotowej gry odświeża katalog i otwiera potwierdzenie. Dla pozostałych gier otwiera szczegóły. **X** otwiera listę i narzędzia. **B** wraca z listy do okładek.
+- **A** dla gotowej gry odświeża katalog i otwiera potwierdzenie. Dla gry z inną wersją może też otworzyć ostrzeżenie o próbie. W pozostałych przypadkach otwiera szczegóły. **X** otwiera listę i narzędzia. **B** wraca z listy do okładek.
 - Pierwsze uruchomienie działa offline dzięki podpisanej kopii katalogu w NRO. Po odświeżeniu przez **R** program zapamiętuje katalog na SD.
 
 - **R** sprawdza aktualizacje aplikacji przez Wi-Fi. **A** potwierdza pobranie podpisanego wydania, **B** odkłada aktualizację. Zachowana zostaje kopia poprzedniego NRO.
 - **R → Y** otwiera katalog z okładkami z konsoli. Krzyżak wybiera grę, **L / R** przełączają strony, **Y** zmienia zakres, **X** zaznacza i **A** pokazuje listę do potwierdzenia. Przy braku okładki program używa lokalnego JPEG lub inicjałów.
 - **Wgrano ręcznie** wskazuje spolszczenie rozpoznane po SHA-256 plików z podpisanego katalogu. Takie instalacje są tylko do odczytu.
 
-W 0.9.0 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie uruchom program w hbmenu. W 0.8.3 i starszych wersjach skopiuj nowy plik NRO ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
+W 0.9.0 lub 0.9.1 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie uruchom program w hbmenu. W 0.8.3 i starszych wersjach skopiuj nowy plik NRO ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
 
-## Funkcje wydania 0.9.1
+## Funkcje wydania 0.9.2
 
 - **Dashboard biblioteki po naciśnięciu `R`:** automatyczne sprawdzenie zainstalowanych gier (`Title ID` i dokładna wersja gry) względem podpisanego katalogu online — od razu widzisz liczbę dostępnych spolszczeń, już zainstalowanych, dostępnych aktualizacji, zajętych folderów oraz wolne miejsce na karcie SD.
 - **Spolszcz wszystkie (`A`) i Aktualizuj wszystkie (`X`):** zbiorcze pobieranie przez HTTPS z paskiem postępu, prędkością, szacowanym czasem i automatycznym wznawianiem przerwanych transferów (`HTTP Range`).
@@ -45,7 +51,7 @@ W 0.9.0 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie u
 
 ### 1. Instalacja jednym plikiem
 
-1. Pobierz [NXTranslate-0.9.1.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.1/NXTranslate-0.9.1.nro).
+1. Pobierz [NXTranslate-0.9.2.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.2/NXTranslate-0.9.2.nro).
 2. Skopiuj plik do `sdmc:/switch/`. Przy pierwszym użyciu funkcji online aplikacja sama utworzy katalog roboczy `switch/NXTranslate/`.
 
 Przycisk **R** korzysta z adresu katalogu, klucza publicznego Ed25519 i certyfikatów HTTPS wbudowanych w NRO. Po pobraniu katalogu w nagłówku pojawi się **GitHub / NRO**. Poprzednie pliki `online.txt` i `cacert.pem` mogą pozostać na karcie. Tylko przy korzystaniu z [własnego serwera](ONLINE-PL.md) przytrzymaj **B** i naciśnij **R**.

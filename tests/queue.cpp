@@ -114,6 +114,52 @@ int main(int argc,char** argv){
     assert((pixels[0]&255)==((pixels[0]>>8)&255)&&((pixels[0]>>8)&255)==((pixels[0]>>16)&255));
     queueui::tileArt(0,0,rows[0],icon);
     assert(pixels[0]==icon.front());
+    using batch::State;
+    constexpr u64 game=0x01001B300B9BE000ULL,pl=0x01001B300B9BF00EULL;
+    auto noRead=[](u64,int,official::Entry*,int){assert(false);return -1;};
+    auto unavailable=[](u64,int,official::Entry*,int){return -1;};
+    auto other=[](u64,int,official::Entry* out,int){
+        out[0]={pl-1,true,true};
+        out[1]={pl,true,false};
+        out[2]={pl,false,true};
+        return 3;
+    };
+    auto present=[](u64 id,int pos,official::Entry* out,int size){
+        assert(id==game);
+        if(!pos)return size;
+        out[0]={pl,true,true};
+        return 1;
+    };
+    assert(official::classify(game,State::NoCatalog,present)==State::PackDetected);
+    assert(official::classify(game,State::NoCatalog,other)==State::PackAvailable);
+    assert(official::classify(game,State::NoCatalog,unavailable)==State::PackUnknown);
+    assert(official::classify(game,State::External,noRead)==State::External);
+    assert(official::classify(game+0x2000,State::NoCatalog,noRead)==State::NoCatalog);
+    for(const auto& item:official::titles)if(!item.pack)
+        assert(official::classify(item.game,State::NoCatalog,noRead)==State::Official);
+    for(auto state:{State::PackAvailable,State::PackUnknown,State::PackDetected,State::Official}){
+        rows[0].state=state;
+        assert(queueui::priority(state)<5);
+        queueui::drawCatalog(rows,0,63,7,art,0,0,true);
+        queueui::tileArt(0,0,rows[0],icon);
+        assert(pixels[0]==icon.front());
+    }
+    batch::Item wrong;
+    wrong.id=hexid(1);wrong.version="3.0.1";wrong.versions="3.0.3";wrong.state=batch::State::Version;
+    wrong.manifest=string(64,'a');
+    queueui::List choices{wrong};
+    keys={HidNpadButton_X,HidNpadButton_B};
+    assert(!queueui::selectCatalog(choices,1)&&!choices[0].selected);
+    keys={HidNpadButton_A};
+    assert(queueui::selectCatalog(choices,1)&&choices[0].selected);
+    keys={HidNpadButton_A,HidNpadButton_B};
+    assert(!queueui::confirmTrial(wrong)&&keys.empty());
+    keys={HidNpadButton_X};
+    assert(queueui::confirmTrial(wrong)&&keys.empty());
+    wrong.installedRelease="keep existing install";
+    assert(!batch::canTry(wrong));
+    std::cout<<"One-game mismatch review, explicit X and B cancel OK\n";
+    std::cout<<"Official PL, DLC pagination, wrong pack and unreadable status OK\n";
     std::cout<<"63 games, priority, cover grid and grayscale OK\n";
     std::cout<<"Queue controls, two-game install, archived title, catalog filter OK\n";
 }

@@ -266,13 +266,17 @@ bool verify(const string& folder,const Package& p,Report progress,bool allowCach
 enum class Result { Success, Conflict, Version, Invalid, Storage };
 template<class Report>
 Result movePackage(const string& sd,const string& id,const string& version,bool undo,
-                   const string& expectedDigest,Report progress){
+                   const string& expectedDigest,Report progress,const string* trialManifest=nullptr){
     if(!idValid(id))return Result::Invalid;
     string inbox=sd+"/switch/NXTranslate/inbox",mods=sd+"/atmosphere/contents";
     string from=(undo?mods:inbox)+"/"+id,to=(undo?inbox:mods)+"/"+id;
     Package p;
-    if(!parse(from,id,p)||p.zip!=expectedDigest)return Result::Invalid;
-    if(!undo&&!supports(p,version))return Result::Version;
+    string raw;
+    if(!readManifest(from,raw)||!parseManifest(raw,id,p)||p.zip!=expectedDigest)return Result::Invalid;
+    if(trialManifest){
+        if(undo||*trialManifest!=raw||p.language!="pl"||version.empty()||version=="-"||
+           version.find(',')!=string::npos||p.versions=="-"||supports(p,version))return Result::Invalid;
+    }else if(!undo&&!supports(p,version))return Result::Version;
     if(undo?!missing(to):!available(to))return Result::Conflict;
     if(!verify(from,p,progress,undo)||!progress(p.bytes))return Result::Invalid;
     if(undo){
