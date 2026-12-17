@@ -22,12 +22,12 @@ void manageTranslation(){
         note=tr("Brak poprawnej paczki. Skopiuj folder ID do switch/NXTranslate/inbox/.",
                 "Missing or invalid package. Copy the ID folder into switch/NXTranslate/inbox/.");return;
     }
-    if(!undo&&!installer::supports(pack,game.version)){
-        note=tr("Niezgodna wersja gry. Wymagana  ","Game version mismatch. Required  ")+pack.versions;return;
-    }
+    string trial;
+    if(!undo&&!installer::supports(pack,game.version)&&
+       !queueui::reviewInboxTrial(id,game.name,game.version,pack.zip,trial,note))return;
     auto action=undo?tr("Wycofaj tłumaczenie do inbox","Move translation back to inbox"):
                      tr("Zainstaluj tłumaczenie","Install translation");
-    {
+    if(trial.empty()){
         ScreenFrame frame;
         text(64,72,29,mint,action);
         text(64,141,33,white,game.name,1140);
@@ -44,12 +44,14 @@ void manageTranslation(){
                                "Close the game before making changes. Use only trusted packages."));
         text(64,645,23,white,tr("A   Potwierdź i sprawdź pliki       B   Anuluj","A   Confirm and verify files       B   Cancel"));
     }
-    bool released=false;
-    while(true){
-        if(!proceed()){note=tr("Anulowano.","Cancelled.");return;}
-        if(!(padGetButtons(&pad)&HidNpadButton_A))released=true;
-        if(released&&(padGetButtonsDown(&pad)&HidNpadButton_A))break;
-        svcSleepThread(16000000);
+    if(trial.empty()){
+        bool released=false;
+        while(true){
+            if(!proceed()){note=tr("Anulowano.","Cancelled.");return;}
+            if(!(padGetButtons(&pad)&HidNpadButton_A))released=true;
+            if(released&&(padGetButtonsDown(&pad)&HidNpadButton_A))break;
+            svcSleepThread(16000000);
+        }
     }
     bool cancelled=false;
     u64 last=0;
@@ -62,7 +64,7 @@ void manageTranslation(){
             last=now;
         }
         return true;
-    });
+    },trial.empty()?nullptr:&trial);
     if(cancelled)note=tr("Anulowano. Bez zmian.","Cancelled. No changes.");
     else if(rc==installer::Result::Success){
         game.managed=game.mod=!undo;

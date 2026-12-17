@@ -1,5 +1,6 @@
 #pragma once
 #include "batch.hpp"
+#include "compatibility.hpp"
 namespace queueui {
 using batch::State;
 using batch::Item;
@@ -106,25 +107,37 @@ inline bool dialog(List& list,const string& title,const string& summary="",const
     }
     quit=true;return false;
 }
-inline bool confirmTrial(const Item& row){
+inline string trialAction(const Item& row){
+    return row.versions=="-"?tr("A   Instalacja próbna","A   Trial installation"):
+        tr("A   Spróbuj mimo wersji","A   Try other version");
+}
+inline bool confirmTrial(const Item& row,bool local=false){
+    if(!batch::canTry(row))return false;
     {
         ScreenFrame frame;
-        text(56,73,28,amber,tr("Próba na innej wersji gry","Try a different game version"));
+        const bool unknown=row.versions=="-";
+        text(56,73,28,amber,unknown?tr("Próba bez potwierdzonej wersji","Trial without a confirmed version"):
+                                      tr("Próba na innej wersji gry","Try a different game version"));
         text(56,145,30,white,row.game,1160);
         text(56,192,19,muted,row.id+"    /    "+row.author+"    /    "+row.release,1160);
         text(56,262,24,white,tr("Twoja gra","Your game"));
         text(470,262,24,amber,row.version,680);
         text(56,308,24,white,tr("Wersja podana przez autora","Version listed by author"));
-        text(470,308,24,mint,row.versions,680);
+        text(470,308,24,unknown?amber:mint,unknown?tr("Brak dokładnej wersji","Exact version unknown"):row.versions,680);
+        if(auto info=compatibility::lookup(row))
+            text(56,350,21,amber,tr(info->pl,info->en),1150);
         text(56,389,22,amber,tr("Gra może się nie uruchomić, zamknąć lub wyświetlać błędne teksty.",
                                  "The game may fail to start, crash or display incorrect text."),1150);
         text(56,433,20,white,tr("Zamknij grę przed instalacją. Ta zgoda dotyczy tylko tej próby.",
                                  "Close the game first. This confirmation applies only to this attempt."),1150);
         text(56,494,20,muted,tr("Aby cofnąć, na okładce gry naciśnij X, potem ZR i potwierdź przyciskiem A.",
                                  "To undo, select the cover, press X, then ZR and confirm with A."),1150);
+        if(local)text(56,542,19,amber,tr("Lokalny Inbox. Instaluj tylko paczki z zaufanego źródła.",
+                                        "Local Inbox. Only install packages from a trusted source."),1150);
         box(56,583,1168,2,card);
         text(56,646,23,white,tr("B   Anuluj","B   Cancel"));
-        text(487,646,23,amber,tr("X   Zainstaluj mimo różnicy wersji","X   Install despite version mismatch"));
+        text(487,646,23,amber,unknown?tr("X   Zainstaluj na próbę","X   Install as a trial"):
+                                      tr("X   Zainstaluj mimo różnicy wersji","X   Install despite version mismatch"));
     }
     while(appletMainLoop()&&!quit){
         padUpdate(&pad);
@@ -135,6 +148,23 @@ inline bool confirmTrial(const Item& row){
         svcSleepThread(16000000);
     }
     quit=true;return false;
+}
+// Only return the manifest after an explicit X. movePackage compares it
+// again immediately before verification, even when installing offline.
+inline bool reviewInboxTrial(const string& id,const string& name,const string& version,
+                             const string& zip,string& trial,string& msg){
+    trial.clear();
+    auto game=std::find_if(games.begin(),games.end(),[&](const Game& g){return hexid(g.id)==id;});
+    auto row=batch::inspect("sdmc:",id,name,version,game!=games.end()&&installed(game->id));
+    string raw;
+    if(!batch::canTry(row)||zip!=row.zip||!installer::readManifest(batch::inbox("sdmc:",id),raw)||
+       batch::hash(raw)!=row.manifest){
+        msg=tr("Sprawdź instalację, wersję gry i folder moda.","Check installation, game version and mod folder.");
+        return false;
+    }
+    if(!confirmTrial(row,true)){msg=tr("Anulowano.","Cancelled.");return false;}
+    trial=std::move(raw);
+    return true;
 }
 template<class Source>
 bool execute(Source& src,List& list,size_t matches,const string& title,const string& extra="",bool singleReview=false){

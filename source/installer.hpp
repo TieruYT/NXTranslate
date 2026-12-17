@@ -109,7 +109,9 @@ inline bool asset(string rel,const string& title=""){
     return types.count(ext);
 }
 inline bool supports(const Package& p,const string& version){
-    if(p.versions=="-")return true;
+    // A missing PL target requires a separate trial. Preserve the existing
+    // manual Inbox workflow for non-PL packages outside the PL catalog.
+    if(p.versions=="-")return p.language!="pl";
     return !version.empty()&&version.find(',')==string::npos&&
         (","+p.versions+",").find(","+version+",")!=string::npos;
 }
@@ -275,7 +277,7 @@ Result movePackage(const string& sd,const string& id,const string& version,bool 
     if(!readManifest(from,raw)||!parseManifest(raw,id,p)||p.zip!=expectedDigest)return Result::Invalid;
     if(trialManifest){
         if(undo||*trialManifest!=raw||p.language!="pl"||version.empty()||version=="-"||
-           version.find(',')!=string::npos||p.versions=="-"||supports(p,version))return Result::Invalid;
+           version.find(',')!=string::npos||supports(p,version))return Result::Invalid;
     }else if(!undo&&!supports(p,version))return Result::Version;
     if(undo?!missing(to):!available(to))return Result::Conflict;
     if(!verify(from,p,progress,undo)||!progress(p.bytes))return Result::Invalid;

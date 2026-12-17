@@ -63,7 +63,7 @@ struct Online {
 struct ManagedRow {
     string id,game,version,author,release,zip;
     uint64_t bytes=0;
-    bool active=false;
+    bool active=false,needsTrial=false;
 };
 inline bool confirmDeleteInbox(const ManagedRow& row){
     {
@@ -100,7 +100,7 @@ inline void manageInstalledMenu(){
             }
             if(installer::parse(batch::inbox("sdmc:",id),id,p)){
                 fetch(g,false);
-                rows.push_back({id,g.name,g.version,p.author,p.release,p.zip,p.bytes,false});
+                rows.push_back({id,g.name,g.version,p.author,p.release,p.zip,p.bytes,false,!installer::supports(p,g.version)});
             }
         }
         if(rows.empty()){
@@ -158,6 +158,11 @@ inline void manageInstalledMenu(){
             if(key&HidNpadButton_A){
                 const auto sel=rows[cursor];
                 bool undo=sel.active;
+                string trial;
+                if(sel.needsTrial&&!reviewInboxTrial(sel.id,sel.game,sel.version,sel.zip,trial,msg)){
+                    dirty=true;
+                    continue;
+                }
                 string act=undo?tr("Wycofywanie do Inbox","Moving to Inbox"):tr("Instalacja z Inbox","Installing from Inbox");
                 u64 last=0;bool cancelled=false;
                 auto rc=installer::movePackage("sdmc:",sel.id,sel.version,undo,sel.zip,[&](uint64_t bytes){
@@ -169,7 +174,7 @@ inline void manageInstalledMenu(){
                         last=now;
                     }
                     return true;
-                });
+                },trial.empty()?nullptr:&trial);
                 if(cancelled)msg=tr("Anulowano.","Cancelled.");
                 else if(rc==installer::Result::Success)msg=undo?tr("Wycofano do Inbox: ","Moved to Inbox: ")+sel.game:
                                                                 tr("Zainstalowano: ","Installed: ")+sel.game;
@@ -283,7 +288,7 @@ inline void onlineDashboard(Online& source,const string& target=""){
                 ScreenFrame frame;
                 box(48,36,8,34,mint);
                 text(70,64,31,white,"NX Translate");
-                text(298,62,20,mint,"0.9.2");
+                text(298,62,20,mint,"0.9.3");
                 text(755,61,20,mint,(source.config.ca.starts_with("romfs:/")?string("GitHub / NRO"):tr("Własny serwer","Custom server"))+
                     "   •   "+to_string(source.catalog.size())+tr(" gier"," games"));
                 box(48,88,1184,2,card);

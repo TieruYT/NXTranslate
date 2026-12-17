@@ -12,8 +12,10 @@ struct Item {
 };
 // A trial is scoped to one explicitly confirmed item, never a global setting.
 inline bool canTry(const Item& item){
-    return item.state==State::Version&&item.installedRelease.empty()&&
-        item.version!=""&&item.version!="-"&&!item.versions.empty()&&item.versions!="-"&&
+    bool missingTarget=item.state==State::Unknown&&item.versions=="-";
+    bool mismatch=item.state==State::Version&&!item.versions.empty()&&item.versions!="-";
+    return (missingTarget||mismatch)&&item.installedRelease.empty()&&
+        !item.version.empty()&&item.version!="-"&&item.version.find(',')==string::npos&&
         installer::idValid(item.id)&&installer::hashValid(item.manifest);
 }
 inline bool installable(State state){
@@ -40,13 +42,14 @@ inline State eligibility(const string& sd,const Item& item,const installer::Pack
     }
     if(remote&&!installer::missing(inbox(sd,item.id)))return State::Inbox;
     if(p.language!="pl")return State::Language;
-    if(item.version.empty()||p.versions=="-"||item.version=="-")return State::Unknown;
+    if(item.version.empty()||item.version=="-"||item.version.find(',')!=string::npos)return State::Unknown;
     if(item.state==State::Trial){
         if(isUpdate)return State::Occupied;
         if(!item.selected||p.title!=item.id||p.versions!=item.versions||p.zip!=item.zip||
            installer::supports(p,item.version))return State::Invalid;
         return State::Trial;
     }
+    if(p.versions=="-")return State::Unknown;
     if(!installer::supports(p,item.version))return State::Version;
     return isUpdate?State::Update:State::Ready;
 }

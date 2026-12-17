@@ -93,7 +93,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     bool mine=own&&limit==own;
     if(home){
         text(64,60,29,white,"NX Translate");
-        text(282,58,18,mint,"0.9.2");
+        text(282,58,18,mint,"0.9.3");
         text(414,58,21,white,(mine?tr("Gry z wpisem PL","PL listings"):tr("Moje gry","My games"))+"   /   "+to_string(limit));
         text(879,58,19,mint,tr("Gotowe  ","Ready  ")+to_string(count)+
              tr("     •     Wpisy PL  ","     •     PL entries  ")+to_string(own),360);
@@ -162,14 +162,28 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         text(895,381,16,muted,tr("Wydanie   /   rozmiar","Release   /   size"));
         text(895,408,18,white,row.release+"   /   "+sizeText(row.bytes),320);
         text(895,447,16,muted,tr("Gra   /   wymagana wersja","Game   /   required version"));
-        text(895,474,18,white,(row.version.empty()?"—":row.version)+"   /   "+row.versions,320);
-        if(batch::canTry(row)){
-            text(895,516,17,amber,tr("Zgodność niepotwierdzona.","Compatibility unconfirmed."),320);
-            text(895,541,16,muted,tr("Tylko pojedyncza próba.","Single-title trial only."),320);
-        }else if(row.state==State::Installed&&!row.version.empty()&&row.versions!="-"&&
-                 (","+row.versions+",").find(","+row.version+",")==string::npos){
-            text(895,516,17,amber,tr("Inna wersja gry.","Game version mismatch."),320);
-            text(895,541,16,muted,tr("Wycofaj przez panel Wi-Fi lub X, ZR.","Undo from the list with ZR."),320);
+        auto target=row.versions=="-"?tr("nieustalona","unknown"):row.versions;
+        text(895,474,18,white,(row.version.empty()?"—":row.version)+"   /   "+target,320);
+        const auto info=compatibility::lookup(row);
+        bool test=batch::canTry(row);
+        if(test||row.state==State::Installed||row.state==State::Ready||row.state==State::Outside){
+            bool match=!row.version.empty()&&row.versions!="-"&&
+                (","+row.versions+",").find(","+row.version+",")!=string::npos;
+            string detail=match?tr("Zgodna wg katalogu","Catalog version matches"):
+                tr("Zgodność niepotwierdzona","Compatibility unconfirmed");
+            u32 color=match?mint:amber;
+            if(info){
+                detail=tr(info->pl,info->en);
+                if(info->kind==compatibility::Kind::Issue)color=RGBA8_MAXALPHA(255,132,126);
+            }
+            text(895,516,17,color,detail,320);
+            if(test)text(895,541,16,muted,tr("Tylko pojedyncza próba.","Single-title trial only."),320);
+            else if(row.state==State::Installed)
+                text(895,541,16,muted,tr("Cofnij przez X → ZR → A","Undo with X → ZR → A"),320);
+            else if(row.state==State::Ready&&info)
+                text(895,541,16,muted,tr("Zgodna wg katalogu","Catalog version matches"),320);
+        }else if(row.state==State::Unknown&&row.installedRelease.empty()){
+            text(895,516,17,amber,tr("Nie odczytano wersji gry.","Game version unavailable."),320);
         }else if(row.state==State::External){
             text(895,515,17,sky,tr("Pliki PL zgodne z katalogiem.","PL files match the catalog."),320);
             text(895,541,17,muted,tr("Tylko odczyt. Bez zmian na SD.","Read only. No SD changes."),320);
@@ -186,7 +200,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
             text(883,617,18,muted,tr("L   English       +   Wyjdź","L   Polski       +   Exit"));
         }
         box(42,642,1196,1,card);
-        text(42,686,20,batch::canTry(row)?amber:mint,batch::canTry(row)?tr("A   Spróbuj mimo wersji","A   Try other version"):
+        text(42,686,20,batch::canTry(row)?amber:mint,batch::canTry(row)?trialAction(row):
               row.state==State::Ready?tr("A   Spolszcz grę","A   Install translation"):
               row.state==State::Update?tr("A   Aktualizuj","A   Update"):tr("A   Szczegóły gry","A   Game details"),350);
         text(461,686,20,white,tr("X   Lista i narzędzia","X   List and tools"));
@@ -198,7 +212,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     box(42,642,1196,1,card);
     text(42,686,21,white,tr("X   Zaznacz / odznacz","X   Toggle"));
     text(431,686,21,!count&&batch::canTry(row)?amber:mint,!count&&batch::canTry(row)?
-        tr("A   Spróbuj mimo wersji","A   Try other version"):count?tr("A   Sprawdź zaznaczone","A   Review selection"):tr("A   Sprawdź wybraną grę","A   Review this game"));
+        trialAction(row):count?tr("A   Sprawdź zaznaczone","A   Review selection"):tr("A   Sprawdź wybraną grę","A   Review this game"));
     text(1080,686,21,white,tr("B   Wróć","B   Back"));
 }
 inline bool selectCatalog(List& rows,int own){

@@ -28,13 +28,31 @@ int main(int argc,char** argv){
     verified.back()^=1;
     assert(saveSnapshot(path,verified)&&!loadSnapshot(cfg,path,offline));
     assert(!saveSnapshot(path,""));
-    int passed=0,skipped=0;
+    int passed=0,unknown=0;
     for(auto& [id,data]:docs){
         installer::Package pack;
         assert(installer::parseManifest(data,id,pack));
         auto version=pack.versions.substr(0,pack.versions.find(','));
         auto row=batch::inspect(sd,id,id,version,true,&data);
-        if(version=="-"){assert(row.state==State::Unknown);skipped++;continue;}
+        if(version=="-"){
+            assert(row.state==State::Unknown&&!batch::canTry(row));
+            row=batch::inspect(sd,id,id,"1.0",true,&data);
+            assert(row.state==State::Unknown&&!row.selected&&batch::canTry(row));
+            assert(download(sd,cfg,row,go)==State::Invalid);
+            row.state=State::Trial;row.selected=true;
+            assert(download(sd,cfg,row,go)==State::Ready);
+            assert(unpack(sd,row,data,go)==State::Ready);
+            auto invalid=row;
+            invalid.versions="2.0";
+            assert(batch::install(sd,invalid,go)==State::Invalid);
+            invalid=row;invalid.version="";
+            assert(batch::install(sd,invalid,go)==State::Unknown);
+            assert(batch::install(sd,row,go)==State::Done);
+            assert(installer::movePackage(sd,id,row.version,true,pack.zip,go)==installer::Result::Success);
+            assert(installer::deleteInbox(sd,id));
+            unknown++;
+            continue;
+        }
         assert(row.state==State::Ready&&row.selected);
         auto trial=batch::inspect(sd,id,id,"999.test",true,&data);
         assert(trial.state==State::Version&&!trial.selected&&batch::canTry(trial));
@@ -89,6 +107,6 @@ int main(int argc,char** argv){
         passed++;
     }
     assert(passed);
-    std::cout<<passed<<" downloads, installs and rollbacks. "<<skipped<<" without versions skipped"<<std::endl;
+    std::cout<<passed<<" downloads, installs and rollbacks. "<<unknown<<" unknown-target trials OK"<<std::endl;
     curl_global_cleanup();
 }
