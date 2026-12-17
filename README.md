@@ -33,7 +33,7 @@ NX Translate przenosi własny folder między `atmosphere/exefs_patches/NXTransla
 - **Pokémon Legends: Arceus** (gra 1.1.1, a7), **Scarlet i Violet** (gra 4.0.0, standardowe a0) są dostępne przez Wi-Fi. Podziękowania dla DekodującySzyfr23, Voxara, tomx86 i Antrixa. [Źródła i wersje](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md).
 - [Narzędzie PC dla FireRed i LeafGreen](docs/pokemon-delta.md) nakłada łatki XDelta na własne pliki gry.
 
-- W [katalogu 41 gier](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) są już **Pokémon Sword i Shield** (gra 1.3.2, spolszczenie b2) oraz **Let’s Go, Pikachu! i Eevee!** (gra 1.0.2, spolszczenie c05). Wszystkie cztery spolszczenia są w fazie testów.
+- W [katalogu 43 gier](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) są już **Pokémon Sword i Shield** (gra 1.3.2, spolszczenie b2) oraz **Let’s Go, Pikachu! i Eevee!** (gra 1.0.2, spolszczenie c05). Wszystkie cztery spolszczenia są w fazie testów.
 - Naciśnij **R**, by odświeżyć katalog. **Wgrano ręcznie** oznacza, że pliki spolszczenia na karcie już pasują. Instalator ich nie nadpisze.
 
 ## Oficjalne polskie wydania

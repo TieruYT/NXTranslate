@@ -31,7 +31,7 @@ NX Translate moves its own folder between `atmosphere/exefs_patches/NXTranslate-
 - **Pokémon Legends: Arceus** (game 1.1.1, a7), **Scarlet and Violet** (game 4.0.0, standard a0) are available over Wi-Fi. [Credits and sources](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md).
 - [PC tool for FireRed and LeafGreen](docs/pokemon-delta.md) applies XDelta patches to your own game files.
 
-- The [41-game catalog](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) includes **Pokémon Sword and Shield** (game 1.3.2, translation b2) and **Let’s Go, Pikachu! and Eevee!** (game 1.0.2, translation c05). All four translations are test releases.
+- The [43-game catalog](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) includes **Pokémon Sword and Shield** (game 1.3.2, translation b2) and **Let’s Go, Pikachu! and Eevee!** (game 1.0.2, translation c05). All four translations are test releases.
 - Press **R** to refresh. **Manual install** means the translation files match the catalog. NX Translate leaves them in place.
 
 ## Official Polish releases
