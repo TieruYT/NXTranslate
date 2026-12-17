@@ -1,8 +1,12 @@
-# NX Translate 0.9.3 na Switchu
+# NX Translate 0.9.4 na Switchu
 
 ## Pierwsze uruchomienie
 
-Na konsoli z 0.8.3 skopiuj nowy plik NRO do `sdmc:/switch/`. Najwygodniej nadać mu stałą nazwę `NXTranslate.nro`. Aplikacja przy aktualizacji zachowuje nazwę uruchomionego pliku. Starszy plik 0.8.3 może zostać obok na czas testów. W hbmenu wybieraj po numerze wersji. Jeśli masz już 0.9.0, 0.9.1 lub 0.9.2, uruchom ją, naciśnij R i potwierdź pobranie przyciskiem A. Po aktualizacji 0.9.3 może nadal mieć nazwę pliku z 0.9.0.
+Na konsoli z 0.8.3 skopiuj nowy plik NRO do `sdmc:/switch/`. Najwygodniej nadać mu stałą nazwę `NXTranslate.nro`. Aplikacja przy aktualizacji zachowuje nazwę uruchomionego pliku. Starszy plik 0.8.3 może zostać obok na czas testów. W hbmenu wybieraj po numerze wersji. Jeśli masz już 0.9.0–0.9.3, uruchom ją, naciśnij R i potwierdź pobranie przyciskiem A. Po aktualizacji 0.9.4 może nadal mieć nazwę pliku z 0.9.0.
+
+## Kontrola języka na konsoli
+
+Otwórz bibliotekę i naciśnij **Y**. Przy grze z oficjalnym PL sprawdź ustawienia języka w grze. Jeśli widzisz **PL do sprawdzenia**, dane o wydaniu wymagają potwierdzenia na Switchu 1. Przy Diablo III status wykrycia DLC zależy od tego, czy właściwy pakiet znajduje się w pamięci wewnętrznej lub na karcie SD. Status dotyczy obecności danych, a nie aktualnego języka. [Opis oznaczeń](OFFICIAL-PL.md)
 
 ## Próba dla innej lub nieustalonej wersji docelowej
 

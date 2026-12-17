@@ -18,6 +18,7 @@ inline string label(State s){
     case State::Language:return tr("Inny język","Other language");
     case State::Invalid:return tr("Błąd manifestu","Invalid manifest");
     case State::Absent:return tr("Brak instalacji / NS","Not installed / NS");
+    case State::OfficialCheck:return tr("PL do sprawdzenia","Check Polish support");
     case State::Official:return tr("Oficjalne PL","Official PL");
     case State::PackDetected:return tr("Wykryto DLC PL","PL DLC detected");
     case State::PackAvailable:return tr("Dostępne DLC PL","PL DLC available");

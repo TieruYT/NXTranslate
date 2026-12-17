@@ -137,9 +137,39 @@ int main(int argc,char** argv){
     assert(official::classify(game+0x2000,State::NoCatalog,noRead)==State::NoCatalog);
     for(size_t i=1;i<std::size(official::titles);++i)
         assert(official::titles[i-1].game<official::titles[i].game);
-    for(const auto& item:official::titles)if(!item.pack)
-        assert(official::classify(item.game,State::NoCatalog,noRead)==State::Official);
-    for(auto state:{State::PackAvailable,State::PackUnknown,State::PackDetected,State::Official}){
+    unsigned builtIn=0,ambiguous=0;
+    std::set<u64> packs;
+    for(const auto& item:official::titles){
+        assert((item.game>>48)==0x0100&&(item.game&0xfff)==0);
+        for(auto prior:{State::Ready,State::Installed,State::Occupied,State::Version,State::External})
+            assert(official::classify(item.game,prior,noRead)==prior);
+        if(!item.pack){
+            auto expected=item.needsCheck?State::OfficialCheck:State::Official;
+            assert(official::classify(item.game,State::NoCatalog,noRead)==expected);
+            assert(official::classify(item.game,State::Unchecked,noRead)==expected);
+            if(item.needsCheck)ambiguous++;else builtIn++;
+            continue;
+        }
+        assert(!item.needsCheck&&packs.insert(item.pack).second);
+        assert(item.pack>item.game+0x1000&&item.pack<item.game+0x2000);
+        auto local=[&](u64 id,int pos,official::Entry* out,int size){
+            assert(id==item.game);
+            if(!pos)return size;
+            out[0]={item.pack,true,true};
+            return 1;
+        };
+        auto absent=[&](u64,int,official::Entry* out,int){
+            out[0]={item.pack,true,false};out[1]={item.pack,false,true};
+            out[2]={item.pack+1,true,true};
+            return 3;
+        };
+        assert(official::classify(item.game,State::NoCatalog,local)==State::PackDetected);
+        assert(official::classify(item.game,State::NoCatalog,absent)==State::PackAvailable);
+        assert(official::classify(item.game,State::NoCatalog,unavailable)==State::PackUnknown);
+    }
+    std::cout<<builtIn<<" listed, "<<ambiguous<<" unconfirmed, "<<packs.size()<<" DLC IDs checked\n";
+    assert(official::classify(0x0400000000000000ULL,State::NoCatalog,noRead)==State::NoCatalog);
+    for(auto state:{State::PackAvailable,State::PackUnknown,State::PackDetected,State::Official,State::OfficialCheck}){
         rows[0].state=state;
         assert(queueui::priority(state)<5);
         queueui::drawCatalog(rows,0,63,7,art,0,0,true);

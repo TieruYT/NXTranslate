@@ -1,14 +1,14 @@
 # NX Translate na Switchu • Studio 0.5.3 na PC
 
-[Wersja 0.9.3 — aktualizacje, okładki i rozpoznawanie spolszczeń](UPDATE-PL.md)
+[Wersja 0.9.4 — aktualizacje, okładki i rozpoznawanie spolszczeń](UPDATE-PL.md)
 
 ## Rozwój projektu
 
 Możesz utworzyć fork na GitHubie, testować własne zmiany i przesłać je do projektu przez pull request. Zanim zgłosisz poprawkę, przeczytaj [licencję](LICENSE) i [zasady współpracy](CONTRIBUTING.md). Osobne wydawanie kopii programu podlega ograniczeniom z punktu 4 licencji. Paczki tłumaczeń i zgody autorów przechowujemy poza repozytorium kodu.
 
-## Pobieranie na konsoli w 0.9.3
+## Pobieranie na konsoli w 0.9.4
 
-Skopiuj tylko `NXTranslate-0.9.3.nro` do folderu `switch/`. Uruchom aplikację w hbmenu. W bibliotece naciśnij **R**, aby pobrać podpisany katalog z GitHuba. Na ekranie **GitHub / NRO** wybierz **A** do instalacji, **X** do aktualizacji, **Y** do przeglądania lub **ZR** do zarządzania paczkami. [Opcjonalna konfiguracja własnego serwera](ONLINE-PL.md).
+Skopiuj tylko `NXTranslate-0.9.4.nro` do folderu `switch/`. Uruchom aplikację w hbmenu. W bibliotece naciśnij **R**, aby pobrać podpisany katalog z GitHuba. Na ekranie **GitHub / NRO** wybierz **A** do instalacji, **X** do aktualizacji, **Y** do przeglądania lub **ZR** do zarządzania paczkami. [Opcjonalna konfiguracja własnego serwera](ONLINE-PL.md).
 
 ## Instalacja zbiorcza z SD od 0.6.0
 

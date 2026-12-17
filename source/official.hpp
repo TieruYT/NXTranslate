@@ -6,15 +6,16 @@ namespace official {
 using batch::State;
 struct Listing {
     uint64_t game,pack;
+    bool needsCheck=false;
 };
-// Verified Switch 1 (0100...) editions sorted by Title ID. See OFFICIAL-PL.md.
+// Sorted by Title ID. Ambiguous platform or language evidence is marked separately.
 constexpr Listing titles[]={
     {0x010001002677C000ULL,0}, // Star Freight
     {0x010002502620A000ULL,0}, // Korean Monorail Panorama Line Soisan
     {0x0100028025F70000ULL,0}, // GET FIT – Women’s Fitness
     {0x0100035024EE0000ULL,0}, // The Artifactory
     {0x010003B00F466000ULL,0}, // Fractured Worlds
-    {0x01000570268FC000ULL,0}, // Blood Dungeon - Nintendo Switch™ 2 Edition
+    {0x01000570268FC000ULL,0,true}, // Blood Dungeon - Nintendo Switch™ 2 Edition
     {0x0100060027530000ULL,0}, // Hasbro Games™ Junior Collection
     {0x01000690268EA000ULL,0}, // We. The Refugees: Ticket to Europe
     {0x010006A026FE2000ULL,0}, // Leafy Corner
@@ -37,23 +38,23 @@ constexpr Listing titles[]={
     {0x01000F60280D8000ULL,0}, // Sapphire Tempest
     {0x01000FD02523A000ULL,0}, // Dwarves: Glory, Death and Loot
     {0x01001060238B2000ULL,0}, // Flamecraft
-    {0x010010A00A95E000ULL,0}, // Sayonara Wild Hearts - Nintendo Switch™ 2 Edition
+    {0x010010A00A95E000ULL,0,true}, // Sayonara Wild Hearts - Nintendo Switch™ 2 Edition
     {0x010010A00DA48000ULL,0x010010A00DA49001ULL}, // Baldur's Gate and Baldur's Gate II: Enhanced Editions
     {0x010010A02922A000ULL,0}, // Drift Club: Street Legends
     {0x010013700DA4A000ULL,0x010013700DA4B001ULL}, // Neverwinter Nights: Enhanced Edition
     {0x010013C0260B4000ULL,0}, // Aarik And The Ruined Kingdom
     {0x0100147029884000ULL,0}, // My Mart
-    {0x010014C011146000ULL,0}, // Subnautica: Below Zero - Nintendo Switch™ 2 Edition
-    {0x010015401F89E000ULL,0}, // Planet of Lana II: Nintendo Switch™ 2 Edition
+    {0x010014C011146000ULL,0,true}, // Subnautica: Below Zero - Nintendo Switch™ 2 Edition
+    {0x010015401F89E000ULL,0,true}, // Planet of Lana II: Nintendo Switch™ 2 Edition
     {0x010016A0252C4000ULL,0}, // Night Swarm
-    {0x010018F021CB2000ULL,0}, // Lou's Lagoon – Nintendo Switch™ 2 Edition
+    {0x010018F021CB2000ULL,0,true}, // Lou's Lagoon – Nintendo Switch™ 2 Edition
     {0x0100190026FD8000ULL,0}, // Bibi & Tina – Ready, Set, Ride!
     {0x01001A500E8B4000ULL,0}, // SUPERHOT
     {0x01001A5028118000ULL,0}, // Block Shop
     {0x01001AC028D36000ULL,0}, // Digging Simulator
     {0x01001AE02931E000ULL,0}, // Horror Cliche
     {0x01001B300B9BE000ULL,0x01001B300B9BF00EULL}, // Diablo III: Eternal Collection
-    {0x01001B90277BE000ULL,0}, // Woodo – Nintendo Switch™ 2 Edition
+    {0x01001B90277BE000ULL,0,true}, // Woodo – Nintendo Switch™ 2 Edition
     {0x01001C100E772000ULL,0}, // LEGO Jurassic World
     {0x01001C8016B4E000ULL,0x01001C8016B4F003ULL}, // FIFA 23 Legacy Edition
     {0x01001DC025BC4000ULL,0}, // Disney/Pixar Toy Story 3 Complete Edition
@@ -84,8 +85,8 @@ constexpr Listing titles[]={
     {0x0100391029546000ULL,0}, // Mystery Detective Adventure 2
     {0x0100392027F4A000ULL,0}, // Tiny Dino Learning Academy
     {0x010039400E8D6000ULL,0}, // The Witcher 3: Wild Hunt — Complete Edition
-    {0x010039501F11C000ULL,0}, // Wobbly Life - Nintendo Switch™  2 Edition
-    {0x010039F01FF3A000ULL,0}, // Minishoot' Adventures – Nintendo Switch™ 2 Edition
+    {0x010039501F11C000ULL,0,true}, // Wobbly Life - Nintendo Switch™  2 Edition
+    {0x010039F01FF3A000ULL,0,true}, // Minishoot' Adventures – Nintendo Switch™ 2 Edition
     {0x01003AD024BE0000ULL,0}, // My Little Haven
     {0x01003B2024F1A000ULL,0}, // A Tower Full of Cats
     {0x01003BB02516E000ULL,0}, // Korean Drone Flying Tour Tapjeong Lake
@@ -101,7 +102,7 @@ constexpr Listing titles[]={
     {0x0100417026598000ULL,0}, // Veggie Warfare – Feast of Fury
     {0x010041C027D94000ULL,0}, // Beholgar 2
     {0x010041E025E9A000ULL,0}, // PULMO
-    {0x0100429011144000ULL,0}, // Subnautica - Nintendo Switch™ 2 Edition
+    {0x0100429011144000ULL,0,true}, // Subnautica - Nintendo Switch™ 2 Edition
     {0x010042D00D900000ULL,0x010042D00D901011ULL}, // LEGO Star Wars: The Skywalker Saga
     {0x010043B026792000ULL,0}, // From the Bunker
     {0x0100440023F08000ULL,0}, // A Storied Life: Tabitha
@@ -135,10 +136,10 @@ constexpr Listing titles[]={
     {0x01005D301EBA2000ULL,0}, // MULLET MADJACK
     {0x01005D6016688000ULL,0}, // Werewolf Online
     {0x01005DE00D05C000ULL,0x01005DE00D05D002ULL}, // FIFA 20 Legacy Edition
-    {0x01005EA01C0FC000ULL,0}, // Sonic X Shadow Generations
+    {0x01005EA01C0FC000ULL,0,true}, // Sonic X Shadow Generations
     {0x01005EB0269DE000ULL,0}, // My Little Puppy
     {0x01005EE0036EC000ULL,0}, // Rocket League
-    {0x01005FF002E2A000ULL,0}, // Rayman Legends: Definitive Edition
+    {0x01005FF002E2A000ULL,0,true}, // Rayman Legends: Definitive Edition
     {0x0100613027F0E000ULL,0}, // Medieval Market Simulator
     {0x010061F026064000ULL,0}, // Grumpy Driver
     {0x0100622020F5A000ULL,0}, // Clockwork Rabbit
@@ -156,7 +157,7 @@ constexpr Listing titles[]={
     {0x01006BA028B2C000ULL,0}, // Junkyard Builder: King Of Scrap
     {0x01006C100EC08000ULL,0}, // Minecraft Dungeons
     {0x01006C5015E84000ULL,0}, // Disco Elysium – The Final Cut
-    {0x01006D00241E6000ULL,0}, // Unrailed 2: Back on Track – Nintendo Switch™ 2 Edition
+    {0x01006D00241E6000ULL,0,true}, // Unrailed 2: Back on Track – Nintendo Switch™ 2 Edition
     {0x01006D10282E6000ULL,0}, // Ducks In Disguise
     {0x01006EC024BD4000ULL,0}, // Moto Rush Reborn
     {0x01006F0027E56000ULL,0}, // Akita: Legends Squad
@@ -174,7 +175,7 @@ constexpr Listing titles[]={
     {0x0100778022442000ULL,0}, // The Cat in the Hat: Rainy Day Mayhem
     {0x010077B00E046000ULL,0}, // Spyro Reignited Trilogy
     {0x010077B028A9E000ULL,0}, // Chained Drivers
-    {0x01007820196A6000ULL,0}, // Red Dead Redemption: Nintendo Switch 2™ Edition
+    {0x01007820196A6000ULL,0,true}, // Red Dead Redemption: Nintendo Switch 2™ Edition
     {0x0100783027F48000ULL,0}, // Tiny Paw Academy - Numbers + Fun
     {0x010079001A0F2000ULL,0}, // Moorhuhn Winter Edition
     {0x010079F028A10000ULL,0}, // Mad Taxi Simulator
@@ -204,7 +205,7 @@ constexpr Listing titles[]={
     {0x0100864029210000ULL,0}, // Scary Shawarma Shop
     {0x010087A0264D6000ULL,0}, // US Conflict - Tank Battles
     {0x010089A0197E4000ULL,0}, // Vampire Survivors
-    {0x010089C00B026000ULL,0}, // Braid, Anniversary Edition – Nintendo Switch™ 2 Edition
+    {0x010089C00B026000ULL,0,true}, // Braid, Anniversary Edition – Nintendo Switch™ 2 Edition
     {0x01008A40264A0000ULL,0}, // Street Combat Fighting
     {0x01008A6026DBA000ULL,0}, // TROX
     {0x01008A6027CE8000ULL,0}, // Sniper Dan
@@ -228,7 +229,7 @@ constexpr Listing titles[]={
     {0x010093C0275EA000ULL,0}, // The Day I Became a Bird
     {0x010093D0288A0000ULL,0}, // Hamstory
     {0x01009440164AE000ULL,0}, // Hunt the Night
-    {0x010094D01DC7E000ULL,0}, // Tales of the Shire: A The Lord of The Rings™ Game – Nintendo Switch™ 2 Edition
+    {0x010094D01DC7E000ULL,0,true}, // Tales of the Shire: A The Lord of The Rings™ Game – Nintendo Switch™ 2 Edition
     {0x010095A0231E2000ULL,0}, // Ultimate Sheep Raccoon
     {0x0100963024A40000ULL,0}, // Greedland
     {0x010096602407A000ULL,0}, // Laysara: Summit Kingdom
@@ -251,7 +252,7 @@ constexpr Listing titles[]={
     {0x0100A520279F8000ULL,0}, // Our Metal Bowl
     {0x0100A5C00D162000ULL,0}, // Cuphead
     {0x0100A6C0294D6000ULL,0}, // Captive
-    {0x0100A760232D2000ULL,0}, // LEGO® Party! - Nintendo Switch™ 2 Edition
+    {0x0100A760232D2000ULL,0,true}, // LEGO® Party! - Nintendo Switch™ 2 Edition
     {0x0100A8700BC2A000ULL,0}, // This War of Mine: Complete Edition
     {0x0100AAA02107C000ULL,0}, // Parcel Mania
     {0x0100AB001A960000ULL,0}, // Gothic II Complete Classic
@@ -328,7 +329,7 @@ constexpr Listing titles[]={
     {0x0100D7D027E06000ULL,0}, // Zombie Brawl Slayer
     {0x0100D80024146000ULL,0}, // Marupoyo: The Round Chick's Adventure
     {0x0100D860296F4000ULL,0}, // Rollick N' Roll
-    {0x0100D930279D8000ULL,0}, // Cozy Grove: Camp Spirit – Nintendo Switch™ 2 Edition
+    {0x0100D930279D8000ULL,0,true}, // Cozy Grove: Camp Spirit – Nintendo Switch™ 2 Edition
     {0x0100D97024890000ULL,0}, // Tropicalia
     {0x0100D9C026438000ULL,0}, // Little Strays 2
     {0x0100D9D00F078000ULL,0}, // Task Force Ranger - Breakpoint
@@ -363,7 +364,7 @@ constexpr Listing titles[]={
     {0x0100F16025C3C000ULL,0}, // Froggy Hates Snow
     {0x0100F18023E72000ULL,0}, // System Shock
     {0x0100F19006E04000ULL,0}, // LEGO The Incredibles
-    {0x0100F1B026B30000ULL,0}, // Moomintroll: Winter's Warmth – Nintendo Switch™ 2 Edition
+    {0x0100F1B026B30000ULL,0,true}, // Moomintroll: Winter's Warmth – Nintendo Switch™ 2 Edition
     {0x0100F2501DEB0000ULL,0}, // Nordic Ashes: The Complete Saga
     {0x0100F29026516000ULL,0}, // Minima
     {0x0100F2B023A26000ULL,0}, // The King is Watching
@@ -395,6 +396,7 @@ State classify(uint64_t id,State original,Read read){
     auto it=std::lower_bound(std::begin(titles),end,id,
         [](const Listing& item,uint64_t value){return item.game<value;});
     if(it==end||it->game!=id)return original;
+    if(it->needsCheck)return State::OfficialCheck;
     if(!it->pack)return State::Official;
     // A storage record is evidence of local data, never of game settings.
     constexpr int page=16;
@@ -412,7 +414,7 @@ State classify(uint64_t id,State original,Read read){
     return State::PackUnknown;
 }
 inline bool known(State s){
-    return s==State::Official||s==State::PackAvailable||s==State::PackDetected||s==State::PackUnknown;
+    return s==State::Official||s==State::OfficialCheck||s==State::PackAvailable||s==State::PackDetected||s==State::PackUnknown;
 }
 #ifdef __SWITCH__
 inline int readMeta(uint64_t id,int pos,Entry* out,int size){

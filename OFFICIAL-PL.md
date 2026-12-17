@@ -1,15 +1,11 @@
-# Oficjalne polskie wersje na Nintendo Switch 1
+# Rozpoznawanie języka polskiego na Switchu 1
 
-Lista w [`source/official.hpp`](source/official.hpp) obejmuje **376 zweryfikowanych wydań na Nintendo Switch 1 (`0100…000`)** z oficjalnym językiem polskim (z pominięciem tytułów wyłącznie na Switch 2 `0400…`). Sprawdzanie odbywa się w 100% lokalnie metodą wyszukiwania binarnego po `Title ID`.
+Wersja 0.9.4 wyszukuje lokalnie 376 identyfikatorów gier w [bazie aplikacji](source/official.hpp). Z tego 341 wpisów wskazuje język polski w grze, 17 dotyczy dodatków, a 18 wymaga sprawdzenia konkretnego wydania. Lista łączy zgłoszenia dotyczące gier i dane z [TitleDB](https://github.com/blawar/titledb/blob/master/PL.en.json). Nie wszystkie wydania przetestowano na konsoli.
 
-Baza powstała z połączenia trzech weryfikowalnych źródeł:
-1. **Oficjalne pakiety DLC PL w Nintendo eShop (17 gier)** — wykrywane na konsoli jako `Wykryto DLC PL` / `Dostępne DLC PL` po dokładnym ID dodatku (`AddOnContent`).
-2. **Zweryfikowane wydania Switch 1 z wbudowanym językiem polskim (56 gier)** — popularne gry wydane przed dodaniem kodu `pl` do metadanych eShopu (każdy tytuł potwierdzony osobno pod kątem wydania na Switch 1; celowo wykluczono gry mające PL tylko na PC, np. *Terraria*, *Overcooked! 2*, *Mortal Kombat 11*, *BioShock*, *Borderlands*, *Doom Eternal*, *Civilization VI*, *Slay the Spire*, *Dead Cells*, *Cult of the Lamb*, *Ori and the Blind Forest*).
-3. **Metadane Nintendo eShop Polska (`languages: pl`, 303 dodatkowych tytułów `0100…000`)** — gry na Switch 1, dla których samo Nintendo deklaruje obsługę języka polskiego w bazie `titledb` (`PL.en.json`, bez wersji demo/beta).
+## Jak odczytać status
 
-## Interpretacja statusów w NX Translate
-
-- **Oficjalne PL** — potwierdzona oficjalna obsługa języka polskiego w tym wydaniu Switch 1 (zależnie od gry może wymagać aktualizacji gry lub wyboru języka w opcjach).
+- **Oficjalne PL** — baza wskazuje język polski w grze. Sprawdź ustawienia i aktualizacje. Zakres tłumaczenia może zależeć od wydania.
+- **PL do sprawdzenia** — oznaczenie platformy lub lista języków budzi wątpliwości. Sprawdź język w opcjach gry na Switchu 1.
 - **Wykryto DLC PL** — system zwrócił rekord dokładnego dodatku językowego na SD lub w pamięci wewnętrznej.
 - **Dostępne DLC PL** — dla gry istnieje oficjalny dodatek językowy PL w eShopie, ale nie wykryto go w lokalnych metadanych. **DLC PL • sprawdź** oznacza błąd lub niepełny odczyt listy dodatków.
 - **PL nieustalone** — brak wpisu w obu bazach (gra może nadal mieć polski język, jeśli nie trafiła jeszcze na listę).
@@ -40,7 +36,7 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | **Thronebreaker: The Witcher Tales** | `0100E910103B4000` | `0100E910103B5001` | Nintendo eShop: `(PL) Thronebreaker Language Pack` (`0100E910103B5001`) |
 | **Torchlight II** | `010090400D366000` | `010090400D367002` | Nintendo eShop: `Polish Language Pack` (`010090400D367002`) |
 
-## 2. Zweryfikowane gry Switch 1 z wbudowanym oficjalnym PL (56)
+## 2. Wpisy z informacją o wbudowanym PL (54)
 
 | Gra | Title ID | Podstawa oznaczenia |
 | :--- | :--- | :--- |
@@ -88,10 +84,8 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | **Ori and the Will of the Wisps** | `01008DD013200000` | Moon Studios / iam8bit — oficjalne polskie napisy |
 | **Overwatch 2** | `0100F8600E21E000` | Blizzard — oficjalne polskie napisy i interfejs |
 | **Prince of Persia: The Lost Crown** | `0100210019428000` | Ubisoft — oficjalne polskie napisy |
-| **Rayman Legends: Definitive Edition** | `01005FF002E2A000` | Ubisoft — oficjalne polskie napisy i interfejs |
 | **Rocket League** | `01005EE0036EC000` | Psyonix / Epic Games — oficjalne polskie napisy |
 | **SnowRunner** | `0100FBD013AB6000` | Focus Entertainment — oficjalne polskie napisy |
-| **Sonic X Shadow Generations** | `01005EA01C0FC000` | SEGA — oficjalne polskie napisy |
 | **South Park: The Fractured but Whole** | `01008F2005154000` | Ubisoft — oficjalne polskie napisy |
 | **Spyro Reignited Trilogy** | `010077B00E046000` | Activision — oficjalny polski dubbing i napisy |
 | **SUPERHOT** | `01001A500E8B4000` | SUPERHOT Team — oficjalne polskie napisy |
@@ -101,10 +95,10 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | **This War of Mine: Complete Edition** | `0100A8700BC2A000` | 11 bit studios — oficjalne polskie napisy |
 | **Vampire Survivors** | `010089A0197E4000` | poncle — oficjalne polskie napisy |
 
-## 3. Pozostałe gry Switch 1 z deklaracją `pl` w Nintendo eShop (303)
+## 3. Pozostałe wpisy z językiem `pl` w metadanych (287)
 
 <details>
-<summary>Rozwiń pełną listę 303 tytułów z Nintendo eShop PL (0100…000)</summary>
+<summary>Rozwiń pełną listę 287 tytułów z Nintendo eShop PL (0100…000)</summary>
 
 | Gra | Title ID |
 | :--- | :--- |
@@ -130,9 +124,7 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | Black Border 2 | `01004E7022A3A000` |
 | Black Flower | `0100C5D02982C000` |
 | Block Shop | `01001A5028118000` |
-| Blood Dungeon - Nintendo Switch™ 2 Edition | `01000570268FC000` |
 | Bloons TD 6 | `0100FE2020FFA000` |
-| Braid, Anniversary Edition – Nintendo Switch™ 2 Edition | `010089C00B026000` |
 | Call of the Elder Gods | `01005BE023056000` |
 | Captive | `0100A6C0294D6000` |
 | Caput Mortum | `010021602527C000` |
@@ -152,7 +144,6 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | Countless Army | `0100C8B023378000` |
 | Courier | `010044E01F95E000` |
 | Cozy Cat Cafe | `0100ACE028048000` |
-| Cozy Grove: Camp Spirit – Nintendo Switch™ 2 Edition | `0100D930279D8000` |
 | Cute Animals | `0100E3E027ACC000` |
 | Cute Finders | `0100491026508000` |
 | D-topia | `0100FA2019CEE000` |
@@ -259,12 +250,10 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | Laysara: Summit Kingdom | `010096602407A000` |
 | Leafy Corner | `010006A026FE2000` |
 | Legendary Tales V. Price of Power | `01000C402696C000` |
-| LEGO® Party! - Nintendo Switch™ 2 Edition | `0100A760232D2000` |
 | Liquor Store Simulator | `0100713026906000` |
 | Little Strays 2 | `0100D9C026438000` |
 | Loaders, Inc. | `010020D026A7E000` |
 | Lost Lands: Stories about the Sorceress, the Prince and the Minotaur | `0100C51027CF0000` |
-| Lou's Lagoon – Nintendo Switch™ 2 Edition | `010018F021CB2000` |
 | Machine Gun Fury | `0100E4E02402A000` |
 | Mad Taxi Simulator | `010079F028A10000` |
 | Magin: The Rat Project Stories | `0100ECF019C76000` |
@@ -275,11 +264,9 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | MEGAMONK | `0100553026968000` |
 | Menace from the Deep: Complete Edition | `010070F025D90000` |
 | Minima | `0100F29026516000` |
-| Minishoot' Adventures – Nintendo Switch™ 2 Edition | `010039F01FF3A000` |
 | MIO: Memories in Orbit | `01000A001E978000` |
 | Mist | `01003F50242E0000` |
 | Monopoly: Star Wars™ Heroes vs. Villains | `010082B023166000` |
-| Moomintroll: Winter's Warmth – Nintendo Switch™ 2 Edition | `0100F1B026B30000` |
 | Moorhuhn Winter Edition | `010079001A0F2000` |
 | MotionRec | `0100C970269E0000` |
 | Moto Racing Highway Traffic | `010092A02614A000` |
@@ -310,7 +297,6 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | Pets Survivors | `0100F960292C6000` |
 | Pit Panic | `010036B02609E000` |
 | Pixel Cross Stitch Color by Number: Miniatures | `0100DC00283D2000` |
-| Planet of Lana II: Nintendo Switch™ 2 Edition | `010015401F89E000` |
 | PLANET WOW Wildlife Adventure | `01000D40257D6000` |
 | Primal Fray | `01009EF0213D8000` |
 | Prison Escape Simulator | `0100B5002568A000` |
@@ -318,10 +304,8 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | Protean fox | `0100B0D027ECE000` |
 | PULMO | `010041E025E9A000` |
 | RACE: Rocket Arena Car Extreme | `0100E390274B6000` |
-| Red Dead Redemption: Nintendo Switch 2™ Edition | `01007820196A6000` |
 | Rollick N' Roll | `0100D860296F4000` |
 | Sapphire Tempest | `01000F60280D8000` |
-| Sayonara Wild Hearts - Nintendo Switch™ 2 Edition | `010010A00A95E000` |
 | Scary Shawarma Shop | `0100864029210000` |
 | Scritchy Scratchy | `01009F8028BB2000` |
 | Seals from the frosty Bay | `010059A02734A000` |
@@ -347,12 +331,9 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | Street Food Simulator | `0100467029132000` |
 | Streetdog BMX | `01003E902769E000` |
 | Stuck Together | `0100C44027492000` |
-| Subnautica - Nintendo Switch™ 2 Edition | `0100429011144000` |
-| Subnautica: Below Zero - Nintendo Switch™ 2 Edition | `010014C011146000` |
 | Sunset Motel | `010059C0257DA000` |
 | Super Woden Rally Edge | `010066C027434000` |
 | System Shock | `0100F18023E72000` |
-| Tales of the Shire: A The Lord of The Rings™ Game – Nintendo Switch™ 2 Edition | `010094D01DC7E000` |
 | Task Force Ranger - Breakpoint | `0100D9D00F078000` |
 | Task Force Ranger - Lead the way! | `01002B6026CF4000` |
 | Tearscape | `0100FCF0280DA000` |
@@ -384,7 +365,6 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | Tyrant's Realm | `0100852026502000` |
 | Ultimate Sheep Raccoon | `010095A0231E2000` |
 | Unholy Adventure: Mystery | `0100A08026142000` |
-| Unrailed 2: Back on Track – Nintendo Switch™ 2 Edition | `01006D00241E6000` |
 | Urban Jungle | `0100304027592000` |
 | US Conflict - Tank Battles | `010087A0264D6000` |
 | Vampire Crawlers: The Turbo Wildcard from Vampire Survivors | `010040502453E000` |
@@ -396,8 +376,6 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | Werewolf Online | `01005D6016688000` |
 | What have you done, father? | `0100F7F022830000` |
 | Who's at the door? | `010051F026082000` |
-| Wobbly Life - Nintendo Switch™  2 Edition | `010039501F11C000` |
-| Woodo – Nintendo Switch™ 2 Edition | `01001B90277BE000` |
 | Worldly: Country & Maps Quiz | `0100FA5028606000` |
 | X-MAS Bubble Mania | `0100AF9021B14000` |
 | You All Know! Arm Tank Volley | `0100D700166F4000` |
@@ -413,6 +391,31 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | Zumba – Treasures of Marble Island | `0100634024014000` |
 
 </details>
+
+## 4. PL do sprawdzenia (18)
+
+Nazwy 16 rekordów zawierają oznaczenie edycji Switch 2, chociaż ich identyfikatory zaczynają się od `0100`. Informacja o języku w takim rekordzie wymaga potwierdzenia na Switchu 1. Dla kolejnych dwóch gier listy języków Nintendo nie wymieniają polskiego w sprawdzonych regionach. Zobacz [Rayman Legends](https://www.nintendo.com/au/games/nintendo-switch/rayman-legends-definitive-edition/) oraz [Sonic X Shadow Generations](https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/SONIC-X-SHADOW-GENERATIONS-2622600.html).
+
+| Gra lub nazwa rekordu | Title ID |
+| --- | --- |
+| **Rayman Legends: Definitive Edition** | `01005FF002E2A000` |
+| **Sonic X Shadow Generations** | `01005EA01C0FC000` |
+| Blood Dungeon - Nintendo Switch™ 2 Edition | `01000570268FC000` |
+| Braid, Anniversary Edition – Nintendo Switch™ 2 Edition | `010089C00B026000` |
+| Cozy Grove: Camp Spirit – Nintendo Switch™ 2 Edition | `0100D930279D8000` |
+| LEGO® Party! - Nintendo Switch™ 2 Edition | `0100A760232D2000` |
+| Lou's Lagoon – Nintendo Switch™ 2 Edition | `010018F021CB2000` |
+| Minishoot' Adventures – Nintendo Switch™ 2 Edition | `010039F01FF3A000` |
+| Moomintroll: Winter's Warmth – Nintendo Switch™ 2 Edition | `0100F1B026B30000` |
+| Planet of Lana II: Nintendo Switch™ 2 Edition | `010015401F89E000` |
+| Red Dead Redemption: Nintendo Switch 2™ Edition | `01007820196A6000` |
+| Sayonara Wild Hearts - Nintendo Switch™ 2 Edition | `010010A00A95E000` |
+| Subnautica - Nintendo Switch™ 2 Edition | `0100429011144000` |
+| Subnautica: Below Zero - Nintendo Switch™ 2 Edition | `010014C011146000` |
+| Tales of the Shire: A The Lord of The Rings™ Game – Nintendo Switch™ 2 Edition | `010094D01DC7E000` |
+| Unrailed 2: Back on Track – Nintendo Switch™ 2 Edition | `01006D00241E6000` |
+| Wobbly Life - Nintendo Switch™  2 Edition | `010039501F11C000` |
+| Woodo – Nintendo Switch™ 2 Edition | `01001B90277BE000` |
 
 ## Jak zgłosić brakującą grę lub poprawkę
 

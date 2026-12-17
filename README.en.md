@@ -6,18 +6,22 @@
 
 **NX Translate** is a homebrew installer/manager for modded Nintendo Switch consoles (Atmosphère) paired with **NX Translate Studio** on Windows. It lets players download, install, update, and safely roll back game translations directly on the Switch over Wi-Fi — without a PC, DBI, or manual folder copying — while giving translators tools to scan game archives, transfer text files over Wi-Fi, edit strings, and publish updates.
 
-- 📦 **Download for Switch:** [NXTranslate-0.9.3.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.3/NXTranslate-0.9.3.nro)
+- 📦 **Download for Switch:** [NXTranslate-0.9.4.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.4/NXTranslate-0.9.4.nro)
 - 📚 **Signed Translation Catalog (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Published Games by Author](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Submit a New Translation or Update (Authors):** [GitHub Issues Form](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
 
-## What’s new in 0.9.3
+## What’s new in 0.9.4
+
+- **[Polish language listings](OFFICIAL-PL.md)** now cover 376 game IDs. The database lists 341 with built-in Polish, 17 with a language pack and 18 that need confirmation on Switch 1.
+- Press **Y** to filter the library. NX Translate checks for local language pack data in internal storage or on the SD card. Official listings stay out of the fan translation queue.
+
+## Installation and compatibility
 
 - **Single-game trials** now include 11 packages with an unknown target version. Close the game, select its cover, press **A** and read the warning. **X** accepts one trial and **B** cancels. The game may crash. To undo, select its cover and press **X → ZR → A**.
 - **[Compatibility notes](COMPATIBILITY.md)** show author guidance and player reports for specific builds. Batch installation still requires an exact match.
 - **[Installer test for all 32 packages](docs/test-0.9.3.md)** covers local downloads, verification, installation and rollback on a simulated SD card.
-- Official Polish support and a Polish DLC check for Diablo III are tracked separately from fan translations. [Initial four titles and limitations (Polish)](OFFICIAL-PL.md)
 - The 50,000 path limit applies to scanning game files only. You can install directly from the cover grid.
 
 ## Library
@@ -32,9 +36,9 @@ The home screen shows your library as a cover grid, with available translations 
 - **R → Y** opens the cover grid. Move with the D-pad, page with **L / R**, toggle the full catalog with **Y**, select with **X**, and review with **A** before confirming. Covers come from console metadata, with optional local JPEGs or title initials as a fallback.
 - **Manual install** means all PL files match the signed catalog by SHA-256. These installations stay read-only.
 
-From 0.9.0, 0.9.1 or 0.9.2, press **R**, accept with **A** and reopen the app in hbmenu. From 0.8.3 or earlier, copy the new NRO manually. [Update and recovery guide in Polish](UPDATE-PL.md).
+From 0.9.0–0.9.3, press **R**, accept with **A** and reopen the app in hbmenu. From 0.8.3 or earlier, copy the new NRO manually. [Update and recovery guide in Polish](UPDATE-PL.md).
 
-## Features in release 0.9.3
+## Features in release 0.9.4
 
 - **Online Dashboard (`R`):** scans your installed library (`Title ID` + exact display version) against the signed catalog and displays ready translations, installed NX mods, available updates, occupied mod folders, version mismatches, and free SD card space.
 - **Install All (`A`) & Update All (`X`):** batch downloads over HTTPS with live progress, speed, ETA, and automatic resume (`HTTP Range`).
@@ -53,7 +57,7 @@ From 0.9.0, 0.9.1 or 0.9.2, press **R**, accept with **A** and reopen the app in
 
 ### 1. Single-file setup
 
-1. Download [NXTranslate-0.9.3.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.3/NXTranslate-0.9.3.nro).
+1. Download [NXTranslate-0.9.4.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.4/NXTranslate-0.9.4.nro).
 2. Copy the file to `sdmc:/switch/`. The app creates its working directory under `switch/NXTranslate/` when you first use the online catalog.
 
 **R** uses the feed address, Ed25519 public key and HTTPS trust store embedded in the NRO. The dashboard shows **GitHub / NRO** after loading the catalog. Existing `online.txt` and `cacert.pem` files can stay on the card. To use a custom server, hold **B** and press **R** to read the configuration from SD.

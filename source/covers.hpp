@@ -93,7 +93,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     bool mine=own&&limit==own;
     if(home){
         text(64,60,29,white,"NX Translate");
-        text(282,58,18,mint,"0.9.3");
+        text(282,58,18,mint,"0.9.4");
         text(414,58,21,white,(mine?tr("Gry z wpisem PL","PL listings"):tr("Moje gry","My games"))+"   /   "+to_string(limit));
         text(879,58,19,mint,tr("Gotowe  ","Ready  ")+to_string(count)+
              tr("     •     Wpisy PL  ","     •     PL entries  ")+to_string(own),360);
@@ -136,7 +136,11 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     if(official::known(row.state)){
         text(895,315,16,muted,tr("Wersja gry","Game version"));
         text(895,344,20,white,row.version.empty()?"—":row.version,320);
-        if(row.state==State::Official){
+        if(row.state==State::OfficialCheck){
+            text(895,394,18,amber,tr("Sprawdź wersję na Switchu 1","Check Switch 1 support"),320);
+            text(895,433,17,white,tr("Dane o wydaniu są niepewne.","Edition details are uncertain."),320);
+            text(895,469,16,muted,tr("Sprawdź język w opcjach gry.","Check in-game settings."),320);
+        }else if(row.state==State::Official){
             text(895,394,18,sky,tr("Polski od wydawcy","Publisher supports Polish"),320);
             text(895,433,17,white,tr("Sprawdź język w opcjach gry.","Check in-game settings."),320);
             text(895,469,16,muted,tr("Może wymagać aktualizacji.","A game update may be needed."),320);
