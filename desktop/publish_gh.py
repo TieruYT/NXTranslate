@@ -67,6 +67,13 @@ def fmt_size(n: int) -> str:
     return f"{n / (1024 ** 2):.1f} MiB"
 
 
+def index_name(repo, tag):
+    # Old clients reject a whole index containing even one unknown asset type.
+    if repo.lower() == "tieruyt/nxtranslate-feed" and tag == "feed":
+        return "catalog-v2.nxt"
+    return "catalog.nxt"
+
+
 def render_notes(entries, repo: str, tag: str) -> str:
     total_bytes = sum(e["bytes"] for e in entries)
     with_ver = sum(1 for e in entries if e["versions"] != "-")
@@ -77,6 +84,8 @@ def render_notes(entries, repo: str, tag: str) -> str:
         by_author[e["author"]].append(e)
     authors_sorted = sorted(by_author.items(), key=lambda kv: (-len(kv[1]), kv[0].lower()))
 
+    target = index_name(repo, tag)
+    minimum = "0.9.5+" if target == "catalog-v2.nxt" else "0.8+"
     lines = [
         f"# NX Translate — Katalog Spolszczeń PL (`{tag}`)",
         "",
@@ -86,7 +95,7 @@ def render_notes(entries, repo: str, tag: str) -> str:
         "",
         f"> **Dla autorów spolszczeń:** Jeśli widzisz tu swoją paczkę w starszej wersji albo z brakującym numerem wersji gry (`⚠️ brak wersji`), "
         f"zgłoś aktualizację w **[Formularzu zgłoszeń (Issues)]({ISSUE_URL.format(repo=repo)})** — "
-        f"po aktualizacji gracze w **NX Translate 0.8+** dostaną ją automatycznie pod przyciskiem *Aktualizuj wszystkie*.",
+        f"po aktualizacji gracze w **NX Translate {minimum}** dostaną ją automatycznie pod przyciskiem *Aktualizuj wszystkie*.",
         "",
         "## Podsumowanie według autorów",
         "",
@@ -119,7 +128,7 @@ def render_notes(entries, repo: str, tag: str) -> str:
     lines.extend([
         "---",
         "### Jak zaktualizować pojedyncze spolszczenie (dla opiekuna katalogu)",
-        f"- Katalog `catalog.nxt` jest podpisany Ed25519; każdy plik `.nxt` jest adresowany przez `SHA-256` swojego manifestu.",
+        f"- Katalog `{target}` ma podpis Ed25519. Każdy plik `.nxt` jest adresowany przez `SHA-256` swojego manifestu.",
         f"- Adres bazowy do `online.txt`: `https://github.com/{repo}/releases/download/{tag}`",
     ])
     return "\n".join(lines) + "\n"
@@ -155,11 +164,19 @@ def upload_one(repo: str, tag: str, path: Path, label: str, retries: int = 3):
 
 def publish(feed_dir, repo, tag, prune=False, dry_run=False, workers=3, write_md=None):
     feed_dir = Path(feed_dir).resolve()
-    catalog = feed_dir / "catalog.nxt"
+    target = index_name(repo, tag)
+    if prune and target != "catalog.nxt":
+        raise SystemExit("Cannot prune shared assets used by the legacy catalog")
+    catalog = feed_dir / target
+    if not catalog.exists():
+        catalog = feed_dir / "catalog.nxt"
     if not catalog.is_file():
         raise SystemExit(f"Missing {catalog}")
 
+    signed_index = catalog.read_bytes()
     entries = parse_catalog(catalog)
+    if signed_index != catalog.read_bytes():
+        raise SystemExit("Index changed during validation")
     entry_by_blob = {e["blob"]: e for e in entries}
 
     blobs = sorted(
@@ -175,6 +192,10 @@ def publish(feed_dir, repo, tag, prune=False, dry_run=False, workers=3, write_md
         print(f"Wrote catalog markdown to {write_md}", flush=True)
 
     remote = existing_assets(repo, tag)
+    local = {p.name: p.stat().st_size for p in blobs}
+    for name, entry in entry_by_blob.items():
+        if local.get(name, (remote or {}).get(name)) != entry["bytes"]:
+            raise SystemExit(f"Missing package or unexpected size: {name}")
     if remote is None:
         print(f"Creating release '{tag}' in {repo}...", flush=True)
         if not dry_run:
@@ -210,8 +231,11 @@ def publish(feed_dir, repo, tag, prune=False, dry_run=False, workers=3, write_md
             for fut in as_completed(futs):
                 fut.result()
 
-    # Upload signed catalog.nxt LAST so clients never see a manifest pointing to a missing blob.
-    upload_one(repo, tag, catalog, "catalog.nxt")
+    # Publish the signed index last. Keep the local LAN file name unchanged.
+    with tempfile.TemporaryDirectory() as tmp:
+        upload = Path(tmp) / target
+        upload.write_bytes(signed_index)
+        upload_one(repo, tag, upload, target)
 
     # Update release description with full human-readable author/game table.
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".md", delete=False) as tf:

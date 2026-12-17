@@ -6,7 +6,7 @@
 namespace updater {
 using std::string;
 using batch::State;
-constexpr char Current[]="0.9.4";
+constexpr char Current[]="0.9.5";
 constexpr char PublicKey[]="1585ef12dcdc57d3e8b42015a86dc84912e93f8f7106d09edb6935ae3bc2b500";
 constexpr char Releases[]="https://github.com/TieruYT/NXTranslate/releases";
 constexpr uint64_t MaxBytes=32*1024*1024;

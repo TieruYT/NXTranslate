@@ -93,7 +93,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     bool mine=own&&limit==own;
     if(home){
         text(64,60,29,white,"NX Translate");
-        text(282,58,18,mint,"0.9.4");
+        text(282,58,18,mint,"0.9.5");
         text(414,58,21,white,(mine?tr("Gry z wpisem PL","PL listings"):tr("Moje gry","My games"))+"   /   "+to_string(limit));
         text(879,58,19,mint,tr("Gotowe  ","Ready  ")+to_string(count)+
              tr("     •     Wpisy PL  ","     •     PL entries  ")+to_string(own),360);

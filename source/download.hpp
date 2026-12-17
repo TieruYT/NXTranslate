@@ -67,12 +67,17 @@ struct Transfer {
         return code==CURLE_OK&&(!file||bytes==limit)?State::Ready:State::Transfer;
     }
 };
+// Older clients reject the entire index if one file type is unknown.
+inline const char* indexName(const Config& cfg){
+    return cfg.base=="https://github.com/TieruYT/NXTranslate-feed/releases/download/feed"
+        ?"catalog-v2.nxt":"catalog.nxt";
+}
 template<class Report>
 State index(const Config& cfg,Catalog& catalog,Report report,Catalog* names=nullptr,string* verified=nullptr){
     string body;
     Transfer transfer;
     transfer.body=&body;transfer.limit=MaxIndex;transfer.progress=report;
-    auto state=transfer.get(cfg,"catalog.nxt");
+    auto state=transfer.get(cfg,indexName(cfg));
     if(state!=State::Ready)return state;
     if(!decode(cfg,body,catalog,names))return State::Invalid;
     if(verified)*verified=std::move(body);

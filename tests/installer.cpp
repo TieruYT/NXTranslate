@@ -17,6 +17,12 @@ int main(int argc,char** argv){
     assert(installer::asset("data/test.pkz")&&installer::asset("assets/level.unity3d"));
     assert(installer::asset("init.patch","0100DCA0064A6000"));
     assert(!installer::asset("init.patch",id)&&!installer::asset("data/init.patch","0100DCA0064A6000"));
+    const char* font="bin/font/FOT-RodinNTLGPro-DB.BFOTF";
+    assert(installer::asset(font,"010003F003A34000")&&installer::asset(font,"0100187003A36000"));
+    assert(installer::asset("bin/font/font_data.prmb","01008DB008C2C000"));
+    assert(installer::asset("bin/font/or_font.BFOTF","0100ABF008968000"));
+    assert(!installer::asset("bin/font/font_data.prmb","010003F003A34000"));
+    assert(!installer::asset("bin/font/other.BFOTF","01008DB008C2C000")&&!installer::asset(font,id));
     auto run=[&](bool undo,bool cancel=false){
         return installer::movePackage(root,id,"1.0.0",undo,pack.zip,[&](uint64_t n){return !cancel||n==0;});
     };

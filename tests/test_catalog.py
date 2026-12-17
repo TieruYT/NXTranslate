@@ -13,6 +13,7 @@ from nacl.signing import SigningKey
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"desktop"))
 import catalog
 import packages
+import publish_gh
 
 
 class TestCatalog(unittest.TestCase):
@@ -21,6 +22,52 @@ class TestCatalog(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root=Path(self.tmp.name)
+
+    def test_pokemon_fonts(self):
+        path = self.root / "pk.zip"
+        for tid, name, valid in [
+            ("010003F003A34000", "FOT-RodinNTLGPro-DB.BFOTF", True),
+            ("0100187003A36000", "font_data.prmb", False),
+            ("01008DB008C2C000", "font_data.prmb", True),
+            ("0100ABF008968000", "or_font.BFOTF", True),
+            ("01008DB008C2C000", "arbitrary.prmb", False),
+            (self.row.title_id, "or_font.BFOTF", False),
+        ]:
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr(f"atmosphere/contents/{tid}/romfs/bin/font/{name}", b"font")
+            if valid:
+                self.assertEqual(packages.preview(path).title, tid)
+            else:
+                with self.assertRaises(ValueError):
+                    packages.preview(path)
+
+    def test_github_index(self):
+        repo = "TieruYT/NXTranslate-feed"
+        self.assertEqual(publish_gh.index_name(repo, "feed"), "catalog-v2.nxt")
+        self.assertEqual(publish_gh.index_name(repo, "preview"), "catalog.nxt")
+        self.assertEqual(publish_gh.index_name("example/feed", "feed"), "catalog.nxt")
+        with self.assertRaises(SystemExit):
+            publish_gh.publish(self.root, repo, "feed", prune=True, dry_run=True)
+
+    def test_official_upload_preserves_legacy_index(self):
+        blob = "a"*64 + ".nxt"
+        (self.root / blob).write_bytes(b"data")
+        original = self.root / "catalog.nxt"
+        original.write_bytes(b"signed")
+        entries = [dict(blob=blob, game="Game", author="Tester", bytes=4)]
+        sent = []
+
+        def capture(repo, tag, path, label):
+            sent.append((path.name, path.read_bytes()))
+
+        with (patch.object(publish_gh, "parse_catalog", return_value=entries),
+              patch.object(publish_gh, "render_notes", return_value="notes"),
+              patch.object(publish_gh, "existing_assets", return_value={"catalog.nxt": 6}),
+              patch.object(publish_gh, "upload_one", side_effect=capture),
+              patch.object(publish_gh, "gh"), patch("builtins.print")):
+            publish_gh.publish(self.root, "TieruYT/NXTranslate-feed", "feed")
+        self.assertEqual(sent, [(blob, b"data"), ("catalog-v2.nxt", b"signed")])
+        self.assertEqual(original.read_bytes(), b"signed")
 
     def test_links(self):
         starter=catalog.read_local()

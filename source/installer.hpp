@@ -94,6 +94,11 @@ inline bool number(const string& s,uint64_t& n){
 }
 inline bool asset(string rel,const string& title=""){
     if(title=="0100DCA0064A6000"&&rel=="init.patch")return true;
+    // Restrict the extra font formats to the reviewed Pokémon paths.
+    const bool galar=title=="0100ABF008968000"||title=="01008DB008C2C000";
+    if(galar&&(rel=="bin/font/font_data.prmb"||rel=="bin/font/or_font.BFOTF"))return true;
+    if((galar||title=="010003F003A34000"||title=="0100187003A36000")&&
+       (rel=="bin/font/FOT-RodinNTLGPro-DB.BFOTF"||rel=="bin/font/FOT-UDKakugoC80Pro-DB.BFOTF"))return true;
     static const std::set<string> types={"msbt","msbp","sarc","szs","bea","dict","data","dat","bin",
         "txt","json","csv","xml","locres","po","mo","srt","vtt","pack","zs","zstd","otf","ttf",
         "bffnt","bfnt","bfres","bntx","arc","pak","ucas","utoc","bundle","bytes","assets","resource","ress",
