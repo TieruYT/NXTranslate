@@ -93,6 +93,7 @@ inline bool number(const string& s,uint64_t& n){
     return true;
 }
 inline bool asset(string rel,const string& title=""){
+    if(title=="0100217023F6C000"&&(rel=="game.win"||rel=="translations.ini"))return true;
     if(title=="0100DCA0064A6000"&&rel=="init.patch")return true;
     // Restrict the extra font formats to the reviewed Pokémon paths.
     if(title=="01001F5010DFA000"&&(rel=="bin/archive/appli/battle_menu_eng.gfpak"||

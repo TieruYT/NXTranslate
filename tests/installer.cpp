@@ -21,6 +21,11 @@ int main(int argc,char** argv){
     assert(!installer::asset("arc/data.trpfd","01001F5010DFA000"));
     assert(installer::asset("bin/archive/appli/battle_menu_eng.gfpak","01001F5010DFA000"));
     assert(!installer::asset("bin/archive/appli/unknown.gfpak","01001F5010DFA000"));
+    for(auto path:{"game.win","translations.ini"}){
+        assert(installer::asset(path,"0100217023F6C000"));
+        assert(!installer::asset(path,"010012101468C000"));
+        assert(!installer::asset(std::string("dir/")+path,"0100217023F6C000"));
+    }
     assert(installer::asset("resources/release/master/nxd/text/battle/a.pzd","010038B015560000"));
     assert(installer::asset("resources/release/master/nxd/text.nxd","010038B015560000"));
     assert(!installer::asset("resources/release/master/nxd/a.pzd","010038B015560000"));

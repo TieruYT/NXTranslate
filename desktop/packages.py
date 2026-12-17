@@ -35,6 +35,8 @@ class Package:
 def extra_romfs_asset(title, relative):
     # Called after normalization and path checks in inspect().
     ext = Path(relative).suffix.lower()
+    if title == "0100217023F6C000":
+        return relative in {"game.win", "translations.ini"}
     if title == "010038B015560000":
         root = "resources/release/master/nxd/"
         return ((ext == ".nxd" and relative.startswith(root)) or

@@ -70,7 +70,9 @@ class TestCatalog(unittest.TestCase):
         self.assertEqual(original.read_bytes(), b"signed")
 
     def test_scoped_game_assets(self):
-        for tid, rel in [("01007960049A0000", "data005.cpk"),
+        for tid, rel in [("0100217023F6C000", "game.win"),
+                         ("0100217023F6C000", "translations.ini"),
+                         ("01007960049A0000", "data005.cpk"),
                          ("010076F0049A2000", "mess/us/test.mes"),
                          ("010076F0049A2000", "id/jp/test.idd"),
                          ("010038B015560000", "resources/release/master/nxd/a.nxd"),

@@ -6,17 +6,19 @@
 
 **NX Translate** to narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
 
-- 📦 **Pobierz na Switcha:** [NXTranslate-0.9.7.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.7/NXTranslate-0.9.7.nro)
+- 📦 **Pobierz na Switcha:** [NXTranslate-0.9.9.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.9/NXTranslate-0.9.9.nro)
 - 📚 **Katalog spolszczeń PL (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Lista gier wg autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Zgłoś nowe spolszczenie lub aktualizację (dla autorów):** [Formularz GitHub Issues](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
 
-## Wersja testowa 0.9.8
+## Nowości w 0.9.9
+
+**Super Mario Bros. Wonder 1.2.1** znów wyświetla poprawny tytuł w bibliotece. NX Translate odczytuje także skompresowane nazwy gier i sprawdza poprawność tekstu przed wyświetleniem. Poprawkę potwierdziliśmy na Switchu.
 
 [Instalacja i cofanie trzech paczek lokalnych](SPECIAL-PL.md) obejmuje Zeldę ToTK 1.4.3, Fire Emblem Three Houses 1.2.0 i Unicorn Overlord 1.05. Paczki są dostarczane osobno.
 
-## Nowości w 0.9.7
+## Super Mario Bros. Wonder
 
 **Super Mario Bros. Wonder** może korzystać z polskich tekstów wbudowanych w grę. Obie łatki IPS32 przygotował [masagrator na Graj Po Polsku](https://grajpopolsku.pl/forum/viewtopic.php?t=4656#p46660). Są wbudowane w NRO i działają offline.
 
@@ -60,7 +62,7 @@ Po uruchomieniu widzisz okładki swoich gier. Pierwsze są tytuły gotowe do ins
 
 W 0.9.0–0.9.3 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie uruchom program w hbmenu. W 0.8.3 i starszych wersjach skopiuj nowy plik NRO ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
 
-## Funkcje wydania 0.9.7
+## Funkcje wydania 0.9.9
 
 - **Dashboard biblioteki po naciśnięciu `R`:** automatyczne sprawdzenie zainstalowanych gier (`Title ID` i dokładna wersja gry) względem podpisanego katalogu online — od razu widzisz liczbę dostępnych spolszczeń, już zainstalowanych, dostępnych aktualizacji, zajętych folderów oraz wolne miejsce na karcie SD.
 - **Spolszcz wszystkie (`A`) i Aktualizuj wszystkie (`X`):** zbiorcze pobieranie przez HTTPS z paskiem postępu, prędkością, szacowanym czasem i automatycznym wznawianiem przerwanych transferów (`HTTP Range`).
@@ -79,7 +81,7 @@ W 0.9.0–0.9.3 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i po
 
 ### 1. Instalacja jednym plikiem
 
-1. Pobierz [NXTranslate-0.9.7.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.7/NXTranslate-0.9.7.nro).
+1. Pobierz [NXTranslate-0.9.9.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.9/NXTranslate-0.9.9.nro).
 2. Skopiuj plik do `sdmc:/switch/`. Przy pierwszym użyciu funkcji online aplikacja sama utworzy katalog roboczy `switch/NXTranslate/`.
 
 Przycisk **R** korzysta z adresu katalogu, klucza publicznego Ed25519 i certyfikatów HTTPS wbudowanych w NRO. Po pobraniu katalogu w nagłówku pojawi się **GitHub / NRO**. Poprzednie pliki `online.txt` i `cacert.pem` mogą pozostać na karcie. Tylko przy korzystaniu z [własnego serwera](ONLINE-PL.md) przytrzymaj **B** i naciśnij **R**.
