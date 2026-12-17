@@ -94,5 +94,26 @@ int main(int argc,char** argv){
     assert(queueui::selectCatalog(rows,2)&&rows[0].selected&&!rows[1].selected&&keys.empty());
     keys={HidNpadButton_R,HidNpadButton_B};
     assert(!queueui::selectCatalog(rows,0));
+    rows.resize(63);
+    for(auto& row:rows)row.state=batch::State::NoCatalog;
+    rows[61].state=batch::State::Ready;
+    rows[44].state=batch::State::Update;
+    rows[25].state=batch::State::Version;
+    rows[4].state=batch::State::Installed;
+    rows[7].state=rows[8].state=rows[9].state=batch::State::External;
+    queueui::orderLibrary(rows);
+    assert(rows[0].state==batch::State::Ready&&rows[1].state==batch::State::Update);
+    assert(rows[6].state==batch::State::Version&&rows[7].state==batch::State::NoCatalog);
+    queueui::Art art;
+    // Use distinct mock IDs for entries added by resize.
+    for(size_t i=0;i<rows.size();i++)rows[i].id="0100000000"+std::to_string(100+i)+"000";
+    for(int i=0;i<63;i++)queueui::drawCatalog(rows,i,63,7,art,1,0,true);
+    queueui::drawCatalog(rows,6,7,7,art,1,0,true);
+    vector<u32> icon(128*128,0xff123456);
+    queueui::tileArt(0,0,rows[7],icon);
+    assert((pixels[0]&255)==((pixels[0]>>8)&255)&&((pixels[0]>>8)&255)==((pixels[0]>>16)&255));
+    queueui::tileArt(0,0,rows[0],icon);
+    assert(pixels[0]==icon.front());
+    std::cout<<"63 games, priority, cover grid and grayscale OK\n";
     std::cout<<"Queue controls, two-game install, archived title, catalog filter OK\n";
 }

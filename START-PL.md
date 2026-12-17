@@ -1,18 +1,18 @@
 # NX Translate na Switchu • Studio 0.5.3 na PC
 
-[Wersja testowa 0.9.0 — aktualizacje, okładki i rozpoznawanie spolszczeń](UPDATE-PL.md)
+[Wersja 0.9.1 — aktualizacje, okładki i rozpoznawanie spolszczeń](UPDATE-PL.md)
 
 ## Rozwój projektu
 
 Możesz utworzyć fork na GitHubie, testować własne zmiany i przesłać je do projektu przez pull request. Zanim zgłosisz poprawkę, przeczytaj [licencję](LICENSE) i [zasady współpracy](CONTRIBUTING.md). Osobne wydawanie kopii programu podlega ograniczeniom z punktu 4 licencji. Paczki tłumaczeń i zgody autorów przechowujemy poza repozytorium kodu.
 
-## Pobieranie na konsoli w 0.8.3
+## Pobieranie na konsoli w 0.9.1
 
-Skopiuj tylko `NXTranslate-0.8.3.nro` do folderu `switch/`. Uruchom aplikację w hbmenu. W bibliotece naciśnij **R**, aby pobrać podpisany katalog z GitHuba. Na ekranie **GitHub / NRO** wybierz **A** do instalacji, **X** do aktualizacji, **Y** do przeglądania lub **ZR** do zarządzania paczkami. [Opcjonalna konfiguracja własnego serwera](ONLINE-PL.md).
+Skopiuj tylko `NXTranslate-0.9.1.nro` do folderu `switch/`. Uruchom aplikację w hbmenu. W bibliotece naciśnij **R**, aby pobrać podpisany katalog z GitHuba. Na ekranie **GitHub / NRO** wybierz **A** do instalacji, **X** do aktualizacji, **Y** do przeglądania lub **ZR** do zarządzania paczkami. [Opcjonalna konfiguracja własnego serwera](ONLINE-PL.md).
 
 ## Instalacja zbiorcza z SD od 0.6.0
 
-Skopiuj przez DBI wybrane foldery ID z manifestami do `switch/NXTranslate/inbox/`. Zachowaj jeden wariant dla gry i nie scalaj folderów. Zamknij gry. W bibliotece naciśnij **ZL**. Zaznaczone są polskie paczki ze zgodną, podaną wprost wersją zainstalowanej gry i wolnym folderem w `atmosphere/contents`. Lista pokazuje przyczyny pominięcia pozostałych paczek dla gier z biblioteki.
+Skopiuj przez DBI wybrane foldery ID z manifestami do `switch/NXTranslate/inbox/`. Zachowaj jeden wariant dla gry i nie scalaj folderów. Zamknij gry. Na ekranie okładek naciśnij **X**, a następnie **ZL**. Zaznaczone są polskie paczki ze zgodną, podaną wprost wersją zainstalowanej gry i wolnym folderem w `atmosphere/contents`. Lista pokazuje przyczyny pominięcia pozostałych paczek dla gier z biblioteki.
 
 Strzałki przesuwają wybór, **X** zmienia zaznaczenie, **A** zaczyna instalację, **B** przerywa. Weryfikacja SHA-256 poprzedza przeniesienie każdego kompletnego folderu. Po anulowaniu wcześniejsze instalacje pozostają aktywne. **ZR** w bibliotece otwiera instalację lub cofnięcie pojedynczej paczki. Po cofnięciu paczka wraca do Inbox.
 

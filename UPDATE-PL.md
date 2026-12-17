@@ -1,8 +1,14 @@
-# NX Translate 0.9.0 na Switchu
+# NX Translate 0.9.1 na Switchu
 
 ## Pierwsze uruchomienie
 
-Na konsoli z 0.8.3 skopiuj nowy plik NRO do `sdmc:/switch/`. Najwygodniej nadać mu stałą nazwę `NXTranslate.nro`. Aplikacja przy aktualizacji zachowuje nazwę uruchomionego pliku. Starszy plik 0.8.3 może zostać obok na czas testów. W hbmenu wybieraj po numerze wersji.
+Na konsoli z 0.8.3 skopiuj nowy plik NRO do `sdmc:/switch/`. Najwygodniej nadać mu stałą nazwę `NXTranslate.nro`. Aplikacja przy aktualizacji zachowuje nazwę uruchomionego pliku. Starszy plik 0.8.3 może zostać obok na czas testów. W hbmenu wybieraj po numerze wersji. Jeśli masz już 0.9.0, uruchom ją, naciśnij R i potwierdź pobranie przyciskiem A. Po aktualizacji 0.9.1 może nadal mieć nazwę pliku z 0.9.0.
+
+## Okładki na starcie
+
+Pierwsze uruchomienie korzysta z podpisanej kopii katalogu w NRO. Po **R** program zapisuje zmieniony oficjalny katalog w `switch/NXTranslate/official-catalog.nxt`. W razie uszkodzenia wraca do wbudowanej kopii. Serwer użytkownika nie zastępuje oficjalnego katalogu.
+
+**Y** ukrywa lub pokazuje gry bez wpisu (szare okładki). **ZL / ZR** zmieniają strony. **A** dla gier gotowych do instalacji lub aktualizacji pobiera aktualny katalog i pokazuje potwierdzenie jednej gry. **X** otwiera listę z narzędziami, w tym instalacją z SD pod **ZL**. **B** wraca do okładek.
 
 W bibliotece naciśnij **R**. Aplikacja sprawdzi dostępność nowszej wersji przez Wi-Fi, a następnie pobierze katalog spolszczeń. Samo otwarcie programu działa offline. Tryb własnego katalogu **B + R** pomija sprawdzanie aktualizacji programu.
 

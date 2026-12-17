@@ -78,6 +78,30 @@ inline bool decode(const Config& cfg,const string& raw,Catalog& catalog,Catalog*
     if(names)names->swap(titles);
     return !catalog.empty();
 }
+// Only use a signed snapshot for display. Downloads still require a fresh index.
+inline bool loadSnapshot(const Config& cfg,const string& path,Catalog& catalog){
+    FILE* f=fopen(path.c_str(),"rb");
+    if(!f)return false;
+    bool ok=fseek(f,0,SEEK_END)==0;
+    long n=ok?ftell(f):-1;
+    ok=n>0&&size_t(n)<=MaxIndex&&fseek(f,0,SEEK_SET)==0;
+    string raw(ok?size_t(n):0,'\0');
+    ok=ok&&fread(raw.data(),1,raw.size(),f)==raw.size();
+    fclose(f);
+    return ok&&decode(cfg,raw,catalog);
+}
+inline bool saveSnapshot(const string& path,const string& verified){
+    if(verified.empty()||verified.size()>MaxIndex)return false;
+    // The bundled catalog remains available if a write is interrupted.
+    const string temp=path+".tmp";
+    FILE* f=fopen(temp.c_str(),"wb");
+    if(!f)return false;
+    bool ok=fwrite(verified.data(),1,verified.size(),f)==verified.size();
+    if(fclose(f))ok=false;
+    if(ok&&(installer::missing(path)||!unlink(path.c_str()))&&!rename(temp.c_str(),path.c_str()))return true;
+    unlink(temp.c_str());
+    return false;
+}
 inline string cacheFile(const string& home,const Item& item){
     return home+"/downloads/"+item.manifest+".partial";
 }

@@ -196,7 +196,38 @@ inline void manageInstalledMenu(){
         }
     }
 }
-inline void onlineDashboard(Online& source){
+inline void recognize(List& full,const feed::Catalog& catalog,std::map<string,bool>& identified,bool& skipScan){
+    for(auto& row:full){
+        if(row.state!=State::Occupied)continue;
+        // Cache successful read-only matches until the next library refresh.
+        if(confirmedManual.contains(row.manifest))identified[row.id]=true;
+        if(!identified.contains(row.id)&&!skipScan){
+            u64 last=0;
+            identified[row.id]=installer::externalMatch("sdmc:",row.id,catalog.at(row.id),[&](uint64_t n){
+                if(!proceed()){skipScan=true;return false;}
+                auto now=armGetSystemTick();
+                if(!last||armTicksToNs(now-last)>160000000ULL){
+                    int pct=int(n*100/row.bytes);
+                    status(tr("Rozpoznawanie spolszczeń na SD","Identifying SD translations"),
+                           row.game,"SHA-256    "+to_string(pct)+" %",pct);
+                    last=now;
+                }
+                return true;
+            });
+            if(quit)return;
+        }
+        if(identified[row.id]){
+            confirmedManual.insert(row.manifest);
+            row.state=State::External;
+        }
+    }
+    for(auto& g:games){
+        auto match=identified.find(hexid(g.id));
+        g.manual=g.mod&&!g.managed&&match!=identified.end()&&match->second;
+    }
+}
+inline void onlineDashboard(Online& source,const string& target=""){
+    bool direct=!target.empty();
     std::map<string,bool> identified;
     bool skipScan=false;
     while(appletMainLoop()&&!quit){
@@ -214,28 +245,20 @@ inline void onlineDashboard(Online& source){
             fetch(game,false);
             full.push_back(batch::inspect("sdmc:",id,game.name,game.version,installed(game.id),source.data(id)));
         }
-        for(auto& row:full){
-            if(row.state!=State::Occupied)continue;
-            if(!identified.contains(row.id)&&!skipScan){
-                u64 last=0;
-                identified[row.id]=installer::externalMatch("sdmc:",row.id,*source.data(row.id),[&](uint64_t n){
-                    if(!proceed()){skipScan=true;return false;}
-                    auto now=armGetSystemTick();
-                    if(!last||armTicksToNs(now-last)>160000000ULL){
-                        int pct=int(n*100/row.bytes);
-                        status(tr("Rozpoznawanie spolszczeń na SD","Identifying SD translations"),
-                               row.game,"SHA-256    "+to_string(pct)+" %",pct);
-                        last=now;
-                    }
-                    return true;
-                });
-                if(quit)return;
+        recognize(full,source.catalog,identified,skipScan);
+        if(quit)return;
+        orderLibrary(full);
+        if(direct){
+            direct=false;
+            auto chosen=std::find_if(full.begin(),full.end(),[&](const Item& r){return r.id==target;});
+            if(chosen!=full.end()&&(chosen->state==State::Ready||chosen->state==State::Update)){
+                List one{*chosen};
+                one.front().selected=true;
+                execute(source,one,1,tr("Potwierdź wybór","Review selection"));
+                return;
             }
-            if(identified[row.id])row.state=State::External;
-        }
-        for(auto& g:games){
-            auto match=identified.find(hexid(g.id));
-            g.manual=g.mod&&!g.managed&&match!=identified.end()&&match->second;
+            note=tr("Ta gra nie kwalifikuje się do instalacji w bieżącym katalogu.",
+                    "This game is not eligible in the current catalog.");
         }
         size_t matches=full.size();
         int ready=0,inst=0,external=0,updates=0,occupied=0,mismatch=0,inboxCnt=0;
@@ -260,7 +283,7 @@ inline void onlineDashboard(Online& source){
                 ScreenFrame frame;
                 box(48,36,8,34,mint);
                 text(70,64,31,white,"NX Translate");
-                text(298,62,20,mint,"0.9.0");
+                text(298,62,20,mint,"0.9.1");
                 text(755,61,20,mint,(source.config.ca.starts_with("romfs:/")?string("GitHub / NRO"):tr("Własny serwer","Custom server"))+
                     "   •   "+to_string(source.catalog.size())+tr(" gier"," games"));
                 box(48,88,1184,2,card);
@@ -350,7 +373,9 @@ struct FeedAssets {
     ~FeedAssets(){if(mounted)romfsUnmount("romfs");}
 };
 #include "update_ui.hpp"
-inline void onlineMenu(bool custom){
+inline string snapshotPath(){return string(Home)+"/official-catalog.nxt";}
+inline feed::Catalog homeCatalog;
+inline void onlineMenu(bool custom,const string& target=""){
     if(!installer::mkdirSafe(Home)){
         note=tr("Nie można utworzyć folderu NXTranslate na SD.","Cannot create NXTranslate folder on SD.");return;
     }
@@ -388,9 +413,17 @@ inline void onlineMenu(bool custom){
     if(!updater::message.empty())note=updater::message;
     traceOnline("fetch-catalog");
     status(source.title(),tr("Pobieranie podpisanego katalogu…","Downloading signed catalog…"));
-    auto state=feed::index(source.config,source.catalog,[](uint64_t){return proceed();},&source.names);
+    string verified;
+    auto state=feed::index(source.config,source.catalog,[](uint64_t){return proceed();},&source.names,custom?nullptr:&verified);
     traceOnline("index-done state="+to_string(int(state))+" count="+to_string(source.catalog.size()));
-    if(state==batch::State::Ready)queueui::onlineDashboard(source);
+    if(state==batch::State::Ready){
+        if(!custom){
+            if(source.catalog!=homeCatalog&&!feed::saveSnapshot(snapshotPath(),verified))
+                note=tr("Nie zapisano katalogu offline.","Cannot save offline catalog.");
+            homeCatalog=source.catalog;
+        }
+        queueui::onlineDashboard(source,target);
+    }
     else if(state==batch::State::Invalid)
         note=tr("Nieprawidłowy podpis lub format katalogu.","Invalid catalog signature or format.");
     else if(state==batch::State::Cancelled)note=tr("Anulowano.","Cancelled.");

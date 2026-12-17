@@ -4,26 +4,32 @@
 
 **NX Translate** to narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
 
-- 📦 **Pobierz na Switcha:** [NXTranslate-0.8.3.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.8.3/NXTranslate-0.8.3.nro)
+- 📦 **Pobierz na Switcha:** [NXTranslate-0.9.1.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.1/NXTranslate-0.9.1.nro)
 - 📚 **Katalog spolszczeń PL (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Lista gier wg autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Zgłoś nowe spolszczenie lub aktualizację (dla autorów):** [Formularz GitHub Issues](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
 
-## Nowości w wersji testowej 0.9.0
+## Nowości w 0.9.1
+
+Po uruchomieniu widzisz okładki swoich gier. Pierwsze są tytuły gotowe do instalacji i aktualizacji. Dalej znajdziesz paczki w Inbox, istniejące spolszczenia i gry wymagające sprawdzenia. Szare okładki oznaczają brak wpisu w katalogu. Kolorowa okładka z żółtym opisem może oznaczać inną wersję gry.
+
+- **Y** przełącza między całą biblioteką i grami z katalogu. **ZL / ZR** zmieniają strony.
+- **A** dla gotowej gry odświeża katalog i otwiera potwierdzenie. Dla pozostałych gier otwiera szczegóły. **X** otwiera listę i narzędzia. **B** wraca z listy do okładek.
+- Pierwsze uruchomienie działa offline dzięki podpisanej kopii katalogu w NRO. Po odświeżeniu przez **R** program zapamiętuje katalog na SD.
 
 - **R** sprawdza aktualizacje aplikacji przez Wi-Fi. **A** potwierdza pobranie podpisanego wydania, **B** odkłada aktualizację. Zachowana zostaje kopia poprzedniego NRO.
 - **R → Y** otwiera katalog z okładkami z konsoli. Krzyżak wybiera grę, **L / R** przełączają strony, **Y** zmienia zakres, **X** zaznacza i **A** pokazuje listę do potwierdzenia. Przy braku okładki program używa lokalnego JPEG lub inicjałów.
 - **Wgrano ręcznie** wskazuje spolszczenie rozpoznane po SHA-256 plików z podpisanego katalogu. Takie instalacje są tylko do odczytu.
 
-Z 0.8.3 przejdź na 0.9.0 ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
+W 0.9.0 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie uruchom program w hbmenu. W 0.8.3 i starszych wersjach skopiuj nowy plik NRO ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
 
-## Funkcje wydania 0.8.3
+## Funkcje wydania 0.9.1
 
 - **Dashboard biblioteki po naciśnięciu `R`:** automatyczne sprawdzenie zainstalowanych gier (`Title ID` i dokładna wersja gry) względem podpisanego katalogu online — od razu widzisz liczbę dostępnych spolszczeń, już zainstalowanych, dostępnych aktualizacji, zajętych folderów oraz wolne miejsce na karcie SD.
 - **Spolszcz wszystkie (`A`) i Aktualizuj wszystkie (`X`):** zbiorcze pobieranie przez HTTPS z paskiem postępu, prędkością, szacowanym czasem i automatycznym wznawianiem przerwanych transferów (`HTTP Range`).
-- **Zarządzaj spolszczeniami (`ZR`):** lista aktywnych spolszczeń NX i paczek w `Inbox` — jedno kliknięcie cofa tłumaczenie do `Inbox`, przywraca je albo bezpiecznie usuwa kopię z `Inbox`, zwalniając miejsce na SD.
-- **Tryb offline z karty SD (`ZL`):** zbiorcza instalacja paczek znajdujących się już w `switch/NXTranslate/inbox/`.
+- **Zarządzaj spolszczeniami (`R → ZR`):** lista aktywnych spolszczeń NX i paczek w `Inbox` — jedno kliknięcie cofa tłumaczenie do `Inbox`, przywraca je albo bezpiecznie usuwa kopię z `Inbox`, zwalniając miejsce na SD.
+- **Tryb offline z karty SD (`X → ZL`):** zbiorcza instalacja paczek znajdujących się już w `switch/NXTranslate/inbox/`.
 - **Bezpieczeństwo i ochrona modów:**
   - Katalog `catalog.nxt` jest weryfikowany podpisem cyfrowym **Ed25519**.
   - Każdy plik paczki jest weryfikowany przez **SHA-256** przed aktywacją.
@@ -37,7 +43,7 @@ Z 0.8.3 przejdź na 0.9.0 ręcznie. [Instrukcja testów, aktualizacji i odzyskiw
 
 ### 1. Instalacja jednym plikiem
 
-1. Pobierz [NXTranslate-0.8.3.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.8.3/NXTranslate-0.8.3.nro).
+1. Pobierz [NXTranslate-0.9.1.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.1/NXTranslate-0.9.1.nro).
 2. Skopiuj plik do `sdmc:/switch/`. Przy pierwszym użyciu funkcji online aplikacja sama utworzy katalog roboczy `switch/NXTranslate/`.
 
 Przycisk **R** korzysta z adresu katalogu, klucza publicznego Ed25519 i certyfikatów HTTPS wbudowanych w NRO. Po pobraniu katalogu w nagłówku pojawi się **GitHub / NRO**. Poprzednie pliki `online.txt` i `cacert.pem` mogą pozostać na karcie. Tylko przy korzystaniu z [własnego serwera](ONLINE-PL.md) przytrzymaj **B** i naciśnij **R**.
@@ -53,7 +59,7 @@ Przycisk **R** korzysta z adresu katalogu, klucza publicznego Ed25519 i certyfik
    - **`ZR` (`Zarządzaj spolszczeniami`)** — wycofanie aktywnego spolszczenia do `Inbox` (`A`), ponowna instalacja z `Inbox` (`A`) lub usunięcie paczki z `Inbox` (`X`).
 5. Po instalacji wyjdź z aplikacji (**`+`**), ustaw język konsoli zgodny z wymaganiami tłumaczenia (dla większości gier Nintendo: **English UK / US**) i uruchom grę normalnie bez `R`.
 
-### Skróty klawiszowe w bibliotece głównej
+### Lista i narzędzia po naciśnięciu X na ekranie okładek
 
 | Przycisk | Funkcja |
 | :--- | :--- |
@@ -85,7 +91,7 @@ Każde spolszczenie w katalogu zachowuje **pełne oznaczenie autora, wersji wyda
 5. Wszyscy gracze posiadający starszą wersję zobaczą ją natychmiast w NX Translate pod **`[ X ] Aktualizuj wszystkie`** i zaktualizują jednym kliknięciem.
 
 ### Narzędzia dla twórców (skanowanie + NX Translate Studio na PC)
-- **Wyciąganie plików tekstowych ze Switcha:** uruchom wybraną grę z przytrzymanym **`R`**, wybierz w NX Translate **`A`** (skan `RomFS` gry startowej) lub **`X`** (skan istniejącego moda na SD). Na ekranie wyników **`X`** kopiuje znalezione pliki na kartę SD (`switch/NXTranslate/exports/` lub `mods/`), a **`ZR`** przesyła je bezpośrednio po Wi-Fi do **NX Translate Studio** na PC (parowanie 6-cyfrowym kodem na ekranie, szyfrowane `libsodium crypto_kx` + `SecretBox`).
+- **Wyciąganie plików tekstowych ze Switcha:** uruchom wybraną grę z przytrzymanym **`R`**, na ekranie okładek otwórz **X** (lista i narzędzia) i wybierz **`A`** (skan `RomFS` gry startowej) lub **`X`** (skan istniejącego moda na SD). Na ekranie wyników **`X`** kopiuje znalezione pliki na kartę SD (`switch/NXTranslate/exports/` lub `mods/`), a **`ZR`** przesyła je bezpośrednio po Wi-Fi do **NX Translate Studio** na PC (parowanie 6-cyfrowym kodem na ekranie, szyfrowane `libsodium crypto_kx` + `SecretBox`).
 - **NX Translate Studio (`desktop/studio.py`):** lokalny edytor tekstów (obsługa m.in. `MSBT`/`SARC`/`Yaz0`/`BEA`/`Zstd`, `NLOC`, `DAT`, `TXT`), eksport zmian do JSON, opcjonalne tłumaczenie AI własnym kluczem API (OpenAI / Gemini) oraz przygotowanie paczek offline i katalogu.
 - Dodatkowe instrukcje w repozytorium: [START-PL.md](./START-PL.md), [ONLINE-PL.md](./ONLINE-PL.md), [INSTALATOR-PL.md](./INSTALATOR-PL.md), [STUDIO-PL.md](./STUDIO-PL.md), [KATALOG-PL.md](./KATALOG-PL.md).
 

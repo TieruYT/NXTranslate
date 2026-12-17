@@ -16,6 +16,8 @@ inline string label(State s){
     case State::Language:return tr("Inny język","Other language");
     case State::Invalid:return tr("Błąd manifestu","Invalid manifest");
     case State::Absent:return tr("Brak instalacji / NS","Not installed / NS");
+    case State::NoCatalog:return tr("Brak w katalogu","No listing");
+    case State::Unchecked:return tr("Brak danych","No data");
     case State::Outside:return tr("Poza biblioteką","Not in library");
     case State::Inbox:return tr("Paczka w Inbox","Already in Inbox");
     case State::Done:return tr("Zainstalowano","Installed");

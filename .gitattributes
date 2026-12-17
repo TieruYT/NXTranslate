@@ -6,3 +6,4 @@ Makefile text eol=lf
 assets/mozilla-ca.crt -text
 assets/official.txt text eol=lf
 assets/LICENSE-certifi text eol=lf
+assets/catalog.snapshot -text

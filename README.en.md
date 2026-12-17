@@ -4,26 +4,32 @@
 
 **NX Translate** is a homebrew installer/manager for modded Nintendo Switch consoles (Atmosphère) paired with **NX Translate Studio** on Windows. It lets players download, install, update, and safely roll back game translations directly on the Switch over Wi-Fi — without a PC, DBI, or manual folder copying — while giving translators tools to scan game archives, transfer text files over Wi-Fi, edit strings, and publish updates.
 
-- 📦 **Download for Switch:** [NXTranslate-0.8.3.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.8.3/NXTranslate-0.8.3.nro)
+- 📦 **Download for Switch:** [NXTranslate-0.9.1.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.1/NXTranslate-0.9.1.nro)
 - 📚 **Signed Translation Catalog (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Published Games by Author](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Submit a New Translation or Update (Authors):** [GitHub Issues Form](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
 
-## Preview of version 0.9.0
+## What’s new in 0.9.1
+
+The home screen shows your library as a cover grid, with available translations and updates first. Games without a catalog entry have gray covers. A version mismatch keeps the color artwork and shows a warning.
+
+- **Y** toggles the catalog filter. **ZL / ZR** change pages.
+- **A** checks the live catalog and opens confirmation for eligible games, or opens game details otherwise. **X** opens the list and tools. **B** returns from the list to the grid.
+- A signed catalog snapshot is bundled for offline startup. **R** refreshes it and saves a verified copy on SD.
 
 - Press **R** to check for app updates over Wi-Fi. **A** accepts a signed update and **B** defers it. The previous NRO is backed up alongside the running file. Reopen the app after updating.
 - **R → Y** opens the cover grid. Move with the D-pad, page with **L / R**, toggle the full catalog with **Y**, select with **X**, and review with **A** before confirming. Covers come from console metadata, with optional local JPEGs or title initials as a fallback.
 - **Manual install** means all PL files match the signed catalog by SHA-256. These installations stay read-only.
 
-Install 0.9.0 manually when upgrading from 0.8.3. [Update and recovery guide in Polish](UPDATE-PL.md).
+From 0.9.0, press **R**, accept with **A** and reopen the app in hbmenu. From 0.8.3 or earlier, copy the new NRO manually. [Update and recovery guide in Polish](UPDATE-PL.md).
 
-## Features in release 0.8.3
+## Features in release 0.9.1
 
 - **Online Dashboard (`R`):** scans your installed library (`Title ID` + exact display version) against the signed catalog and displays ready translations, installed NX mods, available updates, occupied mod folders, version mismatches, and free SD card space.
 - **Install All (`A`) & Update All (`X`):** batch downloads over HTTPS with live progress, speed, ETA, and automatic resume (`HTTP Range`).
-- **Translation Manager (`ZR`):** view all NX-managed translations and `Inbox` packages — roll back to `Inbox`, reinstall offline, or delete verified `Inbox` copies to free SD space.
-- **Offline SD Batch Install (`ZL`):** install previously prepared packages from `switch/NXTranslate/inbox/` without Wi-Fi.
+- **Translation Manager (`R → ZR`):** view all NX-managed translations and `Inbox` packages — roll back to `Inbox`, reinstall offline, or delete verified `Inbox` copies to free SD space.
+- **Offline SD Batch Install (`X → ZL`):** install previously prepared packages from `switch/NXTranslate/inbox/` without Wi-Fi.
 - **Safety & Mod Protection:**
   - `catalog.nxt` is verified using an **Ed25519** digital signature.
   - Every single file is verified with **SHA-256** before activation.
@@ -37,7 +43,7 @@ Install 0.9.0 manually when upgrading from 0.8.3. [Update and recovery guide in 
 
 ### 1. Single-file setup
 
-1. Download [NXTranslate-0.8.3.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.8.3/NXTranslate-0.8.3.nro).
+1. Download [NXTranslate-0.9.1.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.1/NXTranslate-0.9.1.nro).
 2. Copy the file to `sdmc:/switch/`. The app creates its working directory under `switch/NXTranslate/` when you first use the online catalog.
 
 **R** uses the feed address, Ed25519 public key and HTTPS trust store embedded in the NRO. The dashboard shows **GitHub / NRO** after loading the catalog. Existing `online.txt` and `cacert.pem` files can stay on the card. To use a custom server, hold **B** and press **R** to read the configuration from SD.
@@ -53,7 +59,7 @@ Install 0.9.0 manually when upgrading from 0.8.3. [Update and recovery guide in 
    - **`ZR` (`Manage translations`)** — move active mods back to `Inbox` (`A`), reinstall from `Inbox` (`A`), or delete an `Inbox` copy (`X`).
 5. Exit with **`+`**, set console language as required by the mod (usually **English UK / US** for Nintendo titles), and launch the game normally without `R`.
 
-### Main Library Controls
+### List and tools controls after pressing X on the home screen
 
 | Button | Action |
 | :--- | :--- |
@@ -78,7 +84,7 @@ Every package keeps **full author attribution, release label, and a direct link 
 4. Once reviewed, the feed maintainer signs a new `catalog.nxt` and uploads **only the changed `.nxt` package** to the `feed` release — players immediately see it under **`[ X ] Update all`** in NX Translate `0.8+`.
 
 ### Creator Tools (Switch Scanner + PC Studio)
-- Hold **`R`** when launching the target game, then press **`A`** (host `RomFS`) or **`X`** (existing SD mod) to scan candidate text/font archives. Export to SD (**`X`**) or send directly over LAN Wi-Fi (**`ZR`**) to **NX Translate Studio** (`desktop/studio.py`) using visual 6-digit pairing (`libsodium crypto_kx` + `SecretBox`).
+- Hold **`R`** when launching the target game, open the list with **X** on the home screen, then press **`A`** (host `RomFS`) or **`X`** (existing SD mod) to scan candidate text/font archives. Export to SD (**`X`**) or send directly over LAN Wi-Fi (**`ZR`**) to **NX Translate Studio** (`desktop/studio.py`) using visual 6-digit pairing (`libsodium crypto_kx` + `SecretBox`).
 - Studio supports offline editing (`MSBT`/`SARC`/`Yaz0`/`BEA`/`Zstd`, `NLOC`, `DAT`, `TXT`), JSON patch export, optional user-supplied OpenAI/Gemini API translation, and verified package preparation.
 
 ---

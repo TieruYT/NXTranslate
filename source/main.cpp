@@ -84,7 +84,9 @@ void fetch(Game& g, bool icon) {
     if (!icon || bytes <= sizeof(control.nacp) || bytes > sizeof(control)) return;
     cover=decodeCover(control.icon,bytes-sizeof(control.nacp));
 }
+std::set<string> confirmedManual;
 void refresh() {
+    confirmedManual.clear();
     games.clear();
     cover.clear();
     pos = 0;
@@ -197,9 +199,9 @@ struct ScreenFrame {
     ScreenFrame(const ScreenFrame&)=delete;
     ScreenFrame& operator=(const ScreenFrame&)=delete;
 };
-void status(const string& label,const string& info,const string& more="",int pct=-1){
+void status(const string& label,const string& info,const string& more="",int pct=-1,bool cancellable=true){
     ScreenFrame frame;
-    text(70,96,24,mint,"NX Translate     /     0.9.0");
+    text(70,96,24,mint,"NX Translate     /     0.9.1");
     text(70,225,34,white,label);
     text(70,310,26,muted,info);
     text(70,391,29,mint,more);
@@ -207,7 +209,7 @@ void status(const string& label,const string& info,const string& more="",int pct
         box(70,452,1100,12,card);
         box(70,452,pct*11,12,mint);
     }
-    text(70,613,21,muted,tr("B   Anuluj","B   Cancel"));
+    if(cancellable)text(70,613,21,muted,tr("B   Anuluj","B   Cancel"));
 }
 bool proceed(){
     if(!appletMainLoop()){quit=true;return false;}
@@ -362,7 +364,7 @@ void renderScan(const string& title,bool timedOut){
     auto seconds=armTicksToNs(now-job.started)/1000000000;
     auto idle=armTicksToNs(now-info.tick)/1000000000;
     ScreenFrame frame;
-    text(70,84,24,mint,"NX Translate     /     0.9.0");
+    text(70,84,24,mint,"NX Translate     /     0.9.1");
     text(70,169,32,white,title);
     text(70,222,21,muted,games[pos].name,1120);
     text(70,307,25,white,tr("Ścieżki   ","Paths   ")+to_string(info.seen)+(job.quick?" / 6":"")+
@@ -559,6 +561,7 @@ string wifi(){
 #include "installer_ui.hpp"
 #include "batch_ui.hpp"
 #include "online_ui.hpp"
+#include "library.hpp"
 void drawResults(){
     ScreenFrame frame;
     auto count=showAll?result.items.size():result.hits;
@@ -612,7 +615,7 @@ void draw() {
     ScreenFrame frame;
     box(44,34,8,36,mint);
     text(68,64,32,white,"NX Translate");
-    text(298,62,18,mint,"0.9.0   /   ALPHA");
+    text(298,62,18,mint,"0.9.1   /   ALPHA");
     text(917,60,18,muted,tr("SD + Wi-Fi    /    PL","SD + Wi-Fi    /    EN"));
     text(44,121,22,muted,tr("Biblioteka","Library")+"     "+to_string(games.size()));
     if(!games.empty()) {
@@ -658,8 +661,8 @@ void draw() {
     } else text(44,215,24,white,tr("Brak wpisów. Uruchom przez grę z R.","No records. Launch through a game with R."));
     text(44,645,20,amber,note.empty()?tr("R   Pobierz i spolszcz przez Wi-Fi       ZL   Spolszcz wszystkie z SD","R   Download and install via Wi-Fi       ZL   Install all from SD"):note);
     box(44,662,1192,1,card);
-    text(44,698,19,white,tr("↑ ↓ Wybierz    ← → Strona    R Wi-Fi    ZL SD    ZR Jedna    − Lista    Y Odśwież    L English    + Wyjdź",
-        "↑ ↓ Select    ← → Page    R Wi-Fi    ZL SD    ZR Single    − List    Y Refresh    L Polski    + Exit"));
+    text(44,698,17,white,tr("B Okładki   ↑ ↓ Wybierz   ← → Strona   R Wi-Fi   ZL SD   ZR Jedna   − Lista   Y Odśwież   L English   + Wyjdź",
+        "B Covers   ↑ ↓ Select   ← → Page   R Wi-Fi   ZL SD   ZR Single   − List   Y Refresh   L Polski   + Exit"));
 }
 int main(int argc,char** argv) {
     if(argc>0&&argv&&argv[0])updater::launchedPath=argv[0];
@@ -675,6 +678,9 @@ int main(int argc,char** argv) {
     svcGetInfo(&host,InfoType_ProgramId,CUR_PROCESS_HANDLE,0);
     nsStatus=nsInitialize();
     refresh();
+    queueui::loadHomeCatalog();
+    queueui::Library grid;
+    grid.rebuild();
     bool dirty=true;
     while(!quit && appletMainLoop()) {
         padUpdate(&pad);
@@ -685,6 +691,13 @@ int main(int argc,char** argv) {
             note.clear();
             if(key&HidNpadButton_L) polish=!polish;
             if(browsing) actions(key);
+            else if(grid.visible) grid.input(key);
+            else if((key&HidNpadButton_B)&&!games.empty()){
+                string id=hexid(games[pos].id);
+                grid.rebuild();
+                grid.focus(id);
+                grid.visible=true;
+            }
             else if(key&HidNpadButton_Y) refresh();
             else if(key&HidNpadButton_Minus)note=saveLibrary();
             else if(key&HidNpadButton_R)onlineMenu((padGetButtons(&pad)&HidNpadButton_B)!=0);
@@ -700,7 +713,11 @@ int main(int argc,char** argv) {
                 else if(key&HidNpadButton_A)startScan(false);
             }
         }
-        if(dirty && !quit) { draw(); dirty=false; }
+        if(dirty && !quit) {
+            if(grid.visible)grid.drawGrid();
+            else draw();
+            dirty=false;
+        }
         svcSleepThread(16000000);
     }
     back();

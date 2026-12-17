@@ -68,13 +68,15 @@ struct Transfer {
     }
 };
 template<class Report>
-State index(const Config& cfg,Catalog& catalog,Report report,Catalog* names=nullptr){
+State index(const Config& cfg,Catalog& catalog,Report report,Catalog* names=nullptr,string* verified=nullptr){
     string body;
     Transfer transfer;
     transfer.body=&body;transfer.limit=MaxIndex;transfer.progress=report;
     auto state=transfer.get(cfg,"catalog.nxt");
     if(state!=State::Ready)return state;
-    return decode(cfg,body,catalog,names)?State::Ready:State::Invalid;
+    if(!decode(cfg,body,catalog,names))return State::Invalid;
+    if(verified)*verified=std::move(body);
+    return State::Ready;
 }
 template<class Report>
 State download(const string& sd,const Config& cfg,const Item& item,Report report){

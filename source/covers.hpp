@@ -23,9 +23,37 @@ inline vector<u32> artwork(const Item& row){
     if(!ok)return {};
     return decodeCover(bytes.data(),bytes.size());
 }
+inline int priority(State state){
+    switch(state){
+    case State::Ready:return 0;
+    case State::Update:return 1;
+    case State::Inbox:return 2;
+    case State::Installed:case State::External:return 3;
+    case State::NoCatalog:case State::Unchecked:return 5;
+    default:return 4;
+    }
+}
+inline void orderLibrary(List& rows){
+    std::stable_sort(rows.begin(),rows.end(),[](const auto& a,const auto& b){
+        int pa=priority(a.state),pb=priority(b.state);
+        if(pa!=pb)return pa<pb;
+        return std::lexicographical_compare(a.game.begin(),a.game.end(),b.game.begin(),b.game.end(),
+            [](unsigned char l,unsigned char r){return std::tolower(l)<std::tolower(r);});
+    });
+}
+inline u32 grey(u32 color){
+    unsigned y=((color&255)*54+((color>>8)&255)*183+((color>>16)&255)*19)>>8;
+    return (color&0xff000000u)|(y*0x010101u);
+}
 inline void tileArt(int x,int y,const Item& row,const vector<u32>& image){
+    bool dim=row.state==State::NoCatalog;
     if(image.size()==128*128){
-        for(int j=0;j<128;j++)std::copy_n(image.data()+j*128,128,pixels+(y+j)*stride+x);
+        for(int j=0;j<128;j++){
+            auto from=image.data()+j*128;
+            auto to=pixels+(y+j)*stride+x;
+            if(dim)std::transform(from,from+128,to,grey);
+            else std::copy_n(from,128,to);
+        }
         return;
     }
     // A readable title monogram when the console has no icon for the game.
@@ -33,8 +61,8 @@ inline void tileArt(int x,int y,const Item& row,const vector<u32>& image){
     for(unsigned char c:row.id)seed=seed*31+c;
     constexpr int tones[]={RGBA8_MAXALPHA(47,76,122),RGBA8_MAXALPHA(74,61,119),
         RGBA8_MAXALPHA(29,91,103),RGBA8_MAXALPHA(115,59,80)};
-    box(x,y,128,128,tones[seed%4]);
-    box(x+12,y+12,26,4,mint);
+    box(x,y,128,128,dim?grey(tones[seed%4]):u32(tones[seed%4]));
+    box(x+12,y+12,26,4,dim?grey(muted):mint);
     string initials;
     bool start=true;
     for(unsigned char ch:row.game){
@@ -43,15 +71,15 @@ inline void tileArt(int x,int y,const Item& row,const vector<u32>& image){
         if(initials.size()==3)break;
     }
     text(x+11,y+79,30,white,initials.empty()?"NX":initials,113);
-    text(x+12,y+113,14,muted,row.id.substr(8),110);
+    text(x+12,y+113,14,dim?grey(muted):muted,row.id.substr(8),110);
 }
 inline u32 tone(State state){
     if(state==State::Ready)return mint;
     if(state==State::External||state==State::Installed)return sky;
-    if(state==State::Outside||state==State::Absent)return muted;
+    if(state==State::Outside||state==State::Absent||priority(state)==5)return muted;
     return amber;
 }
-inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,int count,uint64_t total){
+inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,int count,uint64_t total,bool home=false){
     int first=cursor/PageSize*PageSize,end=std::min(first+PageSize,limit);
     if(art.size()+size_t(end-first)>24)art.clear();
     for(int i=first;i<end;i++)if(!art.contains(rows[i].id)){
@@ -59,23 +87,30 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     }
     ScreenFrame frame;
     box(42,34,6,30,mint);
-    text(64,60,29,white,tr("Katalog spolszczeń","Translation catalog"));
     bool mine=own&&limit==own;
-    text(435,58,21,mint,(mine?tr("Moje gry","My games"):tr("Wszystkie","All games"))+
-        "   /   "+to_string(limit));
-    text(728,58,20,muted,to_string(first/PageSize+1)+"  /  "+to_string((limit+PageSize-1)/PageSize));
-    text(879,58,20,mint,tr("Wybrano  ","Selected  ")+to_string(count)+"    •    "+sizeText(total),360);
+    if(home){
+        text(64,60,29,white,"NX Translate");
+        text(282,58,18,mint,"0.9.1");
+        text(414,58,21,white,(mine?tr("Z katalogu","In catalog"):tr("Moje gry","My games"))+"   /   "+to_string(limit));
+        text(879,58,19,mint,tr("Gotowe  ","Ready  ")+to_string(count)+
+             tr("     •     W katalogu  ","     •     Listed  ")+to_string(own),360);
+    }else{
+        text(64,60,29,white,tr("Katalog spolszczeń","Translation catalog"));
+        text(435,58,21,mint,(mine?tr("Moje gry","My games"):tr("Wszystkie","All games"))+"   /   "+to_string(limit));
+        text(879,58,20,mint,tr("Wybrano  ","Selected  ")+to_string(count)+"    •    "+sizeText(total),360);
+    }
+    text(711,58,20,muted,to_string(first/PageSize+1)+"  /  "+to_string((limit+PageSize-1)/PageSize));
     for(int i=first;i<end;i++){
         auto& row=rows[i];
         int x=42+(i%Columns)*205,y=94+((i-first)/Columns)*244;
         if(i==cursor)box(x-3,y-3,198,236,mint);
         box(x,y,192,230,i==cursor?active:card);
         tileArt(x+32,y+13,row,art.at(row.id));
-        if(row.selected){
+        if(!home&&row.selected){
             box(x+146,y+9,34,30,mint);
             text(x+154,y+32,22,bg,"+");
         }
-        text(x+12,y+174,18,white,row.game,168);
+        text(x+12,y+174,18,row.state==State::NoCatalog?muted:white,row.game,168);
         text(x+12,y+207,15,tone(row.state),label(row.state),170);
     }
     const auto& row=rows[cursor];
@@ -95,19 +130,42 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     }
     text(895,261,19,tone(row.state),label(row.state),322);
     box(895,280,321,1,active);
-    text(895,315,16,muted,tr("Autorzy","Authors"));
-    text(895,342,19,white,row.author,320);
-    text(895,381,16,muted,tr("Wydanie   /   rozmiar","Release   /   size"));
-    text(895,408,18,white,row.release+"   /   "+sizeText(row.bytes),320);
-    text(895,447,16,muted,tr("Gra   /   wymagana wersja","Game   /   required version"));
-    text(895,474,18,white,(row.version.empty()?"—":row.version)+"   /   "+row.versions,320);
-    if(row.state==State::External){
-        text(895,515,17,sky,tr("Pliki PL zgodne z katalogiem.","PL files match the catalog."),320);
-        text(895,541,17,muted,tr("Tylko odczyt. Bez zmian na SD.","Read only. No SD changes."),320);
-    }else if(row.state==State::Occupied)
-        text(895,525,17,amber,tr("Inny mod. Folder chroniony.","Other mod. Folder protected."),320);
-    else if(row.state==State::Update)
-        text(895,525,17,amber,tr("Zainstalowano   ","Installed   ")+row.installedRelease,320);
+    if(priority(row.state)==5){
+        text(895,315,16,muted,tr("Wersja gry","Game version"));
+        text(895,344,20,white,row.version.empty()?"—":row.version,320);
+        text(895,402,18,muted,row.state==State::NoCatalog?
+             tr("Brak wpisu dla tej gry.","No entry for this title."):
+             tr("Katalog niedostępny.","Catalog unavailable."),320);
+        text(895,442,18,sky,tr("R   Odśwież przez Wi-Fi","R   Refresh over Wi-Fi"),320);
+    }else{
+        text(895,315,16,muted,tr("Autorzy","Authors"));
+        text(895,342,19,white,row.author,320);
+        text(895,381,16,muted,tr("Wydanie   /   rozmiar","Release   /   size"));
+        text(895,408,18,white,row.release+"   /   "+sizeText(row.bytes),320);
+        text(895,447,16,muted,tr("Gra   /   wymagana wersja","Game   /   required version"));
+        text(895,474,18,white,(row.version.empty()?"—":row.version)+"   /   "+row.versions,320);
+        if(row.state==State::External){
+            text(895,515,17,sky,tr("Pliki PL zgodne z katalogiem.","PL files match the catalog."),320);
+            text(895,541,17,muted,tr("Tylko odczyt. Bez zmian na SD.","Read only. No SD changes."),320);
+        }else if(row.state==State::Occupied)
+            text(895,525,17,amber,tr("Inny mod. Folder chroniony.","Other mod. Folder protected."),320);
+        else if(row.state==State::Update)
+            text(895,525,17,amber,tr("Zainstalowano   ","Installed   ")+row.installedRelease,320);
+    }
+    if(home){
+        if(!note.empty())text(42,617,19,amber,note,1190);
+        else{
+            text(42,617,18,muted,tr("D-pad   Wybierz      ZL / ZR   Strona","D-pad   Select      ZL / ZR   Page"));
+            if(own&&own<int(rows.size()))text(462,617,18,sky,mine?tr("Y   Wszystkie gry","Y   All games"):tr("Y   Tylko z katalogu","Y   Listed games only"));
+            text(883,617,18,muted,tr("L   English       +   Wyjdź","L   Polski       +   Exit"));
+        }
+        box(42,642,1196,1,card);
+        text(42,686,20,mint,row.state==State::Ready?tr("A   Spolszcz grę","A   Install translation"):
+              row.state==State::Update?tr("A   Aktualizuj","A   Update"):tr("A   Szczegóły gry","A   Game details"),350);
+        text(461,686,20,white,tr("X   Lista i narzędzia","X   List and tools"));
+        text(883,686,20,white,tr("R   Panel Wi-Fi","R   Wi-Fi dashboard"));
+        return;
+    }
     text(42,617,19,muted,tr("D-pad   Wybierz       L / R   Strona","D-pad   Select       L / R   Page"));
     if(own&&own<int(rows.size()))text(540,617,19,sky,mine?tr("Y   Cały katalog","Y   Full catalog"):tr("Y   Moje gry","Y   My games"));
     box(42,642,1196,1,card);

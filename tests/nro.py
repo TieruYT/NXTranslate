@@ -8,7 +8,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 assets = root / "assets"
 expected = {"online.txt": "official.txt", "cacert.pem": "mozilla-ca.crt",
-            "LICENSE-certifi": "LICENSE-certifi"}
+            "LICENSE-certifi": "LICENSE-certifi", "catalog.nxt": "catalog.snapshot"}
 
 
 def embedded(nro):
@@ -45,6 +45,7 @@ def embedded(nro):
     url, key = result["online.txt"].decode("ascii").splitlines()
     assert url == "https://github.com/TieruYT/NXTranslate-feed/releases/download/feed"
     assert re.fullmatch("[a-f0-9]{64}", key)
+    assert result["catalog.nxt"][64:].startswith(b"NXT-FEED-1\n")
     ca = result["cacert.pem"].decode("ascii")
     assert "PRIVATE KEY" not in ca
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)

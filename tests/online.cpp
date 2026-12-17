@@ -19,7 +19,15 @@ int main(int argc,char** argv){
     auto bad=cfg;bad.key[0]^=1;
     assert(index(bad,docs,go)==State::Invalid&&docs.empty());
     Catalog names;
-    assert(index(cfg,docs,go,&names)==State::Ready&&!docs.empty()&&names.size()==docs.size());
+    string verified;
+    assert(index(cfg,docs,go,&names,&verified)==State::Ready&&!docs.empty()&&names.size()==docs.size());
+    auto path=home+"/official-catalog.nxt";
+    Catalog offline;
+    assert(saveSnapshot(path,verified)&&loadSnapshot(cfg,path,offline)&&offline==docs);
+    assert(!loadSnapshot(bad,path,offline));
+    verified.back()^=1;
+    assert(saveSnapshot(path,verified)&&!loadSnapshot(cfg,path,offline));
+    assert(!saveSnapshot(path,""));
     int passed=0,skipped=0;
     for(auto& [id,data]:docs){
         installer::Package pack;
