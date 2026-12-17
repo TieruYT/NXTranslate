@@ -2,6 +2,8 @@
 
 🇵🇱 [Polski (domyślny)](./README.md) · 🇬🇧 **English**
 
+![NX Translate 0.9.1 on Nintendo Switch. The library shows game covers and Polish translation details for Luigi’s Mansion 2 HD.](./docs/images/nx-translate-switch.jpg)
+
 **NX Translate** is a homebrew installer/manager for modded Nintendo Switch consoles (Atmosphère) paired with **NX Translate Studio** on Windows. It lets players download, install, update, and safely roll back game translations directly on the Switch over Wi-Fi — without a PC, DBI, or manual folder copying — while giving translators tools to scan game archives, transfer text files over Wi-Fi, edit strings, and publish updates.
 
 - 📦 **Download for Switch:** [NXTranslate-0.9.1.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.1/NXTranslate-0.9.1.nro)

@@ -2,6 +2,8 @@
 
 🇵🇱 **Polski (domyślny)** · 🇬🇧 [English](./README.en.md)
 
+![NX Translate 0.9.1 na Nintendo Switch. Biblioteka z okładkami gier i szczegółami spolszczenia Luigi’s Mansion 2 HD.](./docs/images/nx-translate-switch.jpg)
+
 **NX Translate** to narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
 
 - 📦 **Pobierz na Switcha:** [NXTranslate-0.9.1.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.9.1/NXTranslate-0.9.1.nro)
