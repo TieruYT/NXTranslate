@@ -213,6 +213,7 @@ inline bool changeOne(const string& sd,const Profile& p,State expected,const str
                 }
             }
             else if(p.kind==Kind::GameMaker){if(!dream(data))return false;}
+            else if(p.kind==Kind::Loc8){if(!loc8(data))return false;}
             else if(!unity(data,p.kind))return false;
         }
         hash=batch::hash(data);

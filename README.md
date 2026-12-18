@@ -6,7 +6,7 @@
 
 NX Translate pobiera, instaluje i aktualizuje spolszczenia bezpośrednio na Nintendo Switch z Atmosphère. Biblioteka pokazuje, które gry mają polską wersję, do których możesz pobrać tłumaczenie i gdzie jest już zainstalowany mod.
 
-**[Pobierz plik NRO](https://github.com/TieruYT/NXTranslate/releases/download/v0.16.1/NXTranslate-0.16.1.nro)** · [Katalog gier i autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Wydania i historia zmian](https://github.com/TieruYT/NXTranslate/releases)
+**[Pobierz plik NRO](https://github.com/TieruYT/NXTranslate/releases/download/v0.16.4/NXTranslate-0.16.4.nro)** · [Katalog gier i autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Wydania i historia zmian](https://github.com/TieruYT/NXTranslate/releases)
 
 ## Pierwsze uruchomienie
 

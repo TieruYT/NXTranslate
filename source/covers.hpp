@@ -207,7 +207,8 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
             tr("Folder gry jest chroniony.","Game folder protected."),320);
         text(895,459,17,white,hostNeeded?tr("potem otwórz NX Translate.","then open NX Translate."):
             tr("Oryginał pozostaje bez zmian.","Original stays unchanged."),320);
-        text(895,505,16,muted,verified?"Unity • EN / PL • offline":cfg->kind==localpl::Kind::Probe?
+        text(895,505,16,muted,verified?"Unity • EN / PL • offline":cfg->kind==localpl::Kind::Loc8?
+            "UbiArt • EN / PL • offline":cfg->kind==localpl::Kind::Probe?
             tr("Test tabeli EN / PL • Unity","EN / PL table probe • Unity"):"masagrator / FLiNSGM",320);
     }else if(auto p=special::find(row.id,row.version);home&&p&&row.manifest.empty()){
         text(895,312,17,muted,tr("Gra   /   wymagana wersja","Game   /   required version"),320);

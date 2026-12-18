@@ -1,5 +1,6 @@
 #pragma once
 #include <cstring>
+#include <map>
 #include <string_view>
 #include <vector>
 
@@ -8,7 +9,7 @@
 namespace localpl {
 using std::string;
 using View=std::string_view;
-enum class Kind {Config,Metadata,Header,Columns,Pairs,GameMaker,Pak,Oddworld,Probe};
+enum class Kind {Config,Metadata,Header,Columns,Pairs,GameMaker,Pak,Oddworld,Probe,Loc8};
 struct Profile {
     const char* id;
     const char* path;
@@ -32,7 +33,8 @@ constexpr Profile assets[]={
     {"01002FC00412C000","Atlas/Content/Paks/Atlas-Switch.pak",Kind::Pak,"Atlas/Content/Paks/Atlas-Switch_P.pak"},
     {"010048200B606000","MarsOrDie/Content/Paks/MarsOrDie-Switch.pak",Kind::Pak,"MarsOrDie/Content/Paks/MarsOrDie-Switch_P.pak"},
     {"01006C100EC08000","Dungeons/Content/Paks/pakchunk0-Switch.pak",Kind::Pak,"Dungeons/Content/Paks/pakchunk0-Switch_P.pak"},
-    {"0100E6B00DEA4000","ZoneUE4/Content/Paks/ZoneUE4-Switch.pak",Kind::Pak,"ZoneUE4/Content/Paks/ZoneUE4-Switch_P.pak"}
+    {"0100E6B00DEA4000","ZoneUE4/Content/Paks/ZoneUE4-Switch.pak",Kind::Pak,"ZoneUE4/Content/Paks/ZoneUE4-Switch_P.pak"},
+    {"01005FF002E2A000","enginedata/localisation/localisation.loc8",Kind::Loc8}
 };
 }
 #include "flins.hpp"
@@ -155,6 +157,66 @@ inline bool unity(string& s,Kind kind){
     string data=s.substr(at,len);
     if(!table(data,kind==Kind::Columns)||data.size()!=len)return false;
     s.replace(at,len,data);
+    return true;
+}
+// UbiArt Framework localisation.loc8: rebuild English (lang_id=0) using Polish (lang_id=10)
+// strings wherever Polish is non-empty, falling back to English for empty Switch-only entries
+// (preventing "<EMPTY:...>" placeholders). Leave all other languages and trailer intact.
+inline bool loc8(string& s){
+    auto be32=[&](size_t i){return __builtin_bswap32(word(s,i));};
+    auto putBe32=[&](string& out,uint32_t v){
+        uint32_t b=__builtin_bswap32(v);
+        out.append(reinterpret_cast<const char*>(&b),4);
+    };
+    if(s.size()<16||s.size()>16*1024*1024)return false;
+    uint32_t langs=be32(0);
+    if(langs<2||langs>64)return false;
+    size_t off=4,enStart=0,enEnd=0;
+    bool hasEn=false,hasPl=false;
+    std::vector<std::pair<uint32_t,View>> enEntries;
+    std::map<uint32_t,View> plMap;
+    for(uint32_t i=0;i<langs;++i){
+        if(off>s.size()||s.size()-off<8)return false;
+        size_t blockStart=off;
+        uint32_t id=be32(off),count=be32(off+4);
+        off+=8;
+        if(!count||count>200000)return false;
+        if(id==0){if(hasEn)return false;hasEn=true;enStart=blockStart;}
+        if(id==10){if(hasPl)return false;hasPl=true;}
+        for(uint32_t j=0;j<count;++j){
+            if(off>s.size()||s.size()-off<8)return false;
+            uint32_t eid=be32(off),len=be32(off+4);
+            off+=8;
+            if(len>s.size()-off)return false;
+            View text(s.data()+off,len);
+            if(id==0)enEntries.emplace_back(eid,text);
+            else if(id==10)plMap[eid]=text;
+            off+=len;
+        }
+        if(id==0)enEnd=off;
+    }
+    if(!hasEn||!hasPl||enEntries.size()!=plMap.size()||s.size()-off>4096)return false;
+    string rebuilt;
+    rebuilt.reserve(enEnd-enStart+65536);
+    putBe32(rebuilt,0);
+    putBe32(rebuilt,uint32_t(enEntries.size()));
+    size_t usedPl=0,fallbackEn=0;
+    for(auto [eid,enText]:enEntries){
+        auto it=plMap.find(eid);
+        View chosen=(it!=plMap.end()&&!it->second.empty())?it->second:enText;
+        if(it!=plMap.end()&&!it->second.empty())++usedPl;
+        else if(!enText.empty())++fallbackEn;
+        putBe32(rebuilt,eid);
+        putBe32(rebuilt,uint32_t(chosen.size()));
+        rebuilt.append(chosen.data(),chosen.size());
+    }
+    if(!usedPl||rebuilt.size()>32*1024*1024)return false;
+    string out;
+    out.reserve(s.size()-(enEnd-enStart)+rebuilt.size());
+    out.append(s.data(),enStart);
+    out.append(rebuilt);
+    out.append(s.data()+enEnd,s.size()-enEnd);
+    s.swap(out);
     return true;
 }
 inline bool dream(string& s){

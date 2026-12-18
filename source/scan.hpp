@@ -28,6 +28,7 @@ inline string classify(string name) {
     if(end(".msbt.zs")||end(".msbt.zstd")) return "MSBT.ZS";
     if(end(".msbt")) return "MSBT";
     if(end(".locres")) return "LOCRES";
+    if(end(".loc8")||end(".loc")) return "LOC8";
     if(end(".po")||end(".mo")||end(".translation")||end(".srt")||end(".vtt")) return "I18N";
     if(end(".sarc.zs") && has("/mals/")) return "SARC.ZS";
     if(has("/art/fe/") && has("english.") && (end(".data")||end(".dict"))) return "NLOC";

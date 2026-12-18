@@ -32,7 +32,7 @@ def safe_path(root, name):
         check(p and not p.startswith(".") and p[-1] not in " ." and
               not re.search(r'[\x00-\x1f<>:"\\|?*]', p) and
               not re.fullmatch(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?", p))
-    allowed = (".msbt",".locres",".po",".mo",".translation",".srt",".vtt",".sarc.zs",".data",
+    allowed = (".msbt",".locres",".loc8",".loc",".po",".mo",".translation",".srt",".vtt",".sarc.zs",".data",
                ".dict",".szs",".bea",".dat",".txt",".json",".csv",".tsv",".xml",".yaml",
                ".yml",".ini",".toml",".bin",".arc",".sarc",".pak",".bundle",".bytes",".pack",".zs",".zstd")
     check(name.lower().endswith(allowed))
