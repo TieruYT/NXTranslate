@@ -87,7 +87,10 @@ constexpr Profile profiles[]={
      false,"1704F20D3A8CCBD92C2E86D947BE26E768E71D25.ips","RomFS (3 ID) + 2 IPS",{
          {"0100AC20128AC001",103,1184895787,"d908d212c7e6c6d2098f0f9479356eed754a1b8ca5e7561100b882a8becb64ca"},
          {"0100AC20128AC002",4,3881525,"af2c0835f0e4744f521b8d80109ac88340f239a93bde29c5327b3a710a6fd4aa"}
-     }}
+     }},
+    {"0100E65002BB8000","1.6.15.13","2.2.9","DNKSH Team / MartinJHN",220,53475406,
+     "bfec48d86fc25623c13cf05755d762b2c9f5e50d1a4c2d518eed715ad43907f5","","",
+     false,"","RomFS (.xnb, pt-BR)"}
 };
 inline const Profile* find(const string& id,const string& version=""){
     const Profile* fallback=nullptr;
@@ -108,7 +111,7 @@ inline uint64_t totalBytes(const Profile& p){
     for(auto& e:p.extras)if(e.id)n+=e.bytes;
     return n;
 }
-inline bool isLoader(const Profile& p){return !*p.ipsName&&extraCount(p)==0;}
+inline bool isLoader(const Profile& p){return !*p.ipsName&&extraCount(p)==0&&std::string_view(p.label).find("ExeFS")!=std::string_view::npos;}
 inline string ipsBase(const string& sd,const Profile& p){
     return p.nroPatch?sd+"/atmosphere/nro_patches":wonder::root(sd);
 }

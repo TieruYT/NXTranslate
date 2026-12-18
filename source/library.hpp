@@ -120,6 +120,9 @@ inline bool changeSpecial(const Item& row){
         if(install&&row.id==special::Noire)
             text(64,440,19,sky,tr("Profil FR. Część menu pozostaje po angielsku, niektóre zdania po francusku.",
                 "FR profile. Some menus stay in English and a few lines may be in French."));
+        else if(install&&row.id=="0100E65002BB8000")
+            text(64,440,19,sky,tr("Podmienia profil pt-BR. W grze wybierz przycisk Polski / Português.",
+                "Replaces the pt-BR slot. Select the Polish / Português button in game."));
         text(64,640,22,mint,tr("A   Potwierdź        B   Anuluj","A   Confirm        B   Cancel"));
     }
     bool released=false;

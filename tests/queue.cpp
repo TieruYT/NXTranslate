@@ -384,7 +384,10 @@ int main(int argc,char** argv){
         assert(queueui::plan::method(probe)=="built-in-IPS");
     }
     // Verify special.hpp profiles including dual-version Zelda TOTK and multi-ID entries.
-    assert(std::size(special::profiles)==13);
+    assert(std::size(special::profiles)==14);
+    assert(special::find("0100E65002BB8000","1.6.15.13")!=nullptr);
+    assert(!special::isLoader(*special::find("0100E65002BB8000","1.6.15.13")));
+    assert(special::isLoader(*special::find("0100F2C0115B6000","1.4.3")));
     assert(std::string(special::find("0100F2C0115B6000","1.4.2")->version)=="1.4.2");
     assert(std::string(special::find("0100F2C0115B6000","1.4.3")->version)=="1.4.3");
     assert(special::extraCount(*special::find("010067300059A000"))==1);
@@ -393,7 +396,7 @@ int main(int argc,char** argv){
     assert(special::extraCount(*special::find("0100AC20128AC000"))==2);
     assert(special::find("010006E0230AC000")->nroPatch);
     assert(special::find("01005E701D168000")->nroPatch);
-    std::cout<<"All 10 built-in offline IPS profiles and 13 special profiles OK\n";
+    std::cout<<"All 10 built-in offline IPS profiles and 14 special profiles OK\n";
     std::cout<<"Unknown targets, isolated trial, undo and compatibility evidence OK\n";
     std::cout<<"One-game mismatch review, explicit X and B cancel OK\n";
     std::cout<<"Official PL, DLC pagination, wrong pack and unreadable status OK\n";

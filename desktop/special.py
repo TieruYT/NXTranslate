@@ -39,6 +39,8 @@ SOURCES = {
         ("010049900F546000", "Gracek", "1.1.1", "v1.1"),
     "026dac9188480f2612dca6f0ab7b57f654824c12bd93894f7d9d4bfc6e13897b":
         ("0100AC20128AC000", "talesofmaniac", "1.0.3", "v1.4"),
+    "2d893e6ee0faf1f38ba63b7a3641cd689bbfc4c0f3b1e380406bbc56c0c004ff":
+        ("0100E65002BB8000", "DNKSH Team / MartinJHN", "1.6.15.13", "2.2.9"),
 }
 
 
@@ -84,7 +86,10 @@ def prepare(archive, output):
             for path, size, opener in files_in:
                 root = "" if title in (LA, SR3) else "atmosphere/"
                 contents = root + "contents/" if root else ""
-                if contents and path.startswith(contents):
+                if title == "0100E65002BB8000" and path.startswith("Spolszczenie Podmiana/Content/"):
+                    group, rel = "data", "romfs/" + path[len("Spolszczenie Podmiana/"):]
+                    owners[group] = title
+                elif contents and path.startswith(contents):
                     parts = path.split("/", 3)
                     if len(parts) < 4:
                         raise ValueError(path)
