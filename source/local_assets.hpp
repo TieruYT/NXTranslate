@@ -8,7 +8,7 @@
 namespace localpl {
 using std::string;
 using View=std::string_view;
-enum class Kind {Config,Metadata,Header,Columns,Pairs,GameMaker,Pak};
+enum class Kind {Config,Metadata,Header,Columns,Pairs,GameMaker,Pak,Oddworld,Probe};
 struct Profile {
     const char* id;
     const char* path;
@@ -34,7 +34,12 @@ constexpr Profile assets[]={
     {"01006C100EC08000","Dungeons/Content/Paks/pakchunk0-Switch.pak",Kind::Pak,"Dungeons/Content/Paks/pakchunk0-Switch_P.pak"},
     {"0100E6B00DEA4000","ZoneUE4/Content/Paks/ZoneUE4-Switch.pak",Kind::Pak,"ZoneUE4/Content/Paks/ZoneUE4-Switch_P.pak"}
 };
+}
+#include "flins.hpp"
+namespace localpl {
 inline const Profile* find(const string& id){
+    if(id==oddworld.id)return &oddworld;
+    for(auto& p:probes)if(id==p.id)return &p;
     for(auto& p:assets)if(id==p.id)return &p;
     return id==castle.id?&castle:id==fia.id?&fia:nullptr;
 }

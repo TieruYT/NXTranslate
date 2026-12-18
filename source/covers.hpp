@@ -1,6 +1,7 @@
 #pragma once
 #include "official.hpp"
 #include "language_ips.hpp"
+#include "ips_import.hpp"
 #include "local_pl.hpp"
 #include "special.hpp"
 namespace queueui {
@@ -31,8 +32,8 @@ inline int priority(State state){
     switch(state){
     case State::Ready:return 0;
     case State::Update:return 1;
-    case State::ConfigReady:case State::LocalReady:case State::LocalRecover:case State::Inbox:return 2;
-    case State::ConfigActive:case State::LocalActive:case State::LocalManual:
+    case State::ImportReady:case State::ConfigReady:case State::LocalReady:case State::LocalRecover:case State::Inbox:return 2;
+    case State::ImportActive:case State::ConfigActive:case State::LocalActive:case State::LocalManual:
     case State::WonderManaged:case State::WonderDetected:case State::Official:case State::PackDetected:
     case State::Installed:case State::External:return 3;
     case State::NoCatalog:case State::Unchecked:return 5;
@@ -99,7 +100,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     bool mine=own&&limit==own;
     if(home){
         text(64,60,29,white,"NX Translate");
-        text(282,58,18,mint,"0.12.0");
+        text(282,58,18,mint,"0.13.0");
         text(414,58,21,white,(mine?tr("Gry z wpisem PL","PL listings"):tr("Moje gry","My games"))+"   /   "+to_string(limit));
         text(879,58,19,mint,tr("Gotowe  ","Ready  ")+to_string(count)+
              tr("     •     Wpisy PL  ","     •     PL entries  ")+to_string(own),360);
@@ -139,11 +140,19 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     }
     text(895,261,19,tone(row.state),label(row.state),322);
     box(895,280,321,1,active);
-    if(auto cfg=localpl::find(row.id);home&&cfg&&row.manifest.empty()){
+    if(home&&(row.state==State::ImportReady||row.state==State::ImportConflict||
+              row.state==State::ImportActive||row.state==State::ImportOld)){
+        text(895,312,17,amber,tr("Plik użytkownika • IPS","User file • IPS"),320);
+        text(895,353,18,white,row.version,320);
+        text(895,397,17,sky,row.id,320);
+        text(895,442,16,white,row.state==State::ImportConflict?tr("Sprawdź pliki i konflikty.","Check files and conflicts."):
+            tr("Źródło i Build ID do weryfikacji.","Verify origin and Build ID."),320);
+        text(895,482,16,muted,"NXTranslate / ips-import",320);
+    }else if(auto cfg=localpl::find(row.id);home&&cfg&&row.manifest.empty()){
         text(895,312,17,amber,tr("Eksperymentalne • offline","Experimental • offline"),320);
         text(895,350,18,white,row.version+(row.id=="01002FC00412C000"||row.id=="01006C100EC08000"?
             tr(" • sprawdź też PL w grze"," • check in-game PL"):""),320);
-        text(895,387,16,sky,cfg->path,320);
+        text(895,387,16,sky,cfg->kind==localpl::Kind::Oddworld?"global-metadata.dat":cfg->path,320);
         bool hostNeeded=row.state==State::ConfigHost,activeConfig=row.state==State::ConfigActive;
         text(895,428,17,white,hostNeeded?tr("Uruchom tę grę z R,","Hold R launching this game,"):
             activeConfig?tr("Ustawienia NX aktywne.","NX settings enabled."):
@@ -151,7 +160,8 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
             tr("Folder gry jest chroniony.","Game folder protected."),320);
         text(895,459,17,white,hostNeeded?tr("potem otwórz NX Translate.","then open NX Translate."):
             tr("Oryginał pozostaje bez zmian.","Original stays unchanged."),320);
-        text(895,505,16,muted,"masagrator / FLiNSGM",320);
+        text(895,505,16,muted,cfg->kind==localpl::Kind::Probe?
+            tr("Test tabeli EN / PL • Unity","EN / PL table probe • Unity"):"masagrator / FLiNSGM",320);
     }else if(auto p=special::find(row.id);home&&p&&row.manifest.empty()){
         text(895,312,17,muted,tr("Gra   /   wymagana wersja","Game   /   required version"),320);
         text(895,342,20,white,(row.version.empty()?"—":row.version)+"   /   "+p->version,320);
@@ -254,6 +264,8 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         }
         box(42,642,1196,1,card);
         text(42,686,20,batch::canTry(row)?amber:mint,batch::canTry(row)?trialAction(row):
+              row.state==State::ImportReady?tr("A   Sprawdź własny IPS","A   Review custom IPS"):
+              (row.state==State::ImportActive||row.state==State::ImportOld)?tr("A   Cofnij IPS","A   Undo IPS"):
               row.state==State::ConfigReady?tr("A   Spróbuj włączyć PL","A   Try enabling PL"):
               row.state==State::ConfigActive?tr("A   Cofnij ustawienia","A   Undo settings"):
               row.state==State::LocalReady?tr("A   Zainstaluj z SD","A   Install from SD"):

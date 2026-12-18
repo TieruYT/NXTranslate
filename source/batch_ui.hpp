@@ -21,6 +21,10 @@ inline string label(State s){
     case State::WonderManaged:return tr("IPS PL (NX)","PL IPS (NX)");
     case State::WonderOld:return tr("Inna wersja IPS","Old IPS version");
     case State::WonderConflict:return tr("Konflikt IPS","IPS conflict");
+    case State::ImportReady:return tr("Własny IPS na SD","Custom IPS on SD");
+    case State::ImportActive:return tr("Własny IPS (NX)","Custom IPS (NX)");
+    case State::ImportOld:return tr("Stary IPS (NX)","Old IPS (NX)");
+    case State::ImportConflict:return tr("Sprawdź własny IPS","Check custom IPS");
     case State::ConfigHost:return tr("PL • uruchom z R","PL • launch with R");
     case State::ConfigReady:return tr("PL • test offline","PL • offline test");
     case State::ConfigActive:return tr("PL • ustawienia NX","PL • NX settings");

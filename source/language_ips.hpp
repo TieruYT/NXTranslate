@@ -59,6 +59,7 @@ inline State inspect(const string& sd,const Profile& p,const string& version){
                 if(!f.name)continue;
                 string build=f.name;
                 build.resize(build.size()-4);
+                for(char& c:build)c=std::toupper(static_cast<unsigned char>(c));
                 if(!build.starts_with(upper)&&!upper.starts_with(build))continue;
                 if((seen&(1u<<i))||!matches(dir+"/"+name,f))return false;
                 seen|=1u<<i;

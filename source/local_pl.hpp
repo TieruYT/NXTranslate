@@ -1,6 +1,7 @@
 #pragma once
 #include "wonder.hpp"
 #include "local_pak.hpp"
+#include "local_metadata.hpp"
 
 namespace localpl {
 using std::string;
@@ -145,6 +146,8 @@ inline bool owned(const string& dir,const Profile& p,string& hash){
 }
 inline State inspect(const string& sd,const Profile& p,bool host){
     string dir=live(sd,p),hash;
+    if(&p==&oddworld&&installer::directory(dir)&&installer::directory(dir+"/romfs")&&
+       installer::directory(dir+"/romfs/Managed"))return inspect(sd,oddworldRoot,host);
     for(auto& d:{sd+"/atmosphere",sd+"/atmosphere/contents"})
         if(!installer::missing(d)&&!installer::directory(d))return State::ConfigConflict;
     if(installer::available(dir))return host?State::ConfigReady:State::ConfigHost;
@@ -159,6 +162,9 @@ inline bool writeAsset(const string& path,const string& data){
 }
 inline bool change(const string& sd,const Profile& p,State expected,const string& game){
     bool undo=expected==State::ConfigActive;
+    if(&p==&oddworld&&((undo&&installer::directory(live(sd,p)+"/romfs/Managed"))||
+       (!undo&&!game.empty()&&installer::missing(game+"/"+p.path))))
+        return change(sd,oddworldRoot,expected,game);
     if(!installer::initCrypto()||(!undo&&expected!=State::ConfigReady)||
        inspect(sd,p,!game.empty())!=expected)return false;
     auto dest=live(sd,p);
@@ -174,6 +180,8 @@ inline bool change(const string& sd,const Profile& p,State expected,const string
         }else{
             if(!binaryRead(src,data))return false;
             if(p.kind==Kind::Metadata){if(!metadata(data))return false;}
+            else if(p.kind==Kind::Oddworld){if(!oddworldLanguage(data))return false;}
+            else if(p.kind==Kind::Probe){if(!probeTable(data))return false;}
             else if(p.kind==Kind::GameMaker){if(!dream(data))return false;}
             else if(!unity(data,p.kind))return false;
         }
@@ -182,7 +190,7 @@ inline bool change(const string& sd,const Profile& p,State expected,const string
     string root=sd+"/switch/NXTranslate/local-pl";
     for(auto& d:{sd+"/switch",sd+"/switch/NXTranslate",root})
         if(!installer::mkdirSafe(d))return false;
-    auto cache=root+"/"+p.id+"-"+hash;
+    auto cache=root+"/"+p.id+(&p==&oddworldRoot?"-root-":"-")+hash;
     if(undo)return installer::missing(cache)&&rename(dest.c_str(),cache.c_str())==0;
     if(installer::missing(cache)){
         if(mkdir(cache.c_str(),0777))return false;

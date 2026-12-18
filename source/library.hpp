@@ -133,7 +133,7 @@ inline void configAction(const Item& row,const localpl::Profile& p){
         text(64,84,26,mint,undo?tr("Cofnąć ustawienia PL?","Undo PL settings?"):
             tr("Test lokalnego języka PL","Local Polish language test"));
         text(64,175,34,white,row.game,1140);
-        text(64,239,20,sky,p.path);
+        text(64,239,20,sky,p.kind==localpl::Kind::Oddworld?"global-metadata.dat":p.path);
         text(64,318,21,white,undo?tr("Ustawienia NX wrócą do katalogu local-pl na SD.",
             "NX settings will move back to local-pl on SD."):
             tr("Program sprawdzi format i zapisze zmienioną kopię na SD. Możliwe błędy czcionki.",
@@ -154,10 +154,47 @@ inline void configAction(const Item& row,const localpl::Profile& p){
            row.game,p.path,-1,false);
     bool ok=localpl::change("sdmc:",p,row.state,undo?"":"game:");
     if(!undo)romfsUnmount("game");
-    if(!ok)note=tr("Nie zmieniono gry. Sprawdź format pliku i folder moda na SD.",
+    if(!ok&&p.kind==localpl::Kind::Probe&&!undo)
+        note=tr("Nie udało się zastosować tabeli EN/PL. Sprawdź format i SD.","Could not apply EN/PL table. Check format and SD.");
+    else if(!ok)note=tr("Nie zmieniono gry. Sprawdź format pliku i folder moda na SD.",
         "Game unchanged. Check the file format and SD mod folder.");
     else note=undo?tr("Cofnięto ustawienia PL.","Polish settings disabled."):
         tr("Zapisano ustawienia. Uruchom grę bez R.","Settings saved. Launch the game without R.");
+}
+
+inline void importAction(const Item& row){
+    userips::Candidate file;
+    if(!file.load("sdmc:",row.id,row.version)||file.state!=row.state||file.key!=row.zip){
+        note=tr("Plik zmienił się. Sprawdź go ponownie.","File changed. Review it again.");return;
+    }
+    bool undo=file.state!=State::ImportReady;
+    {
+        ScreenFrame frame;
+        text(64,78,26,mint,undo?tr("Cofnąć własny IPS?","Undo custom IPS?"):tr("Własny IPS z karty SD","Custom IPS from SD"));
+        text(64,151,30,white,row.game,1140);
+        text(64,209,21,sky,row.id+"   /   "+file.version);
+        text(64,270,19,white,file.name,1140);
+        text(64,319,17,muted,"SHA-256   "+file.digest,1140);
+        text(64,408,21,amber,undo?tr("Oryginalny plik w ips-import pozostanie bez zmian.","Original file in ips-import is preserved."):
+             tr("Ten plik zmienia kod gry. NX nie sprawdza jego autora ani działania.",
+                "This file changes game code. NX cannot verify its author or purpose."));
+        if(!undo)text(64,456,20,white,tr("Potwierdź tylko dla zaufanego pliku i zgodnego Build ID.",
+            "Confirm only if you trust the file and have checked its Build ID."));
+        text(64,640,22,mint,undo?tr("A   Cofnij        B   Anuluj","A   Undo        B   Cancel"):
+            tr("X   Ufam źródłu i sprawdziłem Build ID        B   Anuluj","X   I trust the source and checked the Build ID        B   Cancel"));
+    }
+    auto button=undo?HidNpadButton_A:HidNpadButton_X;
+    bool released=false;
+    while(true){
+        if(!proceed())return;
+        if(!(padGetButtons(&pad)&button))released=true;
+        if(released&&(padGetButtonsDown(&pad)&button))break;
+        svcSleepThread(16000000);
+    }
+    if(!userips::change("sdmc:",file,row.version,undo||installed(strtoull(row.id.c_str(),nullptr,16))))
+        note=tr("Nie zmieniono IPS. Sprawdź plik i instalację gry.","IPS unchanged. Check file and game installation.");
+    else note=undo?tr("Cofnięto własny IPS.","Custom IPS disabled."):
+        tr("Skopiowano IPS. Sprawdź język w grze.","IPS copied. Check the in-game language.");
 }
 
 struct Library {
@@ -211,7 +248,18 @@ struct Library {
                 row.state=homeCatalog.empty()?State::Unchecked:State::NoCatalog;
                 row.state=g.id==wonder::Title?official::wonder("sdmc:",row.version):
                     official::classify(g.id,row.state,official::readMeta);
-                if(auto cfg=localpl::find(id))row.state=localpl::inspect("sdmc:",*cfg,g.id==host);
+                auto cfg=localpl::find(id);
+                if(cfg){
+                    auto state=localpl::inspect("sdmc:",*cfg,g.id==host);
+                    // Speculative Unity tables must not inflate PL availability.
+                    if(cfg->kind!=localpl::Kind::Probe||state==State::ConfigActive||
+                       (state==State::ConfigReady&&g.id==host))row.state=state;
+                }
+                userips::Candidate file;
+                if(row.state!=State::ConfigActive&&file.load("sdmc:",id,row.version)){
+                    row.state=file.state;
+                    row.zip=file.key;
+                }
                 if(auto profile=language::find(id)){
                     auto ips=language::inspect("sdmc:",*profile,row.version);
                     if((row.state!=State::PackDetected&&ips!=State::WonderVersion)||
@@ -260,6 +308,11 @@ struct Library {
         if(!(k&(HidNpadButton_A|HidNpadButton_X)))return;
         auto id=selected();
         auto state=rows[cursor].state;
+        if((k&HidNpadButton_A)&&(state==State::ImportReady||state==State::ImportActive||state==State::ImportOld)){
+            importAction(rows[cursor]);
+            if(!quit)rebuild();
+            return;
+        }
         if(auto cfg=localpl::find(id);cfg&&(k&HidNpadButton_A)&&
            (state==State::ConfigReady||state==State::ConfigActive)){
             configAction(rows[cursor],*cfg);

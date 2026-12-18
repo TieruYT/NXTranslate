@@ -1,4 +1,6 @@
-# Polski język na Switchu 1 w NX Translate 0.12.0
+# Polski język na Switchu 1 w NX Translate
+
+[Przegląd pozostałych 40 gier, testy Unity i import własnych plików IPS](IMPORT-IPS.md)
 
 ## Profile lokalne 0.12.0
 
@@ -60,7 +62,7 @@ Wersja wyświetlana w HOME musi pasować do tabeli. Aplikacja nie odczytuje Buil
 
 [FLiNSGM](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a) zawiera instrukcje w Markdown. Cztery tytuły z tej listy znalazły się już w tabeli powyżej. Wśród pozostałych 56 opisów 40 odwołuje się do ExeFS, a 16 opisuje pracę z danymi RomFS. To podział według treści instrukcji. Sam opis metody nie potwierdza zgodności z aktualnym wydaniem gry.
 
-Od 0.11.0 eksperymentalne profile mają FIA European Truck Racing Championship i Castle of No Escape 2. W 0.12.0 dołączyło pozostałe 14 gier RomFS. Dla 40 gier ExeFS potrzebujemy zweryfikowanych łatek do konkretnych kompilacji.
+Od 0.11.0 eksperymentalne profile mają FIA European Truck Racing Championship i Castle of No Escape 2. W 0.12.0 dołączyło pozostałe 14 gier RomFS. Opis pozostałych 40 gier znajdziesz w [tabeli możliwości i ograniczeń](IMPORT-IPS.md).
 
 | Gra i opis autora | Co sprawdzić |
 |---|---|
