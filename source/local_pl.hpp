@@ -1,16 +1,24 @@
 #pragma once
 #include "wonder.hpp"
+#include "local_pak.hpp"
 
 namespace localpl {
 using std::string;
 using batch::State;
-struct Profile {const char* id;const char* path;};
-constexpr Profile castle{"0100F5500FA0E000","locale.ini"};
-constexpr Profile fia{"01007510040E8000","COMMON/SETTINGS/SETTINGS.CFG"};
-inline const Profile* find(const string& id){
-    return id==castle.id?&castle:id==fia.id?&fia:nullptr;
-}
 constexpr size_t Max=512*1024;
+constexpr size_t MaxAsset=128*1024*1024;
+inline bool binaryRead(const string& path,string& data){
+    FILE* fp=fopen(path.c_str(),"rb");
+    if(!fp)return false;
+    auto size=fseeko(fp,0,SEEK_END)?-1:ftello(fp);
+    bool ok=size>0&&uint64_t(size)<=MaxAsset&&!fseeko(fp,0,SEEK_SET);
+    if(ok){
+        data.resize(size);
+        ok=fread(data.data(),1,data.size(),fp)==data.size()&&fgetc(fp)==EOF&&!ferror(fp);
+    }
+    fclose(fp);
+    return ok;
+}
 inline bool read(const string& path,string& data){
     FILE* fp=fopen(path.c_str(),"rb");
     if(!fp)return false;
@@ -112,7 +120,7 @@ inline bool owned(const string& dir,const Profile& p,string& hash){
         }
         return n=="romfs"||n=="local-pl.nxt";
     }))return false;
-    string path=dir+"/romfs",rest=p.path;
+    string path=dir+"/romfs",rest=target(p);
     while(true){
         auto slash=rest.find('/');
         auto leaf=rest.substr(0,slash);
@@ -121,11 +129,19 @@ inline bool owned(const string& dir,const Profile& p,string& hash){
         if(slash==string::npos)break;
         rest.erase(0,slash+1);
     }
-    string data;
     struct stat st{};
-    if(installer::info(path,st)||!S_ISREG(st.st_mode)||!read(path,data))return false;
-    hash=batch::hash(data);
-    return wonder::matches(dir+"/local-pl.nxt",receipt(p,hash));
+    if(installer::info(path,st)||!S_ISREG(st.st_mode)||st.st_size<=0||uint64_t(st.st_size)>MaxAsset)return false;
+    string marker=dir+"/local-pl.nxt",prefix=receipt(p,"");
+    prefix.pop_back();
+    auto size=uint64_t(st.st_size);
+    if(installer::info(marker,st)||!S_ISREG(st.st_mode)||uint64_t(st.st_size)!=prefix.size()+65)return false;
+    string data;
+    if(!binaryRead(marker,data)||!data.starts_with(prefix)||data.back()!='\n')return false;
+    hash=data.substr(prefix.size(),64);
+    uint64_t bytes=0;
+    std::vector<unsigned char> buffer(65536);
+    auto go=[](uint64_t){return true;};
+    return installer::hashValid(hash)&&installer::checkFile(path,{hash,size},bytes,buffer,go);
 }
 inline State inspect(const string& sd,const Profile& p,bool host){
     string dir=live(sd,p),hash;
@@ -133,6 +149,13 @@ inline State inspect(const string& sd,const Profile& p,bool host){
         if(!installer::missing(d)&&!installer::directory(d))return State::ConfigConflict;
     if(installer::available(dir))return host?State::ConfigReady:State::ConfigHost;
     return owned(dir,p,hash)?State::ConfigActive:State::ConfigConflict;
+}
+// The staged tree is verified by owned() before the final rename.
+inline bool writeAsset(const string& path,const string& data){
+    FILE* f=fopen(path.c_str(),"wbx");
+    if(!f)return false;
+    bool ok=fwrite(data.data(),1,data.size(),f)==data.size();
+    return !fclose(f)&&ok;
 }
 inline bool change(const string& sd,const Profile& p,State expected,const string& game){
     bool undo=expected==State::ConfigActive;
@@ -143,7 +166,17 @@ inline bool change(const string& sd,const Profile& p,State expected,const string
     if(undo){
         if(!owned(dest,p,hash))return false;
     }else{
-        if(!read(game+"/"+p.path,input)||!transform(p,input,data))return false;
+        string src=game+"/"+p.path;
+        if(p.kind==Kind::Config){
+            if(!read(src,input)||!transform(p,input,data))return false;
+        }else if(p.kind==Kind::Pak){
+            if(!pak::patch(p,src,data))return false;
+        }else{
+            if(!binaryRead(src,data))return false;
+            if(p.kind==Kind::Metadata){if(!metadata(data))return false;}
+            else if(p.kind==Kind::GameMaker){if(!dream(data))return false;}
+            else if(!unity(data,p.kind))return false;
+        }
         hash=batch::hash(data);
     }
     string root=sd+"/switch/NXTranslate/local-pl";
@@ -153,23 +186,26 @@ inline bool change(const string& sd,const Profile& p,State expected,const string
     if(undo)return installer::missing(cache)&&rename(dest.c_str(),cache.c_str())==0;
     if(installer::missing(cache)){
         if(mkdir(cache.c_str(),0777))return false;
-        string folder=cache+"/romfs";
-        if(!installer::mkdirSafe(folder)||
-           (&p==&fia&&(!installer::mkdirSafe(folder+"/COMMON")||
-                      !installer::mkdirSafe(folder+"/COMMON/SETTINGS")))||
-           !wonder::writeNew(folder+"/"+p.path,data)||
+        string folder=cache+"/romfs",file=folder+"/"+target(p);
+        std::vector<string> created;
+        bool ok=true;
+        for(size_t end=folder.size();end!=string::npos;end=file.find('/',end+1)){
+            auto dir=file.substr(0,end);
+            if(mkdir(dir.c_str(),0777)){ok=false;break;}
+            created.push_back(dir);
+        }
+        if(!ok||!writeAsset(file,data)||
            !wonder::writeNew(cache+"/local-pl.nxt",receipt(p,hash))){
-            unlink((cache+"/local-pl.nxt").c_str());
-            unlink((folder+"/"+p.path).c_str());
-            if(&p==&fia){
-                rmdir((folder+"/COMMON/SETTINGS").c_str());
-                rmdir((folder+"/COMMON").c_str());
+            if(ok){
+                unlink((cache+"/local-pl.nxt").c_str());
+                unlink(file.c_str());
             }
-            rmdir(folder.c_str());
+            for(auto i=created.rbegin();i!=created.rend();++i)rmdir(i->c_str());
             rmdir(cache.c_str());
             return false;
         }
     }
+    string().swap(data);
     string actual;
     if(!owned(cache,p,actual)||actual!=hash||!installer::mkdirSafe(sd+"/atmosphere")||
        !installer::mkdirSafe(sd+"/atmosphere/contents")||inspect(sd,p,true)!=expected)return false;

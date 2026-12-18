@@ -150,6 +150,8 @@ inline void configAction(const Item& row,const localpl::Profile& p){
     if(!undo&&(hexid(host)!=row.id||mounted||R_FAILED(romfsMountFromCurrentProcess("game")))){
         note=tr("Uruchom tę grę z R i otwórz NX Translate.","Hold R launching this game, then open NX Translate.");return;
     }
+    status(undo?tr("Cofanie zmian","Undoing changes"):tr("Sprawdzanie plików gry i tworzenie kopii","Checking game files and creating overlay"),
+           row.game,p.path,-1,false);
     bool ok=localpl::change("sdmc:",p,row.state,undo?"":"game:");
     if(!undo)romfsUnmount("game");
     if(!ok)note=tr("Nie zmieniono gry. Sprawdź format pliku i folder moda na SD.",

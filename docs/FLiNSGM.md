@@ -1,4 +1,38 @@
-# Polski język na Switchu 1 w NX Translate 0.10.0
+# Polski język na Switchu 1 w NX Translate 0.12.0
+
+## Profile lokalne 0.12.0
+
+**14 nowych eksperymentalnych profili offline** według [FLiNSGM masagratora](https://github.com/masagrator/FLiNSGM). Obejmują 15 identyfikatorów wydań, w tym dwie wersje Boulder Dash. Program korzysta z danych zainstalowanej gry. Katalog Wi-Fi nadal zawiera 44 paczki.
+
+Przytrzymaj **R** przy uruchamianiu wybranej gry, otwórz NX Translate, zaznacz jej okładkę i naciśnij **A**. Potwierdź próbę przyciskiem **A**. Zamknij aplikację i uruchom grę normalnie z angielskim językiem. Zmianę cofniesz na tej samej okładce przez **A → Cofnij ustawienia**. Przed aktualizacją gry cofnij zmianę i przygotuj ją ponownie po aktualizacji.
+
+**Testy na PC** objęły przykładowe pliki, instalację i cofanie na symulowanej karcie SD. Potrzebne są testy z rzeczywistymi plikami na Switchu.
+
+| Gra | Title ID | Plik źródłowy |
+|---|---|---|
+| For The King | `010069400B6BE000` | `Data/Managed/Metadata/global-metadata.dat` |
+| Farm Together | `010086B00BB50000` | `Data/resources.assets` |
+| Boulder Dash 30th Anniversary (JP) | `010089D00E236000` | `Data/resources.assets` |
+| Boulder Dash 30th Anniversary (EU/US) | `0100DB20107BE000` | `Data/resources.assets` |
+| BRAWL | `0100A42004718000` | `Data/resources.assets` |
+| American Fugitive | `010002B00C534000` | `Data/resources.assets` |
+| Bad Dream: Coma | `01000CB00D094000` | `game.win` |
+| City of Brass | `01009BC00B872000` | `COB/Content/Paks/COB-Switch.pak` |
+| Everspace – Stellar Edition | `0100DCF0093EC000` | `RSG/Content/Paks/pakchunk0-Switch.pak` |
+| Headsnatchers | `0100A8200C372000` | `Headsnatchers/Content/Paks/Headsnatchers-Switch.pak` |
+| Hellblade: Senua’s Sacrifice | `010044500CF8E000` | `HellbladeGame/Content/Paks/HellbladeGame-Switch.pak` |
+| Little Nightmares Complete Edition | `01002FC00412C000` | `Atlas/Content/Paks/Atlas-Switch.pak` |
+| Mars or Die! | `010048200B606000` | `MarsOrDie/Content/Paks/MarsOrDie-Switch.pak` |
+| Minecraft Dungeons | `01006C100EC08000` | `Dungeons/Content/Paks/pakchunk0-Switch.pak` |
+| Mutant Year Zero: Road to Eden – Deluxe Edition | `0100E6B00DEA4000` | `ZoneUE4/Content/Paks/ZoneUE4-Switch.pak` |
+
+Rozpoznanie Title ID wyświetla opcję próby. Program weryfikuje układ danych po potwierdzeniu. Profile wymagają osobnego uruchomienia gry z R, więc nie wchodzą do „Spolszcz wszystkie”. W Little Nightmares i Minecraft Dungeons najpierw sprawdź opcje języka w grze.
+
+- **Unity** obejmuje wybrane układy metadanych IL2CPP, tabel tekstowych i par kodów językowych. American Fugitive wymaga sąsiadujących pól kodu i nazwy. BRAWL wymaga angielskiego w drugiej kolumnie i może mieć braki w czcionce.
+- **Bad Dream: Coma** wymaga rozpoznania skryptu języka i oczekiwanej wartości początkowej w kontenerze GameMaker. Maksymalny rozmiar pojedynczego pliku Unity lub GameMaker wynosi 128 MiB.
+- **Unreal** wymaga czytelnego indeksu PAK w wersji 3–9, nieszyfrowanych zasobów lokalizacji bez kompresji albo z kompresją zlib i odpowiadających sobie ścieżek PL i EN. Maksymalny indeks to 48 MiB, a limit treści łatki to 16 MiB. Program tworzy osobny plik `_P.pak` na SD. Inne układy katalogów lub sposób ładowania łatki mogą uniemożliwić zmianę języka.
+- **Na karcie SD** program używa wyłącznie wolnego katalogu tytułu w `atmosphere/contents`. Cofnięcie przenosi zweryfikowaną kopię do `switch/NXTranslate/local-pl`. Zmiany w plikach lub dodatkowy mod blokują przenoszenie. Kopie pozostają na karcie.
+- **Zgłoszenia** powinny zawierać nazwę gry, Title ID, numer wersji z HOME, wynik próby w aplikacji i zachowanie w grze. Nie dołączaj plików gry.
 
 ## Osiem gier z łatkami masagratora
 
@@ -26,7 +60,7 @@ Wersja wyświetlana w HOME musi pasować do tabeli. Aplikacja nie odczytuje Buil
 
 [FLiNSGM](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a) zawiera instrukcje w Markdown. Cztery tytuły z tej listy znalazły się już w tabeli powyżej. Wśród pozostałych 56 opisów 40 odwołuje się do ExeFS, a 16 opisuje pracę z danymi RomFS. To podział według treści instrukcji. Sam opis metody nie potwierdza zgodności z aktualnym wydaniem gry.
 
-Pierwsze dwa prototypy do sprawdzenia na własnych plikach to **FIA European Truck Racing Championship** i **Castle of No Escape 2**. Potrzebne są przykładowe konfiguracje dla konkretnego wydania, sprawdzenie polskich znaków i test przywrócenia poprzednich ustawień. Dla gier z ExeFS potrzebujemy zweryfikowanej łatki dla danej kompilacji oraz potwierdzenia obecności tekstów PL.
+Od 0.11.0 eksperymentalne profile mają FIA European Truck Racing Championship i Castle of No Escape 2. W 0.12.0 dołączyło pozostałe 14 gier RomFS. Dla 40 gier ExeFS potrzebujemy zweryfikowanych łatek do konkretnych kompilacji.
 
 | Gra i opis autora | Co sprawdzić |
 |---|---|

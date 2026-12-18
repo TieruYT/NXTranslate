@@ -6,11 +6,19 @@
 
 **NX Translate** to narzędzie dla zmodowanego Nintendo Switch (Atmosphère) oraz towarzyszący edytor **NX Translate Studio** na PC (Windows). Pozwala graczom pobierać, instalować, aktualizować i bezpiecznie cofać spolszczenia bezpośrednio z konsoli po Wi-Fi — bez ręcznego kopiowania folderów, DBI i komputera — a twórcom spolszczeń ułatwia skanowanie plików tekstowych gry, przesyłanie ich po Wi-Fi na PC oraz publikację aktualizacji.
 
-- 📦 **Pobierz na Switcha:** [NXTranslate-0.11.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.11.0/NXTranslate-0.11.0.nro)
+- 📦 **Pobierz na Switcha:** [NXTranslate-0.12.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.12.0/NXTranslate-0.12.0.nro)
 - 📚 **Katalog spolszczeń PL (Feed):** [TieruYT/NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed) · [Lista gier wg autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)
 - 📝 **Zgłoś nowe spolszczenie lub aktualizację (dla autorów):** [Formularz GitHub Issues](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 
 ---
+
+## Nowości w 0.12.0
+
+**14 nowych eksperymentalnych profili offline** według [FLiNSGM masagratora](https://github.com/masagrator/FLiNSGM). Obejmują 15 identyfikatorów wydań, w tym dwie wersje Boulder Dash. Program korzysta z danych zainstalowanej gry. Katalog Wi-Fi nadal zawiera 44 paczki.
+
+Przytrzymaj **R** przy uruchamianiu wybranej gry, otwórz NX Translate, zaznacz jej okładkę i naciśnij **A**. Potwierdź próbę przyciskiem **A**. Zamknij aplikację i uruchom grę normalnie z angielskim językiem. Zmianę cofniesz na tej samej okładce przez **A → Cofnij ustawienia**. Przed aktualizacją gry cofnij zmianę i przygotuj ją ponownie po aktualizacji.
+
+**Testy na PC** objęły przykładowe pliki, instalację i cofanie na symulowanej karcie SD. Potrzebne są testy z rzeczywistymi plikami na Switchu. [Gry, obsługiwane formaty i ograniczenia](docs/FLiNSGM.md).
 
 ## Nowości w 0.11.0
 
@@ -74,9 +82,9 @@ Po uruchomieniu widzisz okładki swoich gier. Pierwsze są tytuły gotowe do ins
 - **R → Y** otwiera katalog z okładkami z konsoli. Krzyżak wybiera grę, **L / R** przełączają strony, **Y** zmienia zakres, **X** zaznacza i **A** pokazuje listę do potwierdzenia. Przy braku okładki program używa lokalnego JPEG lub inicjałów.
 - **Wgrano ręcznie** wskazuje spolszczenie rozpoznane po SHA-256 plików z podpisanego katalogu. Takie instalacje są tylko do odczytu.
 
-W 0.9.0–0.10.0 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie uruchom program w hbmenu. W 0.8.3 i starszych wersjach skopiuj nowy plik NRO ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
+W 0.9.0–0.11.0 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i ponownie uruchom program w hbmenu. W 0.8.3 i starszych wersjach skopiuj nowy plik NRO ręcznie. [Instrukcja testów, aktualizacji i odzyskiwania](UPDATE-PL.md).
 
-## Funkcje wydania 0.11.0
+## Funkcje wydania 0.12.0
 
 - **Dashboard biblioteki po naciśnięciu `R`:** automatyczne sprawdzenie zainstalowanych gier (`Title ID` i dokładna wersja gry) względem podpisanego katalogu online — od razu widzisz liczbę dostępnych spolszczeń, już zainstalowanych, dostępnych aktualizacji, zajętych folderów oraz wolne miejsce na karcie SD.
 - **Spolszcz wszystkie (`A`) i Aktualizuj wszystkie (`X`):** zbiorcze pobieranie przez HTTPS z paskiem postępu, prędkością, szacowanym czasem i automatycznym wznawianiem przerwanych transferów (`HTTP Range`).
@@ -95,7 +103,7 @@ W 0.9.0–0.10.0 naciśnij **R**, potwierdź aktualizację przyciskiem **A** i p
 
 ### 1. Instalacja jednym plikiem
 
-1. Pobierz [NXTranslate-0.11.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.11.0/NXTranslate-0.11.0.nro).
+1. Pobierz [NXTranslate-0.12.0.nro](https://github.com/TieruYT/NXTranslate/releases/download/v0.12.0/NXTranslate-0.12.0.nro).
 2. Skopiuj plik do `sdmc:/switch/`. Przy pierwszym użyciu funkcji online aplikacja sama utworzy katalog roboczy `switch/NXTranslate/`.
 
 Przycisk **R** korzysta z adresu katalogu, klucza publicznego Ed25519 i certyfikatów HTTPS wbudowanych w NRO. Po pobraniu katalogu w nagłówku pojawi się **GitHub / NRO**. Poprzednie pliki `online.txt` i `cacert.pem` mogą pozostać na karcie. Tylko przy korzystaniu z [własnego serwera](ONLINE-PL.md) przytrzymaj **B** i naciśnij **R**.

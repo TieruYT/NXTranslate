@@ -99,7 +99,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     bool mine=own&&limit==own;
     if(home){
         text(64,60,29,white,"NX Translate");
-        text(282,58,18,mint,"0.11.0");
+        text(282,58,18,mint,"0.12.0");
         text(414,58,21,white,(mine?tr("Gry z wpisem PL","PL listings"):tr("Moje gry","My games"))+"   /   "+to_string(limit));
         text(879,58,19,mint,tr("Gotowe  ","Ready  ")+to_string(count)+
              tr("     •     Wpisy PL  ","     •     PL entries  ")+to_string(own),360);
@@ -141,7 +141,8 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     box(895,280,321,1,active);
     if(auto cfg=localpl::find(row.id);home&&cfg&&row.manifest.empty()){
         text(895,312,17,amber,tr("Eksperymentalne • offline","Experimental • offline"),320);
-        text(895,350,18,white,row.version,320);
+        text(895,350,18,white,row.version+(row.id=="01002FC00412C000"||row.id=="01006C100EC08000"?
+            tr(" • sprawdź też PL w grze"," • check in-game PL"):""),320);
         text(895,387,16,sky,cfg->path,320);
         bool hostNeeded=row.state==State::ConfigHost,activeConfig=row.state==State::ConfigActive;
         text(895,428,17,white,hostNeeded?tr("Uruchom tę grę z R,","Hold R launching this game,"):
