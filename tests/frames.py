@@ -35,6 +35,7 @@ int fb=0,openFrames=0,presented=0;
 u32* pixels;
 u32 stride;
 constexpr u32 bg=0,card=1,active=2,white=3,mint=4,amber=5,muted=6;
+#include "version.hpp"
 string tr(const char* pl,const char*){return pl;}
 string hexid(u64){return "1";}
 string profile(u64){return "NLOC";}

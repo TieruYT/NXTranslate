@@ -2,6 +2,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include "version.hpp"
 #include "batch.hpp"
 using std::string;
 using std::to_string;
@@ -360,31 +361,39 @@ int main(int argc,char** argv){
         r.manifest=string(64,'0');
         assert(!compatibility::lookup(r));
     }
-    // Verify built-in offline IPS profiles (Burnout 1.0.0 and DOOM 1.4).
-    for(auto [id,ver]:std::initializer_list<std::pair<const char*,const char*>>{
-        {"0100DBF01000A000","1.0.0"},{"0100416004C00000","1.4"}}){
-        auto* prof=language::find(id);
-        assert(prof&&language::offline(*prof));
-        assert(language::inspect("sdmc:",*prof,"9.9.9")==State::WonderVersion);
-        assert(language::inspect("sdmc:",*prof,ver)==State::WonderPatch);
+    // Verify ALL built-in offline IPS profiles (Burnout, DOOM and 8 PLSwitchPatches).
+    for(const auto& prof:language::profiles){
+        assert(language::offline(prof));
+        assert(language::inspect("sdmc:",prof,"9.9.9")==State::WonderVersion);
+        assert(language::inspect("sdmc:",prof,prof.version)==State::WonderPatch);
         auto fetch=[](const language::File& f,string& out){
             assert(f.embedded!=nullptr);
             out.assign(reinterpret_cast<const char*>(f.embedded),f.size);
             return language::valid(f,out);
         };
-        assert(language::change("sdmc:",*prof,ver,State::WonderPatch,true,fetch));
-        assert(language::inspect("sdmc:",*prof,ver)==State::WonderManaged);
-        assert(language::inspect("sdmc:",*prof,"9.9.9")==State::WonderOld);
-        assert(language::change("sdmc:",*prof,ver,State::WonderManaged,true,fetch));
-        assert(language::inspect("sdmc:",*prof,ver)==State::WonderPatch);
+        assert(language::change("sdmc:",prof,prof.version,State::WonderPatch,true,fetch));
+        assert(language::inspect("sdmc:",prof,prof.version)==State::WonderManaged);
+        assert(language::inspect("sdmc:",prof,"9.9.9")==State::WonderOld);
+        assert(language::change("sdmc:",prof,prof.version,State::WonderManaged,true,fetch));
+        assert(language::inspect("sdmc:",prof,prof.version)==State::WonderPatch);
         auto noFetch=[](const language::File&,string&){assert(false);return false;};
-        assert(language::change("sdmc:",*prof,ver,State::WonderPatch,true,noFetch));
-        assert(language::inspect("sdmc:",*prof,ver)==State::WonderManaged);
-        assert(language::change("sdmc:",*prof,ver,State::WonderManaged,true,noFetch));
-        batch::Item probe;probe.id=id;probe.version=ver;probe.state=State::WonderPatch;
+        assert(language::change("sdmc:",prof,prof.version,State::WonderPatch,true,noFetch));
+        assert(language::inspect("sdmc:",prof,prof.version)==State::WonderManaged);
+        assert(language::change("sdmc:",prof,prof.version,State::WonderManaged,true,noFetch));
+        batch::Item probe;probe.id=prof.id;probe.version=prof.version;probe.state=State::WonderPatch;
         assert(queueui::plan::method(probe)=="built-in-IPS");
     }
-    std::cout<<"Built-in offline IPS profiles (Burnout 1.0.0, DOOM 1.4) OK\n";
+    // Verify special.hpp profiles including dual-version Zelda TOTK and multi-ID entries.
+    assert(std::size(special::profiles)==13);
+    assert(std::string(special::find("0100F2C0115B6000","1.4.2")->version)=="1.4.2");
+    assert(std::string(special::find("0100F2C0115B6000","1.4.3")->version)=="1.4.3");
+    assert(special::extraCount(*special::find("010067300059A000"))==1);
+    assert(special::extraCount(*special::find("0100317013770000"))==3);
+    assert(special::extraCount(*special::find("010049900F546000"))==3);
+    assert(special::extraCount(*special::find("0100AC20128AC000"))==2);
+    assert(special::find("010006E0230AC000")->nroPatch);
+    assert(special::find("01005E701D168000")->nroPatch);
+    std::cout<<"All 10 built-in offline IPS profiles and 13 special profiles OK\n";
     std::cout<<"Unknown targets, isolated trial, undo and compatibility evidence OK\n";
     std::cout<<"One-game mismatch review, explicit X and B cancel OK\n";
     std::cout<<"Official PL, DLC pagination, wrong pack and unreadable status OK\n";

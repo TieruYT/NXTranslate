@@ -19,12 +19,13 @@ inline void changeLanguage(const Item& row){
         note=tr("Stan IPS zmienił się. Spróbuj ponownie.","IPS status changed. Try again.");return;
     }
     bool embedded=profile&&language::offline(*profile);
+    bool verified=row.id=="0100DBF01000A000"||row.id=="0100416004C00000";
     {
         ScreenFrame frame;
         text(64,84,26,mint,undo?tr("Cofnąć łatkę IPS?","Undo IPS patch?"):tr("Włączyć polski przez IPS?","Enable Polish via IPS?"));
         text(64,175,34,white,row.game,1140);
         text(64,235,22,sky,tr("Gra  ","Game  ")+row.version+"     /     IPS  "+(profile?profile->version:patch->version)+
-            (embedded?"     /     masagrator • FLiNSGM":profile?"     /     masagrator • GitHub":"     /     masagrator • Graj Po Polsku"));
+            (verified?"     /     masagrator • FLiNSGM":profile?"     /     masagrator • PLSwitchPatches":"     /     masagrator • Graj Po Polsku"));
         text(64,320,22,white,undo?tr("Łatka NX wróci do lokalnego Inbox. Możesz ją włączyć ponownie.",
             "The NX patch returns to the local Inbox. You can enable it again."):
             (profile&&!embedded)?tr("Pierwsze pobranie z GitHub wymaga Wi-Fi. Po instalacji uruchom grę ponownie.",
@@ -101,7 +102,7 @@ inline special::Progress localProgress(const Item& row){
 }
 
 inline bool changeSpecial(const Item& row){
-    auto p=special::find(row.id);
+    auto p=special::find(row.id,row.version);
     if(!p)return false;
     bool install=row.state==State::LocalReady;
     {
@@ -111,8 +112,10 @@ inline bool changeSpecial(const Item& row){
         text(64,175,34,white,row.game,1140);
         text(64,235,22,sky,row.version+"     /     "+p->author+"     /     "+p->release);
         text(64,320,22,amber,!install?tr("Pliki wrócą do switch/NXTranslate/special/.","Files return to switch/NXTranslate/special/."):
+            p->nroPatch?tr("Łatka NRO IPS zmienia kod modułu podczas uruchamiania.","This NRO IPS changes module code at launch."):
             *p->ipsName?tr("Łatka IPS zmienia kod gry podczas uruchamiania.","This IPS changes game code at launch."):
-            tr("Gra uruchomi dodatkowy kod loadera ZeldaPL.","The game will run the ZeldaPL loader."));
+            special::isLoader(*p)?tr("Gra uruchomi dodatkowy kod loadera ExeFS.","The game will run an extra ExeFS loader."):
+            tr("Zostaną przeniesione wszystkie foldery RomFS tej gry.","All RomFS folders for this game will be activated."));
         text(64,385,20,white,tr("Przed zmianą zamknij tę grę.","Close this game before making changes."));
         if(install&&row.id==special::Noire)
             text(64,440,19,sky,tr("Profil FR. Część menu pozostaje po angielsku, niektóre zdania po francusku.",
@@ -306,10 +309,10 @@ struct Library {
             bool known=R_SUCCEEDED(nsStatus)&&R_SUCCEEDED(nsIsAnyApplicationEntityInstalled(g.id,&present));
             presence[id]=!known?plan::Presence::Unknown:present?plan::Presence::Installed:plan::Presence::Missing;
             auto it=homeCatalog.find(id);
-            if(auto p=special::find(id)){
+            if(auto p=special::find(id,g.version)){
                 Item row;
                 row.id=id;row.game=g.name;row.version=g.version;
-                row.author=p->author;row.release=p->release;row.versions=p->version;row.bytes=p->bytes;
+                row.author=p->author;row.release=p->release;row.versions=p->version;row.bytes=special::totalBytes(*p);
                 special::Paths x("sdmc:",*p);
                 special::Check check{*p,localProgress(row)};
                 row.state=skip?State::LocalSkipped:check.inspect(x,row.version,known&&present,true);

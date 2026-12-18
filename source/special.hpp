@@ -5,11 +5,21 @@
 namespace special {
 using batch::State;
 using std::string;
+struct Extra {
+    const char *id;
+    size_t files;
+    uint64_t bytes;
+    const char *dataHash;
+};
 struct Profile {
     const char *id,*version,*release,*author;
     size_t files;
     uint64_t bytes;
     const char *dataHash,*ipsName,*ipsHash;
+    bool nroPatch=false;
+    const char *ipsName2="";
+    const char *label="";
+    Extra extras[3]{};
 };
 inline constexpr char Saints3[]="0100DE600BEEE000";
 inline constexpr char Noire[]="0100830004FB6000";
@@ -17,13 +27,19 @@ constexpr Profile profiles[]={
     {Saints3,"1.6.1","PL","MasaGratoR",1,56,
      "c0205038e0b45b467c57c0d88bc06b4e2a08cf4ef8cbc75f39ad4ea4773368cc",
      "A8631EDCC001304592B3843F661F9B2D.ips",
-     "0d1909511d3276398988e81a68e36885ab42fba5908547d71ca1ea6d3ceba0f7"},
+     "0d1909511d3276398988e81a68e36885ab42fba5908547d71ca1ea6d3ceba0f7",
+     false,"","IPS + config.ini (ES)"},
     {Noire,"1.2","PL","MasaGratoR",7,1071109482,
      "758ae414ca6047d010588e8e890802e5e881de0bb7887e8abb8460dc47dc2d2c",
      "40F973CE3B5EC8D79551BFD61FDD4301.ips",
-     "b75bf80cc77231239d409a0e13936b56633a6ecf132c5988e9fe3a8dc2ee19fa"},
+     "b75bf80cc77231239d409a0e13936b56633a6ecf132c5988e9fe3a8dc2ee19fa",
+     false,"","RomFS + IPS + config.ini (FR)"},
     {"0100F2C0115B6000","1.4.3","3.2","pogo",6,12973545,
-     "7bbfb944d8c93adda7d815c41ede74a09a93b1ae0f6cf66809c163abf6aa6879","",""},
+     "7bbfb944d8c93adda7d815c41ede74a09a93b1ae0f6cf66809c163abf6aa6879","","",
+     false,"","ZeldaPL + ExeFS"},
+    {"0100F2C0115B6000","1.4.2","3.2","pogo",6,12973389,
+     "4489d05245d3579da443f8100cb46f328392635d16608cf11f011331beb02f49","","",
+     false,"","ZeldaPL + ExeFS"},
     {"010055D009F78000","1.2.0","0.89","Niux",3820,143144783,
      "2f86f465fabca241929fbfca7f9176cb057b41716d0ea95e7c049c9a90013c34",
      "89048449BA238C8CF565518B83BF02D300000000000000000000000000000000.ips",
@@ -31,21 +47,82 @@ constexpr Profile profiles[]={
     {"010069401ADB8000","1.05","1.0.0","pogo",2,521245848,
      "a4492a5cb61a13b50ed6888628e0e88f6d2eddad3c3e44c2eb1ed5ab999dd48d",
      "C841FFE2717FF03A13990480C51DA73F091C04FA000000000000000000000000.ips",
-     "7326fdca5f424567e64f90bd9406f46078311e0906b60164cf8ac2111cf2849d"}
+     "7326fdca5f424567e64f90bd9406f46078311e0906b60164cf8ac2111cf2849d"},
+    {"010006E0230AC000","2.1.0","v1.2","talesofmaniac",100,68161273,
+     "f5dc4182976cb42dceea899a4b453150e071d93b624c5bf03dac2c27da530ec8",
+     "A32E6572046D830438F08A5162E04857F6BC10FE.ips",
+     "361d23a7cdda31638ca0cdb529c80d4c7478aa1f6fa7954a380d3dce3d024b8e",
+     true,"","RomFS + NRO IPS"},
+    {"01005E701D168000","1.0.3","v1.4","talesofmaniac",127,79476787,
+     "77dd80f1c2d6f6f2984ea9c1a90ab549615a5f45d85fa64c097e7faa382ab512",
+     "A76D52439DD341711DE26583824378300AD550CB.ips",
+     "ad2b616ee372e4931bcc5ea2e02b31d1c64cd8b0decf800ee15ad96dc2412b75",
+     true,"","RomFS + NRO IPS"},
+    {"01007A2027548000","1.0.3","v5","pogo",625,78901860,
+     "2c4467733f216ed1547e34e8190844b079115138c14a216f23a5c330201fc6f9","","",
+     false,"","TrailsPL + ExeFS"},
+    {"010067300059A000","1.9.589692","2.1","pogo",3,46451750,
+     "450e412b5bc873bf1319ddd62a3fd438fe4ec27b6be72b6c0c3e5dd2b8c9b2e1","","",
+     false,"","RomFS + DLC (2 ID)",{
+         {"010067300059B003",2,22354647,"b9da5cb7c7aa16b36b3eae98e208413f2207adba43809ec76f491e0fb9483796"}
+     }},
+    {"0100317013770000","1.6.2225577","PL","pogo",2,13274046,
+     "c2b72b6cb3b011b23dbd7b9ce65fb2d09a9fa3ca3353d9a25ed87ca714b80816","","",
+     false,"","RomFS + DLC (4 ID)",{
+         {"0100317013771005",2,137216941,"55d03bd82a259aa9ee17b95856ec88af9d6b4d1f8585d9431e65839827cf1cab"},
+         {"0100317013771006",2,58479152,"61d7c49f93e2b7fb0bcf69de0abb409996231fe8d7475b289b45a48c2a4a27b1"},
+         {"0100317013771007",2,87538656,"3ea3dcd63923d43061239ccf8961d8c2e6aecea6a43ba2ba636cb89ef7e8dc08"}
+     }},
+    {"010049900F546000","1.1.1","v1.1","Gracek",2,12187,
+     "9dbea4a263013abfb795e6e52465d3d1554b8b6e9234c8e23893c899c597e6d2","","",
+     false,"","RomFS (4 ID)",{
+         {"010049900F546001",11,4863948,"6aa612eb3d271c19858263556fd70a992a0423f67b905f5089cf8d886a4d578d"},
+         {"010049900F546002",3,675969490,"0da428bb6a24673b5df4f9cf3e1481fc35754b1a3f3c3332c1655bb8dfd26182"},
+         {"010049900F546003",9,4333826,"f45814c513fe14b2806e730f72fea22b854ddde74c1e7ed8e3722932e5672f71"}
+     }},
+    {"0100AC20128AC000","1.0.3","v1.4","talesofmaniac",1,11262273,
+     "67ef76a83ccca2e78462cf83909543e7acc68ba0b4d00537def0415a2980b733",
+     "7A54FB69872AA45A58E58E80F8672F9A6B6B7A9E.ips",
+     "d37156a94ad804973017412921105cb6b1a8476c67062ae38652109957d9bf6f",
+     false,"1704F20D3A8CCBD92C2E86D947BE26E768E71D25.ips","RomFS (3 ID) + 2 IPS",{
+         {"0100AC20128AC001",103,1184895787,"d908d212c7e6c6d2098f0f9479356eed754a1b8ca5e7561100b882a8becb64ca"},
+         {"0100AC20128AC002",4,3881525,"af2c0835f0e4744f521b8d80109ac88340f239a93bde29c5327b3a710a6fd4aa"}
+     }}
 };
-inline const Profile* find(const string& id){
-    for(auto& p:profiles)if(id==p.id)return &p;
-    return nullptr;
+inline const Profile* find(const string& id,const string& version=""){
+    const Profile* fallback=nullptr;
+    for(auto& p:profiles){
+        if(id!=p.id)continue;
+        if(!fallback)fallback=&p;
+        if(!version.empty()&&version==p.version)return &p;
+    }
+    return fallback;
+}
+inline size_t extraCount(const Profile& p){
+    size_t n=0;
+    for(auto& e:p.extras)if(e.id)++n;
+    return n;
+}
+inline uint64_t totalBytes(const Profile& p){
+    uint64_t n=p.bytes;
+    for(auto& e:p.extras)if(e.id)n+=e.bytes;
+    return n;
+}
+inline bool isLoader(const Profile& p){return !*p.ipsName&&extraCount(p)==0;}
+inline string ipsBase(const string& sd,const Profile& p){
+    return p.nroPatch?sd+"/atmosphere/nro_patches":wonder::root(sd);
 }
 using Progress=std::function<bool(uint64_t)>;
 struct Paths {
-    string sd,box,data,patch,live,ips;
+    string sd,box,data,patch,live,ipsRoot,ips;
     Paths(const string& base,const Profile& p):sd(base),box(sd+"/switch/NXTranslate/special/"+p.id),
         data(box+"/data"),patch(box+"/ips"),live(sd+"/atmosphere/contents/"+p.id),
-        ips(wonder::root(sd)+"/NXT-"+p.id){}
+        ipsRoot(ipsBase(sd,p)),ips(ipsRoot+"/NXT-"+p.id){}
+    string extraBox(const char* id)const{return box+"/extra-"+id;}
+    string extraLive(const char* id)const{return sd+"/atmosphere/contents/"+id;}
     bool safe()const{
         for(auto& path:{sd,sd+"/switch",sd+"/switch/NXTranslate",sd+"/switch/NXTranslate/special",
-                        box,sd+"/atmosphere",sd+"/atmosphere/contents",wonder::root(sd)})
+                        box,sd+"/atmosphere",sd+"/atmosphere/contents",ipsRoot})
             if(!installer::missing(path)&&!installer::directory(path))return false;
         return true;
     }
@@ -62,11 +139,13 @@ struct Check {
     }
     // Hash the sorted names and individual file digests, including executable
     // components. A local manifest can never authorize a different payload.
-    Kind tree(const string& dir,bool ips=false,bool preview=false){
+    Kind treeSpec(const string& dir,const string& ownerId,size_t expectedFiles,uint64_t expectedBytes,
+                  const string& digest,bool ips,bool preview){
         if(!installer::directory(dir)||!installer::initCrypto())return Kind::Bad;
-        string digest=ips?p.ipsHash:p.dataHash;
         bool owner=!installer::missing(dir+"/nx-owner.txt");
-        if(owner&&!wonder::matches(dir+"/nx-owner.txt",string(p.id)+" "+digest+"\n"))return Kind::Bad;
+        if(owner&&!wonder::matches(dir+"/nx-owner.txt",ownerId+" "+digest+"\n"))return Kind::Bad;
+        size_t ipsCount=*p.ipsName2?2:(*p.ipsName?1:0);
+        uint64_t maxBytes=ips?65536ULL:expectedBytes;
         std::vector<string> todo={""};
         std::map<string,uint64_t> files;
         size_t visited=0;
@@ -86,10 +165,10 @@ struct Check {
                 }else{
                     if(!S_ISREG(st.st_mode)||st.st_size<0)return false;
                     if(rel=="nx-owner.txt")return owner;
-                    if(!ips&&((!*p.ipsName&&rel=="ZeldaPL/loader-v3.2.log")||
-                       (*p.ipsName&&rel=="romfs_metadata.bin")))return true;
-                    if(ips&&rel!=p.ipsName)return false;
-                    if(uint64_t(st.st_size)>p.bytes-total)return false;
+                    if(!ips&&((isLoader(p)&&(rel=="ZeldaPL/loader-v3.2.log"||rel.ends_with(".log")))||
+                       (!isLoader(p)&&rel=="romfs_metadata.bin")))return true;
+                    if(ips&&rel!=p.ipsName&&(!*p.ipsName2||rel!=p.ipsName2))return false;
+                    if(uint64_t(st.st_size)>maxBytes-total)return false;
                     total+=st.st_size;
                     files.emplace(rel,st.st_size);
                 }
@@ -98,11 +177,11 @@ struct Check {
             });
             if(!ok||!populated)return Kind::Bad;
         }
-        if(files.size()!=(ips?1:p.files))return Kind::Bad;
-        // The large Noire pack is hashed on confirmation. Preview can never
-        // authorize a move, and manual installs always need the full digest.
-        if(preview&&owner&&!ips&&string(p.id)==Noire){
-            if(total!=p.bytes-17||!files.count("config.ini"))return Kind::Bad;
+        if(files.size()!=(ips?ipsCount:expectedFiles))return Kind::Bad;
+        // Large packs are hashed on confirmation. Preview can never authorize
+        // a move, and manual installs always need the full digest.
+        if(preview&&owner&&!ips&&expectedBytes>=128ULL*1024*1024){
+            if(total!=expectedBytes)return Kind::Bad;
             return Kind::Owned;
         }
         std::vector<unsigned char> buffer(65536);
@@ -130,37 +209,67 @@ struct Check {
         if(batch::hash(manifest)!=digest)return Kind::Bad;
         return owner?Kind::Owned:Kind::Manual;
     }
+    Kind tree(const string& dir,bool ips=false,bool preview=false){
+        return treeSpec(dir,p.id,p.files,p.bytes,ips?p.ipsHash:p.dataHash,ips,preview);
+    }
+    bool hasIpsFile(const string& dir)const{
+        return !installer::missing(dir+"/"+p.ipsName)||(*p.ipsName2&&!installer::missing(dir+"/"+p.ipsName2));
+    }
     State inspect(const Paths& x,const string& version,bool installed,bool preview=false){
         if(!x.safe())return State::LocalConflict;
         bool paired=*p.ipsName,loaded=!installer::available(x.live),hasIps=!installer::missing(x.ips);
+        size_t extras=extraCount(p);
+        bool anyExtraLive=false;
+        for(size_t i=0;i<extras;++i)if(!installer::available(x.extraLive(p.extras[i].id)))anyExtraLive=true;
         string other;
-        auto root=wonder::root(x.sd);
-        if(paired&&!installer::missing(root+"/"+p.ipsName))return State::LocalConflict;
-        if(paired&&!installer::missing(root)&&!wonder::each(root,[&](const string& name){
-            string dir=root+"/"+name;
+        if(paired&&hasIpsFile(x.ipsRoot))return State::LocalConflict;
+        if(paired&&!installer::missing(x.ipsRoot)&&!wonder::each(x.ipsRoot,[&](const string& name){
+            string dir=x.ipsRoot+"/"+name;
             if(dir==x.ips||!installer::directory(dir))return true;
-            if(installer::missing(dir+"/"+p.ipsName))return true;
+            if(!hasIpsFile(dir))return true;
             if(!other.empty())return false;
             other=dir;return true;
         }))return State::LocalConflict;
         if(loaded){
             Kind k=tree(x.live,false,preview);
             if(k==Kind::Manual){
+                for(size_t i=0;i<extras;++i){
+                    auto& e=p.extras[i];
+                    if(treeSpec(x.extraLive(e.id),e.id,e.files,e.bytes,e.dataHash,false,preview)!=Kind::Manual)
+                        return State::LocalConflict;
+                }
                 if(paired&&(hasIps||other.empty()||tree(other,true)!=Kind::Manual))return State::LocalConflict;
                 return State::LocalManual;
             }
             if(!other.empty()||k!=Kind::Owned||!installer::missing(x.data))return State::LocalConflict;
-            if(paired){
-                if(!hasIps&&tree(x.patch,true)==Kind::Owned)return State::LocalRecover;
-                if(!hasIps||!installer::missing(x.patch)||tree(x.ips,true)!=Kind::Owned)return State::LocalConflict;
+            bool missingPart=false;
+            for(size_t i=0;i<extras;++i){
+                auto& e=p.extras[i];
+                auto el=x.extraLive(e.id),eb=x.extraBox(e.id);
+                bool eLoaded=!installer::available(el),eBoxed=!installer::missing(eb);
+                if(eLoaded&&!eBoxed){
+                    if(treeSpec(el,e.id,e.files,e.bytes,e.dataHash,false,preview)!=Kind::Owned)return State::LocalConflict;
+                }else if(!eLoaded&&eBoxed){
+                    if(treeSpec(eb,e.id,e.files,e.bytes,e.dataHash,false,preview)!=Kind::Owned)return State::LocalConflict;
+                    missingPart=true;
+                }else return State::LocalConflict;
             }
-            return State::LocalActive;
+            if(paired){
+                if(!hasIps&&tree(x.patch,true)==Kind::Owned)missingPart=true;
+                else if(!hasIps||!installer::missing(x.patch)||tree(x.ips,true)!=Kind::Owned)return State::LocalConflict;
+            }
+            return missingPart?State::LocalRecover:State::LocalActive;
         }
-        if(hasIps||!other.empty())return State::LocalConflict;
+        if(hasIps||!other.empty()||anyExtraLive)return State::LocalConflict;
         if(!installed)return State::Absent;
         if(version!=p.version)return State::LocalVersion;
         if(installer::missing(x.data))return State::LocalMissing;
         if(tree(x.data,false,preview)!=Kind::Owned||(paired&&tree(x.patch,true)!=Kind::Owned))return State::LocalConflict;
+        for(size_t i=0;i<extras;++i){
+            auto& e=p.extras[i];
+            if(treeSpec(x.extraBox(e.id),e.id,e.files,e.bytes,e.dataHash,false,preview)!=Kind::Owned)
+                return State::LocalConflict;
+        }
         return State::LocalReady;
     }
 };
@@ -176,20 +285,51 @@ inline bool change(const Paths& x,const Profile& p,const string& version,bool in
     for(const auto& path:{x.sd+"/switch",x.sd+"/switch/NXTranslate",x.sd+"/switch/NXTranslate/special",x.box,
                           x.sd+"/atmosphere",x.sd+"/atmosphere/contents"})
         if(!installer::mkdirSafe(path))return false;
-    if(*p.ipsName&&!installer::mkdirSafe(wonder::root(x.sd)))return false;
+    if(*p.ipsName&&!installer::mkdirSafe(x.ipsRoot))return false;
     auto transfer=[&](const string& a,const string& b){
         return installer::directory(a)&&installer::missing(b)&&move(a.c_str(),b.c_str())==0;
     };
-    if(install&&!installer::missing(x.live)&&(!installer::emptyDir(x.live)||rmdir(x.live.c_str())))return false;
-    // Both directions use the same recoverable midpoint: data live, IPS offline.
-    // Never enable an IPS before its data. No user cancellation between renames.
-    if(!*p.ipsName||expected==State::LocalRecover)
-        return install?transfer(x.data,x.live):transfer(x.live,x.data);
-    const auto& a=install?x.data:x.ips;
-    const auto& b=install?x.live:x.patch;
-    if(!transfer(a,b))return false;
-    if(install?transfer(x.patch,x.ips):transfer(x.live,x.data))return true;
-    transfer(b,a);
-    return false;
+    size_t extras=extraCount(p);
+    if(expected==State::LocalRecover){
+        bool ok=true;
+        if(*p.ipsName&&!installer::available(x.ips))ok=transfer(x.ips,x.patch);
+        for(size_t i=extras;i--&&ok;)
+            if(!installer::available(x.extraLive(p.extras[i].id)))
+                ok=transfer(x.extraLive(p.extras[i].id),x.extraBox(p.extras[i].id));
+        return ok&&transfer(x.live,x.data);
+    }
+    if(install){
+        if(!installer::missing(x.live)&&(!installer::emptyDir(x.live)||rmdir(x.live.c_str())))return false;
+        for(size_t i=0;i<extras;++i){
+            auto el=x.extraLive(p.extras[i].id);
+            if(!installer::missing(el)&&(!installer::emptyDir(el)||rmdir(el.c_str())))return false;
+        }
+        std::vector<std::pair<string,string>> done;
+        auto push=[&](const string& a,const string& b){
+            if(!transfer(a,b))return false;
+            done.emplace_back(a,b);
+            return true;
+        };
+        bool ok=push(x.data,x.live);
+        for(size_t i=0;i<extras&&ok;++i)
+            ok=push(x.extraBox(p.extras[i].id),x.extraLive(p.extras[i].id));
+        if(ok&&*p.ipsName)ok=push(x.patch,x.ips);
+        if(!ok)for(auto it=done.rbegin();it!=done.rend();++it)transfer(it->second,it->first);
+        return ok;
+    }
+    // Undo in reverse order: IPS off -> extras off -> primary off.
+    std::vector<std::pair<string,string>> done;
+    auto push=[&](const string& a,const string& b){
+        if(!transfer(a,b))return false;
+        done.emplace_back(a,b);
+        return true;
+    };
+    bool ok=true;
+    if(*p.ipsName)ok=push(x.ips,x.patch);
+    for(size_t i=extras;i--&&ok;)
+        ok=push(x.extraLive(p.extras[i].id),x.extraBox(p.extras[i].id));
+    if(ok)ok=push(x.live,x.data);
+    if(!ok)for(auto it=done.rbegin();it!=done.rend();++it)transfer(it->second,it->first);
+    return ok;
 }
 }

@@ -40,14 +40,12 @@ Rozpoznanie Title ID wyświetla opcję próby. Program weryfikuje układ danych 
 
 ## Dziesięć gier z łatkami IPS masagratora
 
-Dwie łatki przygotowane na podstawie [FLiNSGM](https://github.com/masagrator/FLiNSGM) są wbudowane bezpośrednio w aplikację i działają **offline** (zweryfikowane na fizycznym Switchu):
+Od wersji **0.16.0** **wszystkie 10 łatek IPS** masagratora (2 z [FLiNSGM](https://github.com/masagrator/FLiNSGM) oraz 8 z [PLSwitchPatches](https://github.com/masagrator/PLSwitchPatches/tree/1855c42a34cfdbec5d83d86d836cc474aaf3636b)) jest wbudowane bezpośrednio w aplikację i działa **100% offline** (bez Wi-Fi). W bibliotece wybierz okładkę i naciśnij **A**, następnie potwierdź przyciskiem **A**. Zamknij grę przed zmianą i uruchom ją ponownie po instalacji. **A → Cofnij IPS** przenosi własną łatkę do lokalnego folderu na SD. Możesz ją później przywrócić offline.
 
 | Gra | Wersja gry | Title ID | Tryb | Uwagi |
 |---|---|---|---|---|
 | Burnout Paradise Remastered | 1.0.0 | `0100DBF01000A000` | Offline (wbudowany IPS) | Przetestowano na Switchu (polskie napisy i narrator) |
 | DOOM (2017) | 1.4 | `0100416004C00000` | Offline (wbudowany IPS) | Przetestowano na Switchu (napisy i dubbing PL; przy DNS-MITM uruchom w trybie samolotowym) |
-
-Źródłem pozostałych ośmiu łatek jest [PLSwitchPatches](https://github.com/masagrator/PLSwitchPatches/tree/1855c42a34cfdbec5d83d86d836cc474aaf3636b). W bibliotece wybierz okładkę i naciśnij **A**, następnie potwierdź przyciskiem **A**. Przy pierwszym pobraniu ośmiu łatek z GitHuba włącz Wi-Fi. Zamknij grę przed zmianą i uruchom ją ponownie po instalacji. **A → Cofnij IPS** przenosi własną łatkę do lokalnego folderu na SD. Możesz ją później przywrócić offline.
 
 | Gra | Wersja gry | Title ID | Pliki IPS |
 |---|---|---|---:|
@@ -62,7 +60,7 @@ Dwie łatki przygotowane na podstawie [FLiNSGM](https://github.com/masagrator/FL
 
 Wersja wyświetlana w HOME musi pasować do tabeli. Aplikacja nie odczytuje Build ID uruchomionego programu. Atmosphère dopasowuje pliki po nazwach nadanych przez autora. Zestawienie z [TitleDB](https://github.com/blawar/titledb/blob/master/builds.json) potwierdziło co najmniej jeden identyfikator kompilacji dla każdej z ośmiu gier. Drugiego pliku Hotline Miami nie udało się potwierdzić niezależnie. Aplikacja instaluje oba pliki autora razem.
 
-- **Civilization VI** może mieć niepełne teksty bez dodatkowego XML. Aplikacja pobiera wyłącznie IPS.
+- **Civilization VI** może mieć niepełne teksty bez dodatkowego XML. Aplikacja instaluje wyłącznie wbudowany IPS.
 - **Torchlight II** zachowuje informację o wykrytym dodatku językowym. Jeśli dodatek jest na karcie, aplikacja nie proponuje dodatkowej instalacji IPS.
 - Ręczne instalacje są tylko do odczytu. Niepełna para, obca zawartość w folderze NX lub niezgodna suma kontrolna blokują zmianę.
 - Test na komputerze obejmował pobranie wszystkich 9 oryginalnych plików przez HTTPS, weryfikację SHA-256, instalację i cofanie na symulowanej karcie SD, ponowne włączenie offline, przerwanie transferu, konflikty i zmianę wersji gry. Testy w samych grach na Switchu pozostają do wykonania.

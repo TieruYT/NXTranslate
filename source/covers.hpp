@@ -139,7 +139,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     bool mine=own&&limit==own;
     if(home){
         text(64,60,29,white,"NX Translate");
-        text(282,58,18,mint,"0.14.1");
+        text(282,58,18,mint,nxver::Current);
         text(414,58,21,white,(mine?tr("Gry z wpisem PL","PL listings"):tr("Moje gry","My games"))+"   /   "+to_string(limit));
         text(879,58,19,mint,tr("Gotowe  ","Ready  ")+to_string(count)+
              tr("     •     Wpisy PL  ","     •     PL entries  ")+to_string(own),360);
@@ -209,12 +209,11 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
             tr("Oryginał pozostaje bez zmian.","Original stays unchanged."),320);
         text(895,505,16,muted,verified?"Unity • EN / PL • offline":cfg->kind==localpl::Kind::Probe?
             tr("Test tabeli EN / PL • Unity","EN / PL table probe • Unity"):"masagrator / FLiNSGM",320);
-    }else if(auto p=special::find(row.id);home&&p&&row.manifest.empty()){
+    }else if(auto p=special::find(row.id,row.version);home&&p&&row.manifest.empty()){
         text(895,312,17,muted,tr("Gra   /   wymagana wersja","Game   /   required version"),320);
         text(895,342,20,white,(row.version.empty()?"—":row.version)+"   /   "+p->version,320);
         text(895,387,18,sky,string(p->author)+"   /   "+p->release,320);
-        text(895,418,17,white,row.id==special::Saints3?"IPS + config.ini (ES)":
-            row.id==special::Noire?"RomFS + IPS + config.ini (FR)":*p->ipsName?"RomFS + IPS":"ZeldaPL + ExeFS",320);
+        text(895,418,17,white,*p->label?string(p->label):*p->ipsName?"RomFS + IPS":"ZeldaPL + ExeFS",320);
         string hint=row.state==State::LocalManual?tr("Ręczna instalacja. Tylko odczyt.","Manual install. Read only."):
             row.state==State::LocalConflict?tr("Konflikt lub niepełne pliki.","Conflicting or incomplete files."):
             row.state==State::LocalVersion?tr("Wymagana dokładna wersja.","Exact version required."):
@@ -232,8 +231,9 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         auto profile=language::find(row.id);
         if(row.id=="010015100B514000"||(profile&&row.state!=State::PackDetected&&
             row.state!=State::PackUnknown&&row.state!=State::PackAvailable)){
+            bool verified=row.id=="0100DBF01000A000"||row.id=="0100416004C00000";
             bool embedded=profile&&language::offline(*profile);
-            text(895,390,17,embedded?mint:sky,embedded?tr("Przetestowano na Switchu • offline","Verified on Switch • offline"):
+            text(895,390,17,verified?mint:sky,verified?tr("Przetestowano na Switchu • offline","Verified on Switch • offline"):
                  tr("Polski w grze • IPS masagratora","Built-in PL • IPS by masagrator"),320);
             text(895,424,17,white,profile?tr("Gra ","Game ")+profile->version:tr("Gra 1.1.0, 1.2.0 lub 1.2.1","Game 1.1.0, 1.2.0 or 1.2.1"),320);
             string hint=row.state==State::WonderVersion?tr("Brak łatki dla tej wersji.","No patch for this version."):
@@ -244,7 +244,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
                 (profile&&!embedded)?tr("Pierwsze pobranie przez Wi-Fi.","First download via Wi-Fi."):
                 tr("Dostępna w aplikacji offline.","Included in the app offline.");
             text(895,458,17,white,hint,320);
-            text(895,492,16,muted,embedded?"masagrator / FLiNSGM":profile?"GitHub / PLSwitchPatches":"Graj Po Polsku",320);
+            text(895,492,16,muted,verified?"masagrator / FLiNSGM":profile?"masagrator / PLSwitchPatches":"Graj Po Polsku",320);
             if(row.id=="0100416004C00000")
                 text(895,524,16,amber,tr("Z DNS-MITM uruchom w trybie samolotowym.","With DNS-MITM launch in Airplane Mode."),320);
         }else if(row.state==State::OfficialCheck){

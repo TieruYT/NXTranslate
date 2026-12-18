@@ -19,10 +19,26 @@ SOURCES = {
         (LA, "MasaGratoR", "1.2", "PL"),
     "d6e46b09a244c2ba22e3c7287a948ca20003b44c1c7f88e09394f64c2ef22f5e":
         ("0100F2C0115B6000", "pogo", "1.4.3", "3.2"),
+    "9fe042dda242b60b25747ef0164358a52d02c45da868dc5bb77a10d425f2cab9":
+        ("0100F2C0115B6000", "pogo", "1.4.2", "3.2"),
     "4d46f895e115981ba693fb177bbe640e67a55840f456593db4fcd992ea74ecc5":
         ("010055D009F78000", "Niux", "1.2.0", "0.89"),
     "30e9f0cae5484db0e26e6aced6dd9b3e957b2596c2c7af262b8aee97406aaeb2":
         ("010069401ADB8000", "pogo", "1.05", "1.0.0"),
+    "1fd2d1e0d40b83b1fac4336c17bbd91a08eb5155cadd7f9e0bf6b7b70b5da2cf":
+        ("010006E0230AC000", "talesofmaniac", "2.1.0", "v1.2"),
+    "7d93b23e512a128a6ea39515a5827c0ec7835b4afb9ecc2d71cc65b24ecf876d":
+        ("01005E701D168000", "talesofmaniac", "1.0.3", "v1.4"),
+    "7811c66438b62c850655b278b3b9420084309e61e443101288d734e233deb565":
+        ("01007A2027548000", "pogo", "1.0.3", "v5"),
+    "37f6e2d24f1b4d545dd6cd89bc9f54f1a365f46fd50bb0cd483aac69addadd38":
+        ("010067300059A000", "pogo", "1.9.589692", "2.1"),
+    "bfcd67151e79bb713a428d47ecad21c3d03b548a0d7cdf50dff694e48b49c5eb":
+        ("0100317013770000", "pogo", "1.6.2225577", "PL"),
+    "d58ffddb69e34edfc74f2c676b2638d34eb0bf071d67d473158650bd0b84d524":
+        ("010049900F546000", "Gracek", "1.1.1", "v1.1"),
+    "026dac9188480f2612dca6f0ab7b57f654824c12bd93894f7d9d4bfc6e13897b":
+        ("0100AC20128AC000", "talesofmaniac", "1.0.3", "v1.4"),
 }
 
 
@@ -30,7 +46,8 @@ SOURCES = {
 def entries(stream, title, tmp):
     if title != LA:
         with zipfile.ZipFile(stream) as z:
-            yield ((i.filename, i.file_size, lambda i=i: z.open(i)) for i in z.infolist() if not i.is_dir())
+            yield ((i.filename.replace("\\", "/"), i.file_size, lambda i=i: z.open(i))
+                   for i in z.infolist() if not i.is_dir())
         return
     # Extract only the expected files. Ignore the unrelated .vs project DB.
     exe = shutil.which("7zz") or shutil.which("7z")
@@ -62,14 +79,25 @@ def prepare(archive, output):
         stream.seek(0)
         with tempfile.TemporaryDirectory(dir=base) as tmp, entries(stream, title, tmp) as files_in:
             folder = Path(tmp) / title
-            groups = {"data": [], "ips": []}
+            groups = {}
+            owners = {}
             for path, size, opener in files_in:
                 root = "" if title in (LA, SR3) else "atmosphere/"
-                prefix = ("" if not root else "atmosphere/contents/") + title + "/"
-                if path.startswith(prefix):
-                    group, rel = "data", path[len(prefix):]
-                elif path.startswith(root + "exefs_patches/") and path.endswith(".ips"):
+                contents = root + "contents/" if root else ""
+                if contents and path.startswith(contents):
+                    parts = path.split("/", 3)
+                    if len(parts) < 4:
+                        raise ValueError(path)
+                    tid = parts[2].upper()
+                    group = "data" if tid == title else f"extra-{tid}"
+                    rel = parts[3]
+                    owners[group] = tid
+                elif not contents and path.startswith(title + "/"):
+                    group, rel = "data", path[len(title) + 1:]
+                    owners[group] = title
+                elif (path.startswith(root + "exefs_patches/") or path.startswith(root + "nro_patches/")) and path.endswith(".ips"):
                     group, rel = "ips", path.split("/")[-1]
+                    owners[group] = title
                 else:
                     raise ValueError(path)
                 if any(part in ("", ".", "..") or "\\" in part or ":" in part for part in rel.split("/")):
@@ -81,13 +109,13 @@ def prepare(archive, output):
                     while block := src.read(262144):
                         digest.update(block)
                         out.write(block)
-                groups[group].append((rel, digest.hexdigest(), size))
-            for group, files in groups.items():
+                groups.setdefault(group, []).append((rel, digest.hexdigest(), size))
+            for group, files in sorted(groups.items()):
                 if not files:
                     continue
                 raw = "".join(f"{h}  {name}\n" for name, h, _ in sorted(files)).encode()
                 pin = hashlib.sha256(raw).hexdigest()
-                (folder / group / "nx-owner.txt").write_bytes((title + " " + pin + "\n").encode())
+                (folder / group / "nx-owner.txt").write_bytes((owners[group] + " " + pin + "\n").encode())
                 print(title, author, version, release, group, len(files), sum(x[2] for x in files), pin,
                       files[0][0] if group == "ips" else "", flush=True)
             folder.rename(target)
