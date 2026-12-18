@@ -12,6 +12,12 @@ struct Record {
     const char *pl,*en;
 };
 inline constexpr Record records[]={
+    // Super Mario 3D World + Bowser's Fury
+    {"010028600EBDA000","12a0760d54c2753d259bbc6906df72fb2327050bfc3bc0360b5b20446836a7b1",
+     "1.2.2",Kind::Started,"Start gry po polsku na Switchu","Started in Polish on Switch"},
+    // New Super Mario Bros. U Deluxe
+    {"0100EA80032EA000","b1eeae0856261bdd8df0faf73fd6345c674fd371e3684592902cd5b43e3a0f60",
+     "1.0.2",Kind::Started,"Start gry po polsku na Switchu","Started in Polish on Switch"},
     // Animal Crossing: New Horizons
     {"01006F8002326000","6d3f5bebf0ae646a297944c90da44bc5453f0b3fccd31617044548df8bfd64d4",
      "3.0.1",Kind::Started,"Start gry po polsku na Switchu","Started in Polish on Switch"},

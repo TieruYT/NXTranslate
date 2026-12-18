@@ -11,7 +11,17 @@ struct Profile {
     uint64_t bytes;
     const char *dataHash,*ipsName,*ipsHash;
 };
+inline constexpr char Saints3[]="0100DE600BEEE000";
+inline constexpr char Noire[]="0100830004FB6000";
 constexpr Profile profiles[]={
+    {Saints3,"1.6.1","PL","MasaGratoR",1,56,
+     "c0205038e0b45b467c57c0d88bc06b4e2a08cf4ef8cbc75f39ad4ea4773368cc",
+     "A8631EDCC001304592B3843F661F9B2D.ips",
+     "0d1909511d3276398988e81a68e36885ab42fba5908547d71ca1ea6d3ceba0f7"},
+    {Noire,"1.2","PL","MasaGratoR",7,1071109482,
+     "758ae414ca6047d010588e8e890802e5e881de0bb7887e8abb8460dc47dc2d2c",
+     "40F973CE3B5EC8D79551BFD61FDD4301.ips",
+     "b75bf80cc77231239d409a0e13936b56633a6ecf132c5988e9fe3a8dc2ee19fa"},
     {"0100F2C0115B6000","1.4.3","3.2","pogo",6,12973545,
      "7bbfb944d8c93adda7d815c41ede74a09a93b1ae0f6cf66809c163abf6aa6879","",""},
     {"010055D009F78000","1.2.0","0.89","Niux",3820,143144783,
@@ -52,7 +62,7 @@ struct Check {
     }
     // Hash the sorted names and individual file digests, including executable
     // components. A local manifest can never authorize a different payload.
-    Kind tree(const string& dir,bool ips=false){
+    Kind tree(const string& dir,bool ips=false,bool preview=false){
         if(!installer::directory(dir)||!installer::initCrypto())return Kind::Bad;
         string digest=ips?p.ipsHash:p.dataHash;
         bool owner=!installer::missing(dir+"/nx-owner.txt");
@@ -89,6 +99,12 @@ struct Check {
             if(!ok||!populated)return Kind::Bad;
         }
         if(files.size()!=(ips?1:p.files))return Kind::Bad;
+        // The large Noire pack is hashed on confirmation. Preview can never
+        // authorize a move, and manual installs always need the full digest.
+        if(preview&&owner&&!ips&&string(p.id)==Noire){
+            if(total!=p.bytes-17||!files.count("config.ini"))return Kind::Bad;
+            return Kind::Owned;
+        }
         std::vector<unsigned char> buffer(65536);
         string manifest;
         for(auto& [name,size]:files){
@@ -114,11 +130,12 @@ struct Check {
         if(batch::hash(manifest)!=digest)return Kind::Bad;
         return owner?Kind::Owned:Kind::Manual;
     }
-    State inspect(const Paths& x,const string& version,bool installed){
+    State inspect(const Paths& x,const string& version,bool installed,bool preview=false){
         if(!x.safe())return State::LocalConflict;
         bool paired=*p.ipsName,loaded=!installer::available(x.live),hasIps=!installer::missing(x.ips);
         string other;
         auto root=wonder::root(x.sd);
+        if(paired&&!installer::missing(root+"/"+p.ipsName))return State::LocalConflict;
         if(paired&&!installer::missing(root)&&!wonder::each(root,[&](const string& name){
             string dir=root+"/"+name;
             if(dir==x.ips||!installer::directory(dir))return true;
@@ -127,7 +144,7 @@ struct Check {
             other=dir;return true;
         }))return State::LocalConflict;
         if(loaded){
-            Kind k=tree(x.live);
+            Kind k=tree(x.live,false,preview);
             if(k==Kind::Manual){
                 if(paired&&(hasIps||other.empty()||tree(other,true)!=Kind::Manual))return State::LocalConflict;
                 return State::LocalManual;
@@ -143,7 +160,7 @@ struct Check {
         if(!installed)return State::Absent;
         if(version!=p.version)return State::LocalVersion;
         if(installer::missing(x.data))return State::LocalMissing;
-        if(tree(x.data)!=Kind::Owned||(paired&&tree(x.patch,true)!=Kind::Owned))return State::LocalConflict;
+        if(tree(x.data,false,preview)!=Kind::Owned||(paired&&tree(x.patch,true)!=Kind::Owned))return State::LocalConflict;
         return State::LocalReady;
     }
 };

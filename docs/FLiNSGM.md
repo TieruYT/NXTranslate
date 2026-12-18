@@ -38,9 +38,16 @@ Rozpoznanie Title ID wyświetla opcję próby. Program weryfikuje układ danych 
 - **Na karcie SD** program używa wyłącznie wolnego katalogu tytułu w `atmosphere/contents`. Cofnięcie przenosi zweryfikowaną kopię do `switch/NXTranslate/local-pl`. Zmiany w plikach lub dodatkowy mod blokują przenoszenie. Kopie pozostają na karcie.
 - **Zgłoszenia** powinny zawierać nazwę gry, Title ID, numer wersji z HOME, wynik próby w aplikacji i zachowanie w grze. Nie dołączaj plików gry.
 
-## Osiem gier z łatkami masagratora
+## Dziesięć gier z łatkami IPS masagratora
 
-Źródłem plików jest [PLSwitchPatches](https://github.com/masagrator/PLSwitchPatches/tree/1855c42a34cfdbec5d83d86d836cc474aaf3636b). W bibliotece wybierz okładkę i naciśnij **A**, następnie potwierdź przyciskiem **A**. Przy pierwszym pobraniu włącz Wi-Fi. Zamknij grę przed zmianą i uruchom ją ponownie po instalacji. **A → Cofnij IPS** przenosi własną łatkę do lokalnego folderu na SD. Możesz ją później przywrócić offline.
+Dwie łatki przygotowane na podstawie [FLiNSGM](https://github.com/masagrator/FLiNSGM) są wbudowane bezpośrednio w aplikację i działają **offline** (zweryfikowane na fizycznym Switchu):
+
+| Gra | Wersja gry | Title ID | Tryb | Uwagi |
+|---|---|---|---|---|
+| Burnout Paradise Remastered | 1.0.0 | `0100DBF01000A000` | Offline (wbudowany IPS) | Przetestowano na Switchu (polskie napisy i narrator) |
+| DOOM (2017) | 1.4 | `0100416004C00000` | Offline (wbudowany IPS) | Przetestowano na Switchu (napisy i dubbing PL; przy DNS-MITM uruchom w trybie samolotowym) |
+
+Źródłem pozostałych ośmiu łatek jest [PLSwitchPatches](https://github.com/masagrator/PLSwitchPatches/tree/1855c42a34cfdbec5d83d86d836cc474aaf3636b). W bibliotece wybierz okładkę i naciśnij **A**, następnie potwierdź przyciskiem **A**. Przy pierwszym pobraniu ośmiu łatek z GitHuba włącz Wi-Fi. Zamknij grę przed zmianą i uruchom ją ponownie po instalacji. **A → Cofnij IPS** przenosi własną łatkę do lokalnego folderu na SD. Możesz ją później przywrócić offline.
 
 | Gra | Wersja gry | Title ID | Pliki IPS |
 |---|---|---|---:|
@@ -75,12 +82,12 @@ Od 0.11.0 eksperymentalne profile mają FIA European Truck Racing Championship i
 | [Bomber Crew](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Bomber%20Crew) | ExeFS • weryfikacja kompilacji |
 | [Boulder Dash - 30th Anniversary](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Boulder%20Dash%20-%2030th%20Anniversary) | RomFS • zasoby Unity |
 | [Brawl](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Brawl) | RomFS • zasoby Unity i font |
-| [Burnout Paradise Remastered](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Burnout%20Paradise%20Remastered) | ExeFS • weryfikacja kompilacji |
+| [Burnout Paradise Remastered](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Burnout%20Paradise%20Remastered) | W 0.15.0 • wbudowany IPS offline (1.0.0, przetestowano na Switchu) |
 | [Castle of No Escape 2](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Castle%20of%20No%20Escape%202) | RomFS • locale.ini i brakujące znaki fontu |
 | [City of Brass](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/City%20of%20Brass) | RomFS • archiwum PAK |
 | [Civilization VI](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Civilization%20VI) | W 0.10.0 • IPS |
 | [Dark Souls Remastered](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Dark%20Souls%20Remastered) | ExeFS • weryfikacja kompilacji |
-| [DOOM](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/DOOM) | ExeFS • weryfikacja kompilacji |
+| [DOOM](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/DOOM) | W 0.15.0 • wbudowany IPS offline (1.4, napisy i dubbing PL, przetestowano na Switchu) |
 | [DOOM Eternal](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/DOOM%20Eternal) | ExeFS • weryfikacja kompilacji |
 | [Ethan Meteor Hunter](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Ethan%20Meteor%20Hunter) | ExeFS • niepełny zestaw znaków PL |
 | [Everspace](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Everspace) | RomFS • archiwum PAK |

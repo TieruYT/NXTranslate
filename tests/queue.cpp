@@ -54,6 +54,47 @@ int main(int argc,char** argv){
     namespace fs=std::filesystem;
     assert(argc==2);
     fs::current_path(argv[1]);
+    {
+        using namespace queueui;
+        using plan::Presence;
+        List rows;
+        plan::PresenceMap map;
+        for(auto id:plan::group){
+            Item row;
+            row.id=id;row.version="1.0.0";row.game="Example\nTitle";row.state=State::NoCatalog;
+            rows.push_back(row);map[id]=Presence::Installed;
+        }
+        rows.front().state=State::External;
+        rows[1].state=State::ConfigActive;
+        rows[2].state=State::LocalManual;
+        rows[3].state=State::LocalReady;
+        for(int i=0;i<4;i++)assert(plan::nextStep(rows[i],Presence::Installed).size()>4);
+        for(int i:{4,5})assert(plan::shortStatus(rows[i])=="Potrzebny IPS");
+        assert(plan::shortStatus(rows[6])=="Brak plików PL");
+        assert(plan::nextStep(rows[7],Presence::Missing)=="Zainstaluj grę");
+        assert(plan::nextStep(rows[7],Presence::Unknown)=="Sprawdź instalację w HOME");
+        Item other;other.id="0100000000019000";rows.push_back(other);
+        auto group=plan::selection(rows,false);
+        assert(group.size()==8&&plan::selection(rows,true).size()==9);
+        drawTests(rows,map,group,7,false,true);
+        drawTests(rows,map,plan::selection(rows,true),8,true,false);
+        reports::start(".","0.15.0","test","host");
+        string previous;
+        assert(plan::save(rows,map,previous)&&plan::save(rows,map,previous));
+        string dir="./switch/NXTranslate/reports/tests-test-";
+        assert(!fs::exists(dir+"101.txt"));
+        auto raw=plan::render(rows,map);
+        assert(raw.starts_with("NX-TEST-2")&&raw.find("BuildID")!=string::npos);
+        assert(raw.find("IPS+PC-assets")!=string::npos&&raw.find("built-in-IPS")!=string::npos);
+        drawTests(rows,map,{},0,false,true,true);
+        assert(wonder::matches(dir+"100.txt",raw)&&raw.find("Example Title")!=string::npos);
+        assert(raw.find("ips-import/0100416004C00000/1.0.0")!=string::npos);
+        assert(raw.find("ips-import/010007B010FCC000")==string::npos);
+        rows[4].state=State::ImportReady;
+        assert(plan::save(rows,map,previous)&&fs::exists(dir+"101.txt"));
+        assert(wonder::matches(dir+"100.txt",raw));
+        std::cout<<"8 test cases, full library, IPS paths, snapshots and deduplication OK\n";
+    }
     for(auto ver:{"","1.0.0","1.2.2"})assert(official::wonder("sdmc:",ver)==batch::State::WonderVersion);
     for(auto ver:{"1.1.0","1.2.0","1.2.1"})assert(official::wonder("sdmc:",ver)==batch::State::WonderPatch);
     {
@@ -228,6 +269,25 @@ int main(int argc,char** argv){
     assert(!queueui::confirmTrial(wrong)&&keys.empty());
     keys={HidNpadButton_X};
     assert(queueui::confirmTrial(wrong)&&keys.empty());
+    {
+        auto other=wrong;other.id=hexid(2);
+        queueui::List both{wrong,other};
+        keys={HidNpadButton_X,HidNpadButton_AnyRight,HidNpadButton_X,HidNpadButton_A};
+        assert(queueui::selectCatalog(both,2)&&keys.empty()&&both[0].selected&&both[1].selected);
+        keys={HidNpadButton_A,HidNpadButton_B};
+        assert(!queueui::reviewGroup(both)&&keys.empty()&&batch::canTry(both[0]));
+        keys={HidNpadButton_X};
+        assert(queueui::reviewGroup(both)&&both[0].state==State::Trial&&both[1].state==State::Trial);
+        both.assign(8,wrong);
+        for(auto& r:both)r.selected=true;
+        keys={HidNpadButton_X,HidNpadButton_AnyRight,HidNpadButton_B};
+        assert(!queueui::reviewGroup(both)&&keys.empty()&&batch::canTry(both.back()));
+        both[2].state=State::Occupied;
+        assert(!queueui::reviewGroup(both));
+        assert(queueui::plan::ready(wrong,queueui::plan::Presence::Installed));
+        assert(!queueui::plan::ready(wrong,queueui::plan::Presence::Missing));
+        assert(!queueui::plan::ready(both[2],queueui::plan::Presence::Installed));
+    }
     wrong.state=State::Unknown;
     wrong.versions="-";
     choices={wrong};
@@ -271,6 +331,26 @@ int main(int argc,char** argv){
     assert(installer::movePackage("sdmc:",hexid(1),"1.0",false,string(64,'a'),go,&changed)==installer::Result::Invalid);
     assert(installer::movePackage("sdmc:",hexid(1),"1.0",false,string(64,'a'),go,&raw)==installer::Result::Success);
     assert(live(1)&&keys.empty());
+    // The automatic path cannot authorize mismatches. Explicit group approval
+    // stages both manifests together and B cancels before either installation.
+    choices.clear();
+    for(int i:{1,2}){
+        auto id=hexid(i);
+        assert(installer::movePackage("sdmc:",id,"1.0",true,string(64,'a'),go)==installer::Result::Success);
+        auto path=batch::inbox("sdmc:",id);
+        std::ofstream(path+"/nxt.txt")<<"NXT-ROMFS-1\n"<<id<<"\nA\nR\n1.0\npl\nhttps://example.org\n"
+            <<string(64,'a')<<"\n1\n3\n"<<batch::hash("abc")<<"\t3\ten.txt\n";
+        choices.push_back(batch::inspect("sdmc:",id,"Trial","1.2",true));
+        assert(batch::canTry(choices.back()));
+        choices.back().selected=true;
+    }
+    assert(!queueui::execute(local,choices,2,"Auto"));
+    keys={HidNpadButton_B};
+    assert(!queueui::execute(local,choices,2,"Group","",true)&&!live(1)&&!live(2));
+    keys={HidNpadButton_X,HidNpadButton_B};
+    assert(queueui::execute(local,choices,2,"Group","",true)&&live(1)&&live(2)&&keys.empty());
+    for(int i:{1,2})assert(installer::movePackage("sdmc:",hexid(i),"1.2",true,string(64,'a'),go)==installer::Result::Success);
+    std::cout<<"Group mismatch confirmation, auto rejection, cancel, install and undo OK\n";
     for(const auto& record:compatibility::records){
         batch::Item r;
         r.id=record.id;r.manifest=record.manifest;r.version=record.version;
@@ -280,6 +360,31 @@ int main(int argc,char** argv){
         r.manifest=string(64,'0');
         assert(!compatibility::lookup(r));
     }
+    // Verify built-in offline IPS profiles (Burnout 1.0.0 and DOOM 1.4).
+    for(auto [id,ver]:std::initializer_list<std::pair<const char*,const char*>>{
+        {"0100DBF01000A000","1.0.0"},{"0100416004C00000","1.4"}}){
+        auto* prof=language::find(id);
+        assert(prof&&language::offline(*prof));
+        assert(language::inspect("sdmc:",*prof,"9.9.9")==State::WonderVersion);
+        assert(language::inspect("sdmc:",*prof,ver)==State::WonderPatch);
+        auto fetch=[](const language::File& f,string& out){
+            assert(f.embedded!=nullptr);
+            out.assign(reinterpret_cast<const char*>(f.embedded),f.size);
+            return language::valid(f,out);
+        };
+        assert(language::change("sdmc:",*prof,ver,State::WonderPatch,true,fetch));
+        assert(language::inspect("sdmc:",*prof,ver)==State::WonderManaged);
+        assert(language::inspect("sdmc:",*prof,"9.9.9")==State::WonderOld);
+        assert(language::change("sdmc:",*prof,ver,State::WonderManaged,true,fetch));
+        assert(language::inspect("sdmc:",*prof,ver)==State::WonderPatch);
+        auto noFetch=[](const language::File&,string&){assert(false);return false;};
+        assert(language::change("sdmc:",*prof,ver,State::WonderPatch,true,noFetch));
+        assert(language::inspect("sdmc:",*prof,ver)==State::WonderManaged);
+        assert(language::change("sdmc:",*prof,ver,State::WonderManaged,true,noFetch));
+        batch::Item probe;probe.id=id;probe.version=ver;probe.state=State::WonderPatch;
+        assert(queueui::plan::method(probe)=="built-in-IPS");
+    }
+    std::cout<<"Built-in offline IPS profiles (Burnout 1.0.0, DOOM 1.4) OK\n";
     std::cout<<"Unknown targets, isolated trial, undo and compatibility evidence OK\n";
     std::cout<<"One-game mismatch review, explicit X and B cancel OK\n";
     std::cout<<"Official PL, DLC pagination, wrong pack and unreadable status OK\n";

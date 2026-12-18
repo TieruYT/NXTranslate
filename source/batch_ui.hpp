@@ -6,6 +6,20 @@ namespace queueui {
 using batch::State;
 using batch::Item;
 using List=vector<Item>;
+inline std::set<string> changed;
+inline bool rescan=false;
+inline void changedGame(const string& id){
+    changed.insert(id);
+#ifdef __SWITCH__
+    for(auto& g:games)if(hexid(g.id)==id){
+        g.mod=exists(content(g.id)+"romfs")||exists(content(g.id)+"ZeldaPL");
+        g.managed=g.mod&&exists(content(g.id)+"nxt.txt");
+        g.ready=exists(batch::inbox("sdmc:",id)+"/nxt.txt");
+        g.manual=false;
+        break;
+    }
+#endif
+}
 inline string label(State s){
     switch(s){
     case State::Trial:return tr("Próba","Trial");
@@ -190,13 +204,66 @@ inline bool reviewInboxTrial(const string& id,const string& name,const string& v
     trial=std::move(raw);
     return true;
 }
+// Only explicitly checked catalog items reach this screen. No mutation or
+// network transfer until every page has been reviewed and the last confirmed.
+inline bool reviewGroup(List& list){
+    size_t page=0;
+    for(const auto& r:list)
+        if(!r.selected||(!batch::canTry(r)&&r.state!=State::Ready&&r.state!=State::Update))return false;
+    bool dirty=true;
+    while(appletMainLoop()&&!quit){
+        bool last=page+6>=list.size();
+        if(dirty){
+            ScreenFrame frame;
+            text(52,70,28,amber,tr("Instalacja próbna • sprawdź wersje","Trial installation • review versions"));
+            text(1060,70,20,white,to_string(page/6+1)+" / "+to_string((list.size()+5)/6));
+            text(52,119,18,muted,tr("Gra","Game"));
+            text(615,119,18,muted,tr("Twoja wersja","Your version"));
+            text(840,119,18,muted,tr("Wymagana wersja","Required version"));
+            for(size_t i=page;i<std::min(page+6,list.size());++i){
+                auto& row=list[i];
+                int y=134+int(i-page)*58;
+                bool risk=batch::canTry(row);
+                box(48,y,1180,54,card);
+                text(59,y+34,20,white,row.game,530);
+                text(615,y+34,19,white,row.version,205);
+                text(840,y+34,19,risk?amber:mint,(risk?"!   ":"")+(
+                    row.versions=="-"?tr("Nieznana","Unknown"):row.versions),360);
+            }
+            text(52,537,21,amber,tr("!   Niezgodna lub nieznana wersja. Gra może się zawiesić lub nie uruchomić.",
+                "!   Other or unknown version. The game may crash or fail to launch."));
+            text(52,577,19,white,tr("Zamknij gry. Zgoda dotyczy tylko tego wyboru. Cofanie z okładki przez X → ZR → A.",
+                "Close games. Approval covers this selection only. Undo from the cover via X → ZR → A."));
+            text(52,662,20,white,tr("B   Anuluj     ←   Wstecz","B   Cancel     ←   Back"));
+            text(523,662,21,amber,last?tr("X   Akceptuję ryzyko i instaluję","X   Accept risk and install"):
+                tr("→   Sprawdź kolejną stronę","→   Review next page"));
+            dirty=false;
+        }
+        padUpdate(&pad);
+        auto k=padGetButtonsDown(&pad);
+        if(k&HidNpadButton_Plus){quit=true;return false;}
+        if(k&HidNpadButton_B)return false;
+        if(page&&(k&HidNpadButton_AnyLeft)){page-=6;dirty=true;}
+        else if(!last&&(k&HidNpadButton_AnyRight)){page+=6;dirty=true;}
+        else if(last&&(k&HidNpadButton_X)){
+            for(auto& row:list)if(batch::canTry(row))row.state=State::Trial;
+            return true;
+        }
+        svcSleepThread(16000000);
+    }
+    quit=true;return false;
+}
 template<class Source>
-bool execute(Source& src,List& list,size_t matches,const string& title,const string& extra="",bool singleReview=false){
+bool execute(Source& src,List& list,size_t matches,const string& title,const string& extra="",bool explicitSelection=false){
     if(list.empty()){note=src.emptyMessage();return false;}
     std::stable_partition(list.begin(),list.end(),[](auto& row){return row.selected;});
     for(const auto& row:list)if(row.state==State::Trial)return false;
-    bool trial=singleReview&&matches==1&&list.size()==1&&list[0].selected&&batch::canTry(list[0]);
-    if(trial){
+    if(matches>list.size())return false;
+    bool trial=std::any_of(list.begin(),list.end(),[](auto& r){return r.selected&&batch::canTry(r);});
+    if(trial&&(!explicitSelection||matches!=list.size()))return false;
+    if(trial&&list.size()>1){
+        if(!reviewGroup(list))return false;
+    }else if(trial){
         if(!confirmTrial(list.front()))return false;
         list.front().state=State::Trial;
     }else if(!dialog(list,title,"",extra))return false;
@@ -225,6 +292,7 @@ bool execute(Source& src,List& list,size_t matches,const string& title,const str
         if(state==State::Ready)state=batch::install("sdmc:",row,[&](uint64_t bytes){
             return report(tr("Weryfikacja SHA-256","Checking SHA-256"),bytes);
         });
+        changedGame(row.id);
         row.state=state;
         if(state==State::Cancelled)break;
         if(state==State::Done)ok++;else{
@@ -236,10 +304,10 @@ bool execute(Source& src,List& list,size_t matches,const string& title,const str
     if(quit)return true;
     string summary=tr("Zainstalowano  ","Installed  ")+to_string(ok)+tr("     Pominięto  ","     Skipped  ")+
         to_string(list.size()-ok-failed)+tr("     Błędy  ","     Errors  ")+to_string(failed);
-    if(trial&&ok)summary=tr("Zainstalowano na próbę. Aby cofnąć, na okładce wybierz X, potem ZR i A.",
+    if(trial&&ok&&list.size()==1)summary=tr("Zainstalowano na próbę. Aby cofnąć, na okładce wybierz X, potem ZR i A.",
                            "Trial installed. To undo, press X on the cover, then ZR and A.");
     dialog(list,tr("Podsumowanie","Summary"),summary);
-    if(!quit){refresh();note=summary;}
+    if(!quit)note=summary;
     return true;
 }
 template<class Source>

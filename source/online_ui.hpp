@@ -183,7 +183,7 @@ inline void manageInstalledMenu(){
                 else if(rc==installer::Result::Version)msg=tr("Niezgodna wersja gry.","Game version mismatch.");
                 else if(rc==installer::Result::Conflict)msg=tr("Konflikt folderów na SD.","Folder conflict on SD.");
                 else msg=tr("Błąd weryfikacji lub karty SD.","Verification or SD error.");
-                refresh();
+                changedGame(sel.id);
                 break;
             }
             if((key&HidNpadButton_X)&&!rows[cursor].active){
@@ -196,7 +196,7 @@ inline void manageInstalledMenu(){
                     msg=removed?
                         tr("Usunięto z Inbox: ","Deleted from Inbox: ")+sel.game:
                         tr("Nie udało się usunąć z Inbox.","Could not delete from Inbox.");
-                    refresh();
+                    changedGame(sel.id);
                     break;
                 }
                 dirty=true;
@@ -232,7 +232,7 @@ inline void recognize(List& full,const feed::Catalog& catalog,std::map<string,bo
     }
     for(auto& g:games){
         auto match=identified.find(hexid(g.id));
-        g.manual=g.mod&&!g.managed&&match!=identified.end()&&match->second;
+        if(match!=identified.end())g.manual=g.mod&&!g.managed&&match->second;
     }
 }
 inline void onlineDashboard(Online& source,const string& target=""){
@@ -292,7 +292,7 @@ inline void onlineDashboard(Online& source,const string& target=""){
                 ScreenFrame frame;
                 box(48,36,8,34,mint);
                 text(70,64,31,white,"NX Translate");
-                text(298,62,20,mint,"0.13.4");
+                text(298,62,20,mint,"0.14.1");
                 text(755,61,20,mint,(source.config.ca.starts_with("romfs:/")?string("GitHub / NRO"):tr("Własny serwer","Custom server"))+
                     "   •   "+to_string(source.catalog.size())+tr(" gier"," games"));
                 box(48,88,1184,2,card);
@@ -433,6 +433,9 @@ inline void onlineMenu(bool custom,const string& target=""){
         if(!custom){
             if(source.catalog!=homeCatalog&&!feed::saveSnapshot(snapshotPath(),verified))
                 {reports::error("online.cache");note=tr("Nie zapisano katalogu offline.","Cannot save offline catalog.");}
+            for(auto& [id,data]:source.catalog)
+                if(!homeCatalog.contains(id)||homeCatalog.at(id)!=data)queueui::changed.insert(id);
+            for(auto& entry:homeCatalog)if(!source.catalog.contains(entry.first))queueui::changed.insert(entry.first);
             homeCatalog=source.catalog;
         }
         queueui::onlineDashboard(source,target);

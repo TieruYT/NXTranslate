@@ -2,6 +2,31 @@
 
 Przegląd obejmuje 40 pozycji z [FLiNSGM](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a), które odwołują się do ExeFS i nie mają odpowiednika w [PLSwitchPatches](https://github.com/masagrator/PLSwitchPatches). Linki w tabeli prowadzą do opisów masagratora. Aplikacja nie zawiera gotowych łatek do tych 40 tytułów. Identyfikatory wydań porównano z [TitleDB PL](https://github.com/blawar/titledb/blob/master/PL.en.json).
 
+## Wbudowane łatki IPS dla DOOM 1.4 i Burnout 1.0.0
+
+Od wersji **0.15.0** zweryfikowane na fizycznym Switchu łatki IPS32 dla **DOOM (2017) 1.4** (`0100416004C00000`, polskie napisy i dubbing) oraz **Burnout Paradise Remastered 1.0.0** (`0100DBF01000A000`, polskie napisy i narrator) są wbudowane bezpośrednio w aplikację i działają **100% offline** bez pliku `ExeFS/main` i bez Wi-Fi. Wybierz okładkę gry w bibliotece i naciśnij **A → A**. Cofnięcie wykonasz tą samą kombinacją. W przypadku DOOM-a przy aktywnej blokadzie DNS (DNS-MITM / 90DNS) uruchom grę w trybie samolotowym, aby uniknąć zawieszenia na ekranie „Wczytywanie magazynu tytułu”.
+
+Poniższy mechanizm analizy lokalnego pliku `main` oraz importu własnych łatek IPS pozostaje dostępny dla innych wersji gier.
+
+Na systemie 20.0.0 lub nowszym aplikacja próbuje odczytać identyfikatory kompilacji z nagłówków NSO przez fsp-ldr. Dla obu gier dodatkowo analizuje lokalne segmenty w pamięci na podstawie opisów MasaGratoRa z tabeli. Do instalacji wymaga zgodności sum segmentów, jednego dopasowania oraz powtórnego odczytu Build ID i wyniku analizy. Nie zapisuje pliku wykonywalnego ani nie przesyła go do sieci. Własny IPS z folderu importu ma pierwszeństwo. Testy na PC obejmują syntetyczne układy danych. Dostęp do plików, dopasowanie i język gry wymagają testów sprzętowych.
+
+Raport lokalny `sdmc:/switch/NXTranslate/reports/tests-*.txt` w formacie NX-TEST-2 obejmuje całą bibliotekę. Kolumny Method, BuildID, Analysis i Ready opisują metodę, identyfikator kompilacji, wynik analizy i możliwość podjęcia próby. Brak identyfikatora lub niejednoznaczny wynik blokuje tworzenie automatycznego IPS. Po zmianie wersji gry uruchom NX Translate ponownie.
+
+## Zajęta usługa fsp-ldr
+
+Od 0.14.1 przy braku odczytu systemowego można użyć lokalnego pliku `main` ze swojej wersji gry. Uruchom aplikację ponownie po umieszczeniu pliku na karcie. Ścieżki podano względem głównego katalogu SD.
+
+| Gra | Plik | Oczekiwany początek Build ID |
+|---|---|---|
+| DOOM 1.4 | `switch/NXTranslate/exefs/0100416004C00000/1.4/main` | [2847991952B3D7AB](https://github.com/masagrator/FPSLocker-Warehouse/blob/v4/SaltySD/plugins/FPSLocker/patches/0100416004C00000/2847991952B3D7AB.yaml) |
+| Burnout Paradise Remastered 1.0.0 | `switch/NXTranslate/exefs/0100DBF01000A000/1.0.0/main` | [74570FA2709ED714](https://www.cheatslips.com/game/burnouttm-paradise-remastered) |
+
+Program czyta dane z karty. Sprawdza prefiks i ponawia analizę przed instalacją. Build ID w takim raporcie dotyczy dostarczonego pliku. Zgodność z kompilacją zainstalowaną na konsoli pozostaje do sprawdzenia. Używaj tylko własnych plików i nie wysyłaj ich do katalogu.
+
+## Próby grupowe z katalogu Wi-Fi
+
+W bibliotece wybierz R → Y, zaznacz paczki przyciskiem X, a potem naciśnij A. Zweryfikuj wszystkie strony różnic wersji i potwierdź przez X na końcu. B anuluje wybór przed pobieraniem. Po rozpoczęciu operacji B zatrzymuje dalsze instalacje. Już zainstalowane paczki można cofnąć osobno z okładki przez X → ZR → A. Tryb „Spolszcz wszystkie” nadal pomija niezgodne i nieznane wersje. Łatki IPS nie należą do kolejki RomFS.
+
 ## Próba lokalna bez pobierania
 
 Uruchom konkretną grę z przytrzymanym **R**, wybierz NX Translate, zaznacz jej okładkę i potwierdź próbę przyciskiem **A**. Ustaw język angielski. Uruchom grę ponownie bez R. Na okładce możesz później cofnąć zmianę. Zrób to przed aktualizacją gry.
@@ -9,7 +34,19 @@ Uruchom konkretną grę z przytrzymanym **R**, wybierz NX Translate, zaznacz jej
 - **Oddworld: New 'n' Tasty** — eksperymentalna metoda na podstawie opisu masagratora. Program szuka pól English i Polish w jednej definicji Language w metadanych IL2CPP, a następnie zamienia ich odwołania w kopii. Obsługuje wybrane układy metadanych 24, 27 i 29. Autor opisu ostrzega o możliwych błędach polskich znaków.
 - **Overcooked! 2 w wersji 1.0.19** — na fizycznym Switchu potwierdzono działanie gry po polsku po włączeniu lokalnego profilu w NX Translate 0.13.3. Test obejmował uruchomienie gry. Pozostałe wersje gry mają status eksperymentalny.
 - **Test Unity** — w pozostałych 20 grach Unity z tabeli program szuka angielskiego i polskiego w rozpoznawanych tabelach językowych. Dostępność takich danych w poszczególnych grach wymaga sprawdzenia na konsoli. Próba wymaga uruchomienia wybranej gry z **R**.
-- **Brak profilu** — Saints Row wymaga współpracy łatki z dodatkową konfiguracją, a Sniper Elite 4 według autora wymaga brakujących zasobów. Automatyczna instalacja jest wyłączona dla tych trzech tytułów.
+- **Paczka lokalna** — Saints Row III wymaga IPS i konfiguracji języka. Zobacz poniżej.
+- **Brak profilu** — Saints Row IV wymaga własnego IPS i konfiguracji. Sniper Elite 4 według autora wymaga dodatkowych zasobów PL.
+
+## Paczki lokalne z konfiguracją i IPS
+
+Użyj oryginalnego archiwum. Na komputerze uruchom `python desktop/special.py NA-SD "ścieżka-do-archiwum"`. Dla archiwum 7z potrzebny jest 7-Zip. Skopiuj przygotowany folder z identyfikatorem gry do `sdmc:/switch/NXTranslate/special/`. Nie nadpisuj istniejących plików. Zamknij grę, otwórz bibliotekę NX Translate i na okładce gry wybierz **A**. Potwierdź instalację. Ponowne użycie **A** pozwala cofnąć instalację wykonaną z aplikacji. Ręczne instalacje są chronione.
+
+| Gra | Wersja | Archiwum i źródło |
+|---|---|---|
+| Saints Row: The Third – The Full Package • `0100DE600BEEE000` | 1.6.1 | `SaintsRow3PL-1.6.1.zip` • [MasaGratoR](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Saints%20Row%20The%20Third) • IPS i profil ES |
+| L.A. Noire • `0100830004FB6000` | 1.2 | `LANoirePL-1.2.7z` • [tłumaczenie PC](https://steamcommunity.com/sharedfiles/filedetails/?id=754200081) • [port i uzupełnienia MasaGratoRa](https://drive.google.com/file/d/1ePZFKDqJHDJR1ChPxqlhL3RmoSCVsHnU/view) • RomFS, IPS i profil FR |
+
+Konfiguracja działa osobno dla gry. W L.A. Noire część menu pozostaje po angielsku, a pojedyncze zdania mogą pojawić się po francusku. Podczas zatwierdzania aplikacja weryfikuje około 1 GiB danych. Brak zgodności blokuje przeniesienie plików.
 
 ## Jak działa lokalny profil Unity
 
@@ -28,7 +65,7 @@ Używaj wyłącznie łatki od zaufanego autora do konkretnej wersji gry. IPS zmi
 3. Uruchom aplikację. Na okładce wybierz **A**, porównaj nazwę, wersję i SHA-256 z danymi autora. **B** anuluje. **X** potwierdza instalację. Import ma pierwszeństwo przed próbą Unity. Aby wrócić do testu tabeli, cofnij IPS i przenieś własny plik poza folder importu.
 4. Uruchom grę normalnie. **A → Cofnij IPS** przenosi kopię NX z `atmosphere/exefs_patches` do `switch/NXTranslate/ips`. Plik użytkownika pozostaje w miejscu importu. Cofnij łatkę przed aktualizacją gry.
 
-Program sprawdza katalog, wersję w ścieżce, zmiany od czasu potwierdzenia, konflikty i wybrany podzbiór formatu IPS/IPS32. Nazwa wymaga 32, 40 lub 64 znaków szesnastkowych oraz rozszerzenia `.ips`. Obsługiwany jest jeden plik do 64 KiB, maksymalnie 256 uporządkowanych rekordów bez RLE. Aplikacja nie odczytuje Build ID działającej gry i nie weryfikuje autora lokalnej łatki. Pliki użytkownika nie są wysyłane do sieci ani instalowane w trybie zbiorczym.
+Program sprawdza katalog, wersję w ścieżce, zmiany od czasu potwierdzenia, konflikty i wybrany podzbiór formatu IPS/IPS32. Nazwa wymaga 32, 40 lub 64 znaków szesnastkowych oraz rozszerzenia `.ips`. Obsługiwany jest jeden plik do 64 KiB, maksymalnie 256 uporządkowanych rekordów bez RLE. Jeśli udało się odczytać Build ID, aplikacja sprawdza zgodność z nazwą pliku. Autorstwo i zawartość własnej łatki sprawdź samodzielnie. Pliki użytkownika nie są wysyłane do sieci ani instalowane w trybie zbiorczym.
 
 ## Wynik przeglądu
 
@@ -39,9 +76,9 @@ Próby wykonano na PC na syntetycznych plikach. Kolumna IPS oznacza wyłącznie 
 | [A Boy and His Blob](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/A%20Boy%20and%20his%20Blob) | `01008AF0160C4000` | — | Tak |
 | [Autonauts](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Autonauts) | `01000EC013EB0000` | Test Unity | Tak |
 | [Bomber Crew](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Bomber%20Crew) | `01007900080B6000` | Test Unity | Tak |
-| [Burnout™ Paradise Remastered](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Burnout%20Paradise%20Remastered) | `0100DBF01000A000` | — | Tak |
+| [Burnout™ Paradise Remastered](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Burnout%20Paradise%20Remastered) | `0100DBF01000A000` | Wbudowany IPS offline • 1.0.0 (przetestowano na Switchu) | Tak |
 | [DARK SOULS™ Remastered](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Dark%20Souls%20Remastered) | `01004AB00A260000` | — | Tak |
-| [DOOM](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/DOOM) | `0100416004C00000` | — | Tak |
+| [DOOM](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/DOOM) | `0100416004C00000` | Wbudowany IPS offline • 1.4 (przetestowano na Switchu) | Tak |
 | [DOOM® Eternal](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/DOOM%20Eternal) | `0100B1A00D8CE000` | — | Tak |
 | [Ethan: Meteor Hunter](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Ethan%20Meteor%20Hunter) | `0100CDE00C87C000` | — | Tak |
 | [FAR: Lone Sails](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/FAR%20Lone%20Sails) | `010022700E7D6000` | Test Unity | Tak |
@@ -71,7 +108,7 @@ Próby wykonano na PC na syntetycznych plikach. Kolumna IPS oznacza wyłącznie 
 | [Railway Empire - Nintendo Switch™ Edition](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Railway%20Empire) | `01002EE00DC02000` | — | Tak |
 | [REPLICA](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Replica) | `0100EC3012AAC000` | Test Unity | Tak |
 | [Saints Row IV®: Re-Elected™](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/SAINTS%20ROW%20IV) | `01008D100D43E000` | — | — |
-| [SAINTS ROW®: THE THIRD™ - THE FULL PACKAGE](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Saints%20Row%20The%20Third) | `0100DE600BEEE000` | — | — |
+| [SAINTS ROW®: THE THIRD™ - THE FULL PACKAGE](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Saints%20Row%20The%20Third) | `0100DE600BEEE000` | Paczka lokalna 1.6.1 | — |
 | [Sniper Elite 4](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Sniper%20Elite%204) | `010007B010FCC000` | — | — |
 | [The Survivalists](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/The%20Survivalists) | `0100EF200DA60000` | Test Unity | Tak |
 | [The Wanderer: Frankenstein's Creature](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/The%20Wanderer%20Frankenstein%27s%20Creature) | `010095F010568000` | Test Unity | Tak |

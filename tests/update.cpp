@@ -48,7 +48,8 @@ int main(int argc,char** argv){
     assert(validPath("sdmc:/switch/NXTranslate/NXTranslate-0.9.0.nro"));
     for(auto p:{"sdmc:/switch/../x.nro","sdmc:/switch/.nro","sdmc:/other/test.nro","sdmc:/switch/x.nro.bak","nxlink:/test.nro"})
         assert(!validPath(p));
-    assert(versionCode("0.13.4")>versionCode("0.13.3"));
+    assert(versionCode(Current)>versionCode("0.13.6"));
+    assert(versionCode("0.13.6")>versionCode("0.13.5"));
     assert(versionCode("0.13.0")>versionCode("0.12.0"));
     assert(versionCode("0.12.0")>versionCode("0.11.0"));
     assert(versionCode("0.11.0")>versionCode("0.10.0"));

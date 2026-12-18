@@ -4,6 +4,7 @@
 #include "ips_import.hpp"
 #include "local_pl.hpp"
 #include "special.hpp"
+#include "test_plan.hpp"
 namespace queueui {
 constexpr int Columns=4,PageSize=Columns*2;
 using Art=std::map<string,vector<u32>>;
@@ -89,6 +90,44 @@ inline u32 tone(State state){
     if(state==State::Outside||state==State::Absent||priority(state)==5)return muted;
     return amber;
 }
+inline void drawTests(const List& rows,const plan::PresenceMap& map,const std::vector<size_t>& indices,
+                      int cursor,bool all,bool saved,bool readyOnly=false){
+    ScreenFrame frame;
+    int first=cursor/PageSize*PageSize;
+    text(44,59,28,mint,tr("Testy spolszczeń","Translation tests"));
+    text(475,57,20,white,(readyOnly?tr("Gotowe do testów","Ready to test"):all?tr("Biblioteka","Library"):tr("Wybrane gry","Test group"))+"   /   "+to_string(indices.size()));
+    if(indices.empty()){
+        text(59,206,23,white,tr("Brak gier gotowych do testów.","No games ready to test."));
+        text(59,686,20,mint,tr("X   Wybrane gry      B   Wróć","X   Test group      B   Back"));
+        return;
+    }
+    text(1080,57,18,muted,to_string(cursor+1)+" / "+to_string(indices.size()));
+    text(59,104,17,muted,tr("Gra","Game"));
+    text(465,104,17,muted,tr("Wersja","Version"));
+    text(615,104,17,muted,tr("Stan","Status"));
+    text(875,104,17,muted,tr("Następny krok","Next step"));
+    for(int i=first;i<std::min(first+PageSize,int(indices.size()));i++){
+        const auto& r=rows[indices[i]];
+        auto presence=plan::presence(map,r.id);
+        int y=119+(i-first)*54;
+        box(43,y,1194,50,i==cursor?active:card);
+        text(59,y+32,19,white,r.game,390);
+        text(465,y+32,18,white,r.version.empty()?"?":r.version,135);
+        text(615,y+32,17,tone(r.state),plan::shortStatus(r),250);
+        text(875,y+32,16,presence==plan::Presence::Installed?sky:amber,plan::nextStep(r,presence),350);
+    }
+    const auto& r=rows[indices[cursor]];
+    const auto& build=gamebuild::get(r.id);
+    text(45,582,17,white,r.id+"   /   "+(build.build.empty()?build.detail:"Build ID  "+build.build),1160);
+    text(45,622,17,saved?mint:amber,saved?tr("Raport na SD • switch/NXTranslate/reports/tests-*.txt","Report on SD • switch/NXTranslate/reports/tests-*.txt"):
+        tr("Nie zapisano pełnego raportu.","Full report not saved."),1160);
+    box(42,642,1196,1,card);
+    text(42,686,19,mint,tr("A   Pokaż okładkę","A   Show cover"));
+    text(320,686,19,white,all?tr("Y   Wybrane gry","Y   Test group"):tr("Y   Biblioteka","Y   Library"));
+    text(535,686,18,sky,readyOnly?tr("X   Wybrane gry","X   Test group"):tr("X   Gotowe do testów","X   Ready to test"));
+    text(805,686,17,white,tr("ZL / ZR   Strona","ZL / ZR   Page"));
+    text(1010,686,19,white,tr("B   Wróć","B   Back"));
+}
 inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,int count,uint64_t total,bool home=false){
     int first=cursor/PageSize*PageSize,end=std::min(first+PageSize,limit);
     if(art.size()+size_t(end-first)>24)art.clear();
@@ -100,7 +139,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     bool mine=own&&limit==own;
     if(home){
         text(64,60,29,white,"NX Translate");
-        text(282,58,18,mint,"0.13.4");
+        text(282,58,18,mint,"0.14.1");
         text(414,58,21,white,(mine?tr("Gry z wpisem PL","PL listings"):tr("Moje gry","My games"))+"   /   "+to_string(limit));
         text(879,58,19,mint,tr("Gotowe  ","Ready  ")+to_string(count)+
              tr("     •     Wpisy PL  ","     •     PL entries  ")+to_string(own),360);
@@ -121,7 +160,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
             text(x+154,y+32,22,bg,"+");
         }
         text(x+12,y+174,18,row.state==State::NoCatalog?muted:white,row.game,168);
-        text(x+12,y+207,15,tone(row.state),row.state==State::ConfigReady&&localpl::verifiedUnity(row.id,row.version)?tr("PL • offline","PL • offline"):label(row.state),170);
+        text(x+12,y+207,15,tone(row.state),plan::shortStatus(row),170);
     }
     const auto& row=rows[cursor];
     box(875,94,363,474,card);
@@ -138,16 +177,22 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         if(split==string::npos)break;
         rest.erase(0,split+(rest[split]==' '));
     }
-    text(895,261,19,tone(row.state),row.state==State::ConfigReady&&localpl::verifiedUnity(row.id,row.version)?tr("PL • offline","PL • offline"):label(row.state),322);
+    text(895,261,19,tone(row.state),plan::shortStatus(row),322);
     box(895,280,321,1,active);
-    if(home&&(row.state==State::ImportReady||row.state==State::ImportConflict||
+    if(home&&plan::automatic(row)){
+        text(895,312,17,mint,"MasaGratoR / FLiNSGM",320);
+        text(895,353,18,white,row.version+"   /   English",320);
+        text(895,397,17,sky,"Build ID   "+gamebuild::get(row.id).build.substr(0,16),320);
+        text(895,442,16,amber,tr("Eksperymentalna łatka IPS","Experimental IPS patch"),320);
+        text(895,482,16,white,tr("A   Sprawdź i włącz polski","A   Review and enable PL"),320);
+    }else if(home&&(row.state==State::ImportReady||row.state==State::ImportConflict||
               row.state==State::ImportActive||row.state==State::ImportOld)){
-        text(895,312,17,amber,tr("Plik użytkownika • IPS","User file • IPS"),320);
+        text(895,312,17,amber,tr("Łatka IPS na SD","IPS patch on SD"),320);
         text(895,353,18,white,row.version,320);
         text(895,397,17,sky,row.id,320);
         text(895,442,16,white,row.state==State::ImportConflict?tr("Sprawdź pliki i konflikty.","Check files and conflicts."):
-            tr("Źródło i Build ID do weryfikacji.","Verify origin and Build ID."),320);
-        text(895,482,16,muted,"NXTranslate / ips-import",320);
+            row.state==State::ImportReady?tr("Zweryfikuj źródło i Build ID.","Verify origin and Build ID."):tr("A   Wyłącz łatkę","A   Disable patch"),320);
+        text(895,482,16,muted,gamebuild::get(row.id).build.substr(0,20),320);
     }else if(auto cfg=localpl::find(row.id);home&&cfg&&row.manifest.empty()){
         bool verified=localpl::verifiedUnity(row.id,row.version);
         text(895,312,17,verified?mint:amber,verified?tr("Przetestowano na Switchu","Tested on Switch"):
@@ -168,12 +213,14 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         text(895,312,17,muted,tr("Gra   /   wymagana wersja","Game   /   required version"),320);
         text(895,342,20,white,(row.version.empty()?"—":row.version)+"   /   "+p->version,320);
         text(895,387,18,sky,string(p->author)+"   /   "+p->release,320);
-        text(895,418,17,white,*p->ipsName?"RomFS + IPS":"ZeldaPL + ExeFS",320);
+        text(895,418,17,white,row.id==special::Saints3?"IPS + config.ini (ES)":
+            row.id==special::Noire?"RomFS + IPS + config.ini (FR)":*p->ipsName?"RomFS + IPS":"ZeldaPL + ExeFS",320);
         string hint=row.state==State::LocalManual?tr("Ręczna instalacja. Tylko odczyt.","Manual install. Read only."):
             row.state==State::LocalConflict?tr("Konflikt lub niepełne pliki.","Conflicting or incomplete files."):
             row.state==State::LocalVersion?tr("Wymagana dokładna wersja.","Exact version required."):
             row.state==State::LocalRecover?tr("Cofnij przed startem gry.","Roll back before playing."):
             row.state==State::LocalActive?tr("Cofanie zachowa paczkę na SD.","Undo keeps the package on SD."):
+            row.state==State::LocalReady&&row.id==special::Noire?tr("A   Sprawdź i zainstaluj","A   Verify and install"):
             row.state==State::LocalReady?tr("Zweryfikowano pliki na SD.","SD files verified."):
             row.state==State::LocalSkipped?tr("Odśwież bibliotekę.","Refresh the library."):
             tr("Lokalna paczka z PC","Local package from PC");
@@ -185,17 +232,21 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         auto profile=language::find(row.id);
         if(row.id=="010015100B514000"||(profile&&row.state!=State::PackDetected&&
             row.state!=State::PackUnknown&&row.state!=State::PackAvailable)){
-            text(895,390,17,sky,tr("Polski w grze • IPS masagratora","Built-in PL • IPS by masagrator"),320);
+            bool embedded=profile&&language::offline(*profile);
+            text(895,390,17,embedded?mint:sky,embedded?tr("Przetestowano na Switchu • offline","Verified on Switch • offline"):
+                 tr("Polski w grze • IPS masagratora","Built-in PL • IPS by masagrator"),320);
             text(895,424,17,white,profile?tr("Gra ","Game ")+profile->version:tr("Gra 1.1.0, 1.2.0 lub 1.2.1","Game 1.1.0, 1.2.0 or 1.2.1"),320);
             string hint=row.state==State::WonderVersion?tr("Brak łatki dla tej wersji.","No patch for this version."):
                 row.state==State::WonderDetected?tr("Wgrano ręcznie. Bez zmian.","Manual install. Read only."):
                 row.state==State::WonderManaged?tr("Łatka aktywna na SD.","Patch active on SD."):
                 row.state==State::WonderOld?tr("Najpierw cofnij starą łatkę.","Undo the old patch first."):
                 row.state==State::WonderConflict?tr("Sprawdź pliki IPS na SD.","Check IPS files on SD."):
-                profile?tr("Pierwsze pobranie przez Wi-Fi.","First download via Wi-Fi."):
+                (profile&&!embedded)?tr("Pierwsze pobranie przez Wi-Fi.","First download via Wi-Fi."):
                 tr("Dostępna w aplikacji offline.","Included in the app offline.");
             text(895,458,17,white,hint,320);
-            text(895,492,16,muted,profile?"GitHub / PLSwitchPatches":"Graj Po Polsku",320);
+            text(895,492,16,muted,embedded?"masagrator / FLiNSGM":profile?"GitHub / PLSwitchPatches":"Graj Po Polsku",320);
+            if(row.id=="0100416004C00000")
+                text(895,524,16,amber,tr("Z DNS-MITM uruchom w trybie samolotowym.","With DNS-MITM launch in Airplane Mode."),320);
         }else if(row.state==State::OfficialCheck){
             text(895,394,18,amber,tr("Sprawdź wersję na Switchu 1","Check Switch 1 support"),320);
             text(895,433,17,white,tr("Dane o wydaniu są niepewne.","Edition details are uncertain."),320);
@@ -212,6 +263,34 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
                 tr("Nie wykryto pakietu PL.","Polish pack not detected."),320);
             text(895,469,16,muted,tr("Sprawdź język w opcjach gry.","Check in-game settings."),320);
             text(895,516,16,muted,tr("Pakiet spoza NX Translate.","Not managed by NX Translate."),320);
+        }
+    }else if(home&&priority(row.state)==5&&(row.id=="0100DBF01000A000"||row.id=="0100416004C00000"||
+            row.id=="010007B010FCC000"||row.id=="01008D100D43E000")){
+        text(895,315,16,muted,tr("Wersja gry","Game version"),320);
+        text(895,344,20,white,row.version,320);
+        if(row.id=="010007B010FCC000"){
+            text(895,402,17,amber,tr("Brakuje plików PL w grze.","Polish files missing in game."),320);
+            text(895,440,16,white,tr("Sama łatka IPS nie wystarczy.","An IPS alone is insufficient."),320);
+        }else if(row.id=="01008D100D43E000"){
+            text(895,402,17,amber,tr("Potrzebna paczka dla IV.","Requires a pack for IV."),320);
+            text(895,440,16,white,tr("Łatka z III nie pasuje.","The patch for III is incompatible."),320);
+        }else{
+            const auto& scan=gamebuild::get(row.id);
+            if(scan.detail.find("main-")!=string::npos){
+                text(895,381,16,amber,tr("Potrzebny własny ExeFS/main","Your ExeFS/main is needed"),320);
+                text(895,416,16,white,"switch/NXTranslate/exefs/",320);
+                text(895,446,16,white,row.id+"/"+row.version+"/main",320);
+                text(895,491,16,muted,tr("Oczekiwany początek Build ID","Expected Build ID prefix"),320);
+                text(895,522,16,sky,gamebuild::expected(row.id,row.version),320);
+            }else{
+                text(895,378,16,amber,scan.build.empty()?tr("Nie odczytano Build ID","Build ID unavailable"):
+                    "Build ID  "+scan.build.substr(0,16),320);
+                text(895,408,16,white,scan.detail.starts_with("full-mode")?tr("Uruchom aplikację z R","Launch with R"):
+                    tr("Brak dopasowania • zobacz raport","No match • see report"),320);
+                text(895,440,16,white,"switch/NXTranslate/ips-import/",320);
+                text(895,472,16,white,row.id+"/"+row.version+"/",320);
+                text(895,505,16,amber,tr("Sprawdź Build ID łatki.","Check the patch Build ID."),320);
+            }
         }
     }else if(priority(row.state)==5){
         text(895,315,16,muted,tr("Wersja gry","Game version"));
@@ -242,7 +321,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
             }
             text(895,516,17,color,detail,320);
             if(row.id=="010079901C898000")text(895,541,16,amber,tr("Konsola i napisy • English","System and subtitles • English"),320);
-            else if(test)text(895,541,16,muted,tr("Tylko pojedyncza próba.","Single-title trial only."),320);
+            else if(test)text(895,541,16,muted,tr("R → Y • zaznacz przez X","R → Y • select with X"),320);
             else if(row.state==State::Installed)
                 text(895,541,16,muted,tr("Cofnij przez X → ZR → A","Undo with X → ZR → A"),320);
             else if(row.state==State::Ready&&info)
@@ -262,10 +341,11 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         else{
             text(42,617,18,muted,tr("D-pad   Wybierz      ZL / ZR   Strona","D-pad   Select      ZL / ZR   Page"));
             if(own&&own<int(rows.size()))text(462,617,18,sky,mine?tr("Y   Wszystkie gry","Y   All games"):tr("Y   Tylko z wpisem PL","Y   PL entries only"));
-            text(883,617,18,muted,tr("L   English       +   Wyjdź","L   Polski       +   Exit"));
+            text(824,617,18,muted,tr("B   Testy      L   English      +   Wyjdź","B   Tests      L   Polski      +   Exit"));
         }
         box(42,642,1196,1,card);
         text(42,686,20,batch::canTry(row)?amber:mint,batch::canTry(row)?trialAction(row):
+              plan::automatic(row)?tr("A   Testuj polski","A   Test Polish"):
               row.state==State::ImportReady?tr("A   Sprawdź własny IPS","A   Review custom IPS"):
               (row.state==State::ImportActive||row.state==State::ImportOld)?tr("A   Cofnij IPS","A   Undo IPS"):
               row.state==State::ConfigReady?(localpl::verifiedUnity(row.id,row.version)?tr("A   Włącz polski","A   Enable Polish"):
@@ -304,7 +384,7 @@ inline bool selectCatalog(List& rows,int own){
         }
         padUpdate(&pad);
         auto k=padGetButtonsDown(&pad);
-        if(k&HidNpadButton_B)return false;
+        if(k&HidNpadButton_B){for(auto& r:rows)r.selected=false;return false;}
         if(k&HidNpadButton_Plus){quit=true;return false;}
         if(k&HidNpadButton_AnyDown)cursor+=Columns;
         if(k&HidNpadButton_AnyUp)cursor-=Columns;
@@ -315,7 +395,7 @@ inline bool selectCatalog(List& rows,int own){
         if((k&HidNpadButton_Y)&&own)limit=limit==own?int(rows.size()):own;
         cursor=std::clamp(cursor,0,limit-1);
         auto& item=rows[cursor];
-        bool eligible=item.state==State::Ready||item.state==State::Update;
+        bool eligible=item.state==State::Ready||item.state==State::Update||batch::canTry(item);
         if((k&HidNpadButton_X)&&eligible)item.selected=!item.selected;
         else if((k&HidNpadButton_A)&&!count&&batch::canTry(item)){
             item.selected=true;

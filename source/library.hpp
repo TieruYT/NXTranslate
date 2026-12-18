@@ -18,22 +18,26 @@ inline void changeLanguage(const Item& row){
         reports::error("ips.changed","",row.id,row.version);
         note=tr("Stan IPS zmienił się. Spróbuj ponownie.","IPS status changed. Try again.");return;
     }
+    bool embedded=profile&&language::offline(*profile);
     {
         ScreenFrame frame;
         text(64,84,26,mint,undo?tr("Cofnąć łatkę IPS?","Undo IPS patch?"):tr("Włączyć polski przez IPS?","Enable Polish via IPS?"));
         text(64,175,34,white,row.game,1140);
         text(64,235,22,sky,tr("Gra  ","Game  ")+row.version+"     /     IPS  "+(profile?profile->version:patch->version)+
-            (profile?"     /     masagrator • GitHub":"     /     masagrator • Graj Po Polsku"));
+            (embedded?"     /     masagrator • FLiNSGM":profile?"     /     masagrator • GitHub":"     /     masagrator • Graj Po Polsku"));
         text(64,320,22,white,undo?tr("Łatka NX wróci do lokalnego Inbox. Możesz ją włączyć ponownie.",
             "The NX patch returns to the local Inbox. You can enable it again."):
-            profile?tr("Pierwsze pobranie z GitHub wymaga Wi-Fi. Po instalacji uruchom grę ponownie.",
+            (profile&&!embedded)?tr("Pierwsze pobranie z GitHub wymaga Wi-Fi. Po instalacji uruchom grę ponownie.",
                        "First download from GitHub needs Wi-Fi. Restart the game after installing."):
-            tr("Łatka wymusi polski język przy kolejnym uruchomieniu gry.",
-               "The patch forces Polish on the next game launch."));
+            tr("Łatka wymusi polski język przy kolejnym uruchomieniu gry (offline).",
+               "The patch forces Polish on the next game launch (offline)."));
         text(64,376,20,muted,string("SD  /  atmosphere  /  exefs_patches  /  NXTranslate-")+(profile?profile->id:"WonderPL"));
         if(!undo&&row.id=="010044500C182000")
             text(64,434,20,amber,tr("Civilization VI może wymagać dodatkowego pliku XML dla części tekstów.",
                 "Civilization VI may need an additional XML file for some strings."));
+        else if(!undo&&row.id=="0100416004C00000")
+            text(64,434,20,amber,tr("Jeśli gra zatrzyma się na magazynie tytułu, uruchom ją w trybie samolotowym.",
+                "If DOOM hangs on Title Storage with DNS blocking, launch in Airplane Mode."));
         text(64,640,22,mint,tr("A   Potwierdź        B   Anuluj","A   Confirm        B   Cancel"));
     }
     bool released=false;
@@ -46,6 +50,11 @@ inline void changeLanguage(const Item& row){
     FeedAssets assets;
     bool started=false,failed=false,cancelled=false;
     auto fetchPatch=[&](const language::File& file,string& data){
+        if(file.embedded){
+            data.assign(reinterpret_cast<const char*>(file.embedded),file.size);
+            failed=!language::valid(file,data);
+            return !failed;
+        }
         failed=true;
         status(tr("Pobieranie IPS","Downloading IPS"),row.game,"GitHub / masagrator");
         if(!started){
@@ -105,6 +114,9 @@ inline bool changeSpecial(const Item& row){
             *p->ipsName?tr("Łatka IPS zmienia kod gry podczas uruchamiania.","This IPS changes game code at launch."):
             tr("Gra uruchomi dodatkowy kod loadera ZeldaPL.","The game will run the ZeldaPL loader."));
         text(64,385,20,white,tr("Przed zmianą zamknij tę grę.","Close this game before making changes."));
+        if(install&&row.id==special::Noire)
+            text(64,440,19,sky,tr("Profil FR. Część menu pozostaje po angielsku, niektóre zdania po francusku.",
+                "FR profile. Some menus stay in English and a few lines may be in French."));
         text(64,640,22,mint,tr("A   Potwierdź        B   Anuluj","A   Confirm        B   Cancel"));
     }
     bool released=false;
@@ -183,24 +195,29 @@ inline void configAction(const Item& row,const localpl::Profile& p){
 
 inline void importAction(const Item& row){
     userips::Candidate file;
-    if(!file.load("sdmc:",row.id,row.version)||file.state!=row.state||file.key!=row.zip){
+    if(!gamebuild::prepare("sdmc:",row.id,row.version,file)||file.state!=row.state||file.key!=row.zip){
         reports::error("import.changed","",row.id,row.version);
         note=tr("Plik zmienił się. Sprawdź go ponownie.","File changed. Review it again.");return;
     }
     bool undo=file.state!=State::ImportReady;
+    bool generated=!undo&&gamebuild::generated(file);
     {
         ScreenFrame frame;
-        text(64,78,26,mint,undo?tr("Cofnąć własny IPS?","Undo custom IPS?"):tr("Własny IPS z karty SD","Custom IPS from SD"));
+        text(64,78,26,mint,generated?tr("Test lokalnego IPS • MasaGratoR / FLiNSGM","Local IPS test • MasaGratoR / FLiNSGM"):undo?tr("Cofnąć IPS?","Undo IPS?"):tr("Własny IPS z karty SD","Custom IPS from SD"));
         text(64,151,30,white,row.game,1140);
         text(64,209,21,sky,row.id+"   /   "+file.version);
         text(64,270,19,white,file.name,1140);
         text(64,319,17,muted,"SHA-256   "+file.digest,1140);
-        text(64,408,21,amber,undo?tr("Oryginalny plik w ips-import pozostanie bez zmian.","Original file in ips-import is preserved."):
+        text(64,408,21,amber,generated?tr("Eksperymentalna łatka. Gra może się nie uruchomić.","Experimental patch. The game may fail to start."):
+             undo?tr("Aplikacja wyłączy tylko własną łatkę.","Only the managed patch will be disabled.") :
              tr("Ten plik zmienia kod gry. NX nie sprawdza jego autora ani działania.",
                 "This file changes game code. NX cannot verify its author or purpose."));
-        if(!undo)text(64,456,20,white,tr("Potwierdź tylko dla zaufanego pliku i zgodnego Build ID.",
+        if(generated)text(64,456,20,white,tr("Ustaw English. Aby cofnąć, na okładce naciśnij A i potwierdź A.",
+            "Set English. To undo, press A on the cover and confirm with A."));
+        else if(!undo)text(64,456,20,white,tr("Potwierdź tylko dla zaufanego pliku i zgodnego Build ID.",
             "Confirm only if you trust the file and have checked its Build ID."));
         text(64,640,22,mint,undo?tr("A   Cofnij        B   Anuluj","A   Undo        B   Cancel"):
+            generated?tr("X   Włącz polski na próbę        B   Anuluj","X   Test Polish        B   Cancel"):
             tr("X   Ufam źródłu i sprawdziłem Build ID        B   Anuluj","X   I trust the source and checked the Build ID        B   Cancel"));
     }
     auto button=undo?HidNpadButton_A:HidNpadButton_X;
@@ -211,7 +228,18 @@ inline void importAction(const Item& row){
         if(released&&(padGetButtonsDown(&pad)&button))break;
         svcSleepThread(16000000);
     }
-    if(!userips::change("sdmc:",file,row.version,undo||installed(strtoull(row.id.c_str(),nullptr,16)))){
+    const auto tid=strtoull(row.id.c_str(),nullptr,16);
+    bool ok=false;
+    if(generated){
+        status(tr("Sprawdzam ponownie Build ID","Rechecking Build ID"),row.game,"",0);
+        bool cancelled=false;
+        gamebuild::Loader loader;
+        auto fresh=loader.scan(tid,row.id,row.version,gamebuild::fullMode(),cancelled);
+        if(cancelled)return;
+        ok=gamebuild::apply("sdmc:",file,fresh,installed(tid));
+        if(!ok)reports::error("local-ips.check",fresh.detail,row.id,row.version);
+    }else ok=userips::change("sdmc:",file,row.version,undo||installed(tid));
+    if(!ok){
         reports::error(undo?"import.undo":"import.install","",row.id,row.version);
         note=tr("Nie zmieniono IPS. Sprawdź plik i instalację gry.","IPS unchanged. Check file and game installation.");
     }else note=undo?tr("Cofnięto własny IPS.","Custom IPS disabled."):
@@ -223,6 +251,20 @@ struct Library {
     Art art;
     int cursor=0,matches=0,ready=0;
     bool filtered=false,visible=true;
+    plan::PresenceMap presence;
+    std::vector<size_t> testRows;
+    string lastReport;
+    int testCursor=0;
+    bool testing=false,allTests=false,reportSaved=false,readyOnly=false;
+
+    void openTests(bool all){
+        readyOnly=false;
+        testRows=plan::selection(rows,all);
+        if(testRows.empty()){all=true;testRows=plan::selection(rows,true);}
+        allTests=all;
+        testCursor=0;
+        testing=!testRows.empty();
+    }
 
     int limit()const{return filtered?matches:int(rows.size());}
     string selected()const{return rows.empty()?string():rows[cursor].id;}
@@ -233,12 +275,26 @@ struct Library {
     }
     void rebuild(){
         auto previous=selected();
+        testing=false;
+        testRows.clear();
+        bool full=rows.empty()||rows.size()!=games.size()||rescan;
+        if(!full&&changed.empty())return;
+        std::map<string,Item> cache;
+        if(full){presence.clear();art.clear();}
+        else for(auto& row:rows)if(!changed.contains(row.id))cache.emplace(row.id,std::move(row));
         rows.clear();
-        art.clear();
+        rescan=false;
+        changed.clear();
         bool skip=false;
         std::map<string,bool> identified;
         for(size_t i=0;i<games.size();++i){
             auto& g=games[i];
+            auto cached=cache.find(hexid(g.id));
+            if(cached!=cache.end()){
+                if(cached->second.state==State::Occupied)identified[cached->first]=false;
+                rows.push_back(std::move(cached->second));
+                continue;
+            }
             if(!g.loaded&&i%12==0){
                 if(!appletMainLoop()){quit=true;return;}
                 status(tr("Wczytywanie biblioteki","Loading library"),
@@ -246,6 +302,9 @@ struct Library {
             }
             fetch(g,false);
             string id=hexid(g.id);
+            bool present=false;
+            bool known=R_SUCCEEDED(nsStatus)&&R_SUCCEEDED(nsIsAnyApplicationEntityInstalled(g.id,&present));
+            presence[id]=!known?plan::Presence::Unknown:present?plan::Presence::Installed:plan::Presence::Missing;
             auto it=homeCatalog.find(id);
             if(auto p=special::find(id)){
                 Item row;
@@ -253,15 +312,15 @@ struct Library {
                 row.author=p->author;row.release=p->release;row.versions=p->version;row.bytes=p->bytes;
                 special::Paths x("sdmc:",*p);
                 special::Check check{*p,localProgress(row)};
-                row.state=skip?State::LocalSkipped:check.inspect(x,row.version,installed(g.id));
+                row.state=skip?State::LocalSkipped:check.inspect(x,row.version,known&&present,true);
                 if(quit)return;
                 if(check.stopped){skip=true;row.state=State::LocalSkipped;}
                 if(row.state==State::LocalManual)identified[id]=true;
-                g.mod=exists(content(g.id)+"romfs")||exists(content(g.id)+"ZeldaPL");
-                g.managed=g.mod&&exists(content(g.id)+"nxt.txt");
+                g.managed=row.state==State::LocalActive||row.state==State::LocalRecover;
+                g.mod=g.managed||row.state==State::LocalManual||exists(content(g.id)+"romfs")||exists(content(g.id)+"ZeldaPL");
                 rows.push_back(std::move(row));
             }else if(it!=homeCatalog.end()){
-                rows.push_back(batch::inspect("sdmc:",id,g.name,g.version,installed(g.id),&it->second));
+                rows.push_back(batch::inspect("sdmc:",id,g.name,g.version,known&&present,&it->second));
                 rows.back().selected=false;
             }else{
                 Item row;
@@ -277,11 +336,11 @@ struct Library {
                        (state==State::ConfigReady&&g.id==host))row.state=state;
                 }
                 userips::Candidate file;
-                if(row.state!=State::ConfigActive&&file.load("sdmc:",id,row.version)){
+                if(row.state!=State::ConfigActive&&gamebuild::prepare("sdmc:",id,row.version,file)){
                     row.state=file.state;
                     row.zip=file.key;
                 }
-                if(auto profile=language::find(id)){
+                if(auto profile=language::find(id);profile&&row.state!=State::ImportActive&&row.state!=State::ImportOld){
                     auto ips=language::inspect("sdmc:",*profile,row.version);
                     if((row.state!=State::PackDetected&&ips!=State::WonderVersion)||
                        row.state==State::NoCatalog||row.state==State::Unchecked||
@@ -292,8 +351,14 @@ struct Library {
             }
         }
         recognize(rows,homeCatalog,identified,skip);
+        if(skip)rescan=true;
         if(skip)note=tr("Przerwano rozpoznawanie modów. R ponawia skan.","Mod check stopped. R retries.");
         orderLibrary(rows);
+        reportSaved=!skip&&!quit&&R_SUCCEEDED(nsStatus)&&plan::save(rows,presence,lastReport);
+        if(!reportSaved&&!skip&&!quit&&!rows.empty()){
+            reports::error("tests.write");
+            note=tr("Nie zapisano raportu testów.","Could not save test report.");
+        }
         ready=matches=0;
         for(auto& row:rows){
             if(priority(row.state)<5)matches++;
@@ -305,15 +370,39 @@ struct Library {
     }
     void drawGrid(){
         if(rows.empty())return;
-        drawCatalog(rows,cursor,limit(),matches,art,ready,0,true);
+        if(testing)drawTests(rows,presence,testRows,testCursor,allTests,reportSaved,readyOnly);
+        else drawCatalog(rows,cursor,limit(),matches,art,ready,0,true);
     }
     void input(u64 k){
         if(rows.empty())return;
+        if(testing&&!(k&HidNpadButton_R)){
+            if(k&HidNpadButton_B){testing=false;return;}
+            if(k&HidNpadButton_X){
+                if(readyOnly){openTests(false);return;}
+                auto items=plan::selection(rows,true);
+                std::erase_if(items,[&](size_t i){return !plan::ready(rows[i],plan::presence(presence,rows[i].id));});
+                testRows=std::move(items);readyOnly=true;testCursor=0;
+                return;
+            }
+            if(k&HidNpadButton_Y){openTests(!allTests);return;}
+            if(testRows.empty())return;
+            if(k&HidNpadButton_AnyDown)++testCursor;
+            if(k&HidNpadButton_AnyUp)--testCursor;
+            if(k&HidNpadButton_ZR)testCursor+=PageSize;
+            if(k&HidNpadButton_ZL)testCursor-=PageSize;
+            testCursor=std::clamp(testCursor,0,int(testRows.size())-1);
+            if(k&HidNpadButton_A){
+                focus(rows[testRows[testCursor]].id);
+                testing=false;
+            }
+            return;
+        }
         if(k&HidNpadButton_R){
             onlineMenu((padGetButtons(&pad)&HidNpadButton_B)!=0);
             if(!quit)rebuild();
             return;
         }
+        if(k&HidNpadButton_B){openTests(false);return;}
         if(k&HidNpadButton_Minus){note=libraryReport();return;}
         if(k&HidNpadButton_AnyDown)cursor+=Columns;
         if(k&HidNpadButton_AnyUp)cursor-=Columns;
@@ -331,22 +420,27 @@ struct Library {
         auto state=rows[cursor].state;
         if((k&HidNpadButton_A)&&(state==State::ImportReady||state==State::ImportActive||state==State::ImportOld)){
             importAction(rows[cursor]);
+            changed.insert(id);
             if(!quit)rebuild();
             return;
         }
         if(auto cfg=localpl::find(id);cfg&&(k&HidNpadButton_A)&&
            (state==State::ConfigReady||state==State::ConfigActive)){
             configAction(rows[cursor],*cfg);
+            changed.insert(id);
             if(!quit)rebuild();
             return;
         }
         if((k&HidNpadButton_A)&&special::actionable(state)){
-            if(changeSpecial(rows[cursor])&&!quit)rebuild();
+            changeSpecial(rows[cursor]);
+            changed.insert(id);
+            if(!quit)rebuild();
             return;
         }
         if((k&HidNpadButton_A)&&(id=="010015100B514000"||language::find(id))&&
            (state==State::WonderPatch||state==State::WonderManaged||state==State::WonderOld)){
             changeLanguage(rows[cursor]);
+            changed.insert(id);
             if(!quit)rebuild();
             return;
         }

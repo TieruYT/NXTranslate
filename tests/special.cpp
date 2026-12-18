@@ -30,7 +30,23 @@ int main(int argc,char** argv){
         assert(!change(x,p,p.version,true,State::LocalReady,[](uint64_t n){return n==0;}));
         Check c{p,ok};
         assert(c.inspect(x,p.version,true)==State::LocalReady&&c.done==p.bytes);
+        assert((Check{p,ok}.inspect(x,p.version,true,true)==State::LocalReady));
+        if(std::string(p.id)==Noire){
+            // Preview is fast. Confirmation must still reject same-size edits.
+            auto config=x.data+"/config.ini";
+            std::fstream f(config,std::ios::binary|std::ios::in|std::ios::out);
+            int saved=f.get();
+            f.seekp(0);f.put('!');f.flush();
+            assert(!changeState(State::LocalReady));
+            assert(fs::exists(config)&&!fs::exists(x.ips));
+            f.seekp(0);f.put(char(saved));f.close();
+        }
         if(*p.ipsName){
+            fs::create_directories(wonder::root(x.sd));
+            auto loose=wonder::root(x.sd)+"/"+p.ipsName;
+            std::ofstream(loose)<<"foreign";
+            assert(inspect()==State::LocalConflict);
+            assert(fs::remove(loose));
             calls=0;interrupt=false;
             assert(!changeState(State::LocalReady,failSecond));
             assert(inspect()==State::LocalReady);
@@ -46,6 +62,7 @@ int main(int argc,char** argv){
         std::ofstream(x.live+"/foreign")<<"keep";
         assert(!changeState(State::LocalActive));
         assert(fs::remove(x.live+"/foreign"));
+        assert((Check{p,ok}.inspect(x,p.version,true,true)==State::LocalActive));
         if(*p.ipsName){
             calls=0;interrupt=false;
             assert(!changeState(State::LocalActive,failSecond));
