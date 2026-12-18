@@ -229,13 +229,13 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
     }else if(official::known(row.state)){
         text(895,315,16,muted,tr("Wersja gry","Game version"));
         text(895,344,20,white,row.version.empty()?"—":row.version,320);
-        auto profile=language::find(row.id);
+        auto profile=language::find(row.id,row.version);
         if(row.id=="010015100B514000"||(profile&&row.state!=State::PackDetected&&
             row.state!=State::PackUnknown&&row.state!=State::PackAvailable)){
             bool verified=row.id=="0100DBF01000A000"||row.id=="0100416004C00000";
             bool embedded=profile&&language::offline(*profile);
             text(895,390,17,verified?mint:sky,verified?tr("Przetestowano na Switchu • offline","Verified on Switch • offline"):
-                 tr("Polski w grze • IPS masagratora","Built-in PL • IPS by masagrator"),320);
+                 tr("Polski w grze • IPS @masagrator","Built-in PL • IPS by @masagrator"),320);
             text(895,424,17,white,profile?tr("Gra ","Game ")+profile->version:tr("Gra 1.1.0, 1.2.0 lub 1.2.1","Game 1.1.0, 1.2.0 or 1.2.1"),320);
             string hint=row.state==State::WonderVersion?tr("Brak łatki dla tej wersji.","No patch for this version."):
                 row.state==State::WonderDetected?tr("Wgrano ręcznie. Bez zmian.","Manual install. Read only."):

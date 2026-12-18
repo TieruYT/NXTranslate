@@ -103,6 +103,9 @@ inline bool asset(string rel,const string& title=""){
         rel=="2/TEX/FONT0.DDS"||
         rel=="2/TEX/FONT0_OG.DDS"))return true;
     if(title=="0100217023F6C000"&&(rel=="game.win"||rel=="translations.ini"))return true;
+    if(title=="0100066004D68000"&&rel=="Data/StreamingAssets/AssetBundles/data")return true;
+    if(title=="01001B700BA7C000"&&rel=="Data/StreamingAssets/Switch/bundle142")return true;
+    if(title=="0100D0D00516A000"&&rel=="Data/StreamingAssets/AssetBundles/localization")return true;
     if(title=="0100DCA0064A6000"&&rel=="init.patch")return true;
     // Restrict the extra font formats to the reviewed Pokémon paths.
     if(title=="01001F5010DFA000"&&(rel=="bin/archive/appli/battle_menu_eng.gfpak"||
@@ -135,6 +138,24 @@ inline bool asset(string rel,const string& title=""){
        ((ext=="idd"&&(rel.starts_with("id/jp/")||rel.starts_with("id/us/")))||
         (ext=="mes"&&(rel.starts_with("mess/jp/")||rel.starts_with("mess/us/")))))return true;
     if(title=="01007960049A0000"&&rel=="data005.cpk")return true;
+    // Reviewed @masagrator Switch RomFS packages (extensions restricted per Title ID).
+    if((title=="010000400F582000"||title=="01001A0011798000"||title=="01003E3014AFE000"||
+        title=="010064400B138000"||title=="01006B4018ECA000"||title=="010087800DCEA000"||
+        title=="010099900CAB2000")&&ext=="cfg")return true;
+    if(title=="01000A10041EA000"&&(ext=="ini"||ext=="swf"))return true;
+    if(title=="0100366013DA8000"&&ext=="loc")return true;
+    if(title=="01003CC00D0BE000"&&(ext=="lang"||ext=="png"))return true;
+    if((title=="010043600B6A6000"||title=="010095300B6A4000")&&ext=="oaf")return true;
+    if(title=="010064E00A932000"&&ext=="fbq")return true;
+    if(title=="01008B900DC0A000"&&(ext=="ddsz"||ext=="fi"||ext=="fl"||ext=="fs"||ext=="png"||ext=="tex"))return true;
+    if(title=="010092A00D43C000"&&ext=="gro")return true;
+    if((title=="01009D200952E000"||title=="0100CAB006F54000")&&ext=="zip")return true;
+    if(title=="0100ADA00AD2E000"&&ext=="png")return true;
+    if(title=="0100B8E016F76000"&&(ext=="cpk"||ext=="dtt"))return true;
+    if(title=="0100BE500BEA2000"&&ext=="xml_bin")return true;
+    if(title=="0100D560102C8000"&&ext=="int")return true;
+    if(title=="0100DC0012E48000"&&ext=="trns")return true;
+    if(title=="0100EB100AB42000"&&(ext=="fst"||ext=="vbf"))return true;
     return types.count(ext);
 }
 inline bool supports(const Package& p,const string& version){

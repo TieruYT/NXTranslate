@@ -452,7 +452,7 @@ struct FeedAssets {
     ~FeedAssets(){if(mounted)romfsUnmount("romfs");}
 };
 #include "update_ui.hpp"
-inline string snapshotPath(){return string(Home)+"/official-catalog-v4.nxt";}
+inline string snapshotPath(){return string(Home)+"/official-catalog-v5.nxt";}
 inline feed::Catalog homeCatalog;
 inline void onlineMenu(bool custom,const string& target=""){
     if(!installer::mkdirSafe(Home)){

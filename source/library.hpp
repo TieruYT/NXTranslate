@@ -10,7 +10,7 @@ inline void loadHomeCatalog(){
 }
 
 inline void changeLanguage(const Item& row){
-    auto profile=language::find(row.id);
+    auto profile=language::find(row.id,row.version);
     bool undo=row.state==State::WonderManaged||row.state==State::WonderOld;
     auto patch=profile?nullptr:undo?wonder::active("sdmc:"):wonder::select(row.version);
     if(profile?language::inspect("sdmc:",*profile,row.version)!=row.state:
@@ -346,7 +346,7 @@ struct Library {
                     row.state=file.state;
                     row.zip=file.key;
                 }
-                if(auto profile=language::find(id);profile&&row.state!=State::ImportActive&&row.state!=State::ImportOld){
+                if(auto profile=language::find(id,row.version);profile&&row.state!=State::ImportActive&&row.state!=State::ImportOld){
                     auto ips=language::inspect("sdmc:",*profile,row.version);
                     if((row.state!=State::PackDetected&&ips!=State::WonderVersion)||
                        row.state==State::NoCatalog||row.state==State::Unchecked||

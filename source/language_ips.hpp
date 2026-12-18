@@ -5,7 +5,8 @@
 namespace language {
 using std::string;
 using batch::State;
-inline const Profile* find(const string& id){
+inline const Profile* find(const string& id,const string& version=""){
+    if(!version.empty())for(auto& p:profiles)if(id==p.id&&version==p.version)return &p;
     for(auto& p:profiles)if(id==p.id)return &p;
     return nullptr;
 }
