@@ -15,6 +15,7 @@ inline void changeLanguage(const Item& row){
     auto patch=profile?nullptr:undo?wonder::active("sdmc:"):wonder::select(row.version);
     if(profile?language::inspect("sdmc:",*profile,row.version)!=row.state:
        (!patch||wonder::inspect("sdmc:",row.version)!=row.state)){
+        reports::error("ips.changed","",row.id,row.version);
         note=tr("Stan IPS zmienił się. Spróbuj ponownie.","IPS status changed. Try again.");return;
     }
     {
@@ -68,6 +69,7 @@ inline void changeLanguage(const Item& row){
                         undo||installed(strtoull(profile->id,nullptr,16)),fetchPatch):
                     wonder::change("sdmc:",row.version,row.state,undo||installed(wonder::Title));
     if(started)curl_global_cleanup();
+    if(!ok&&!cancelled)reports::error(failed?"ips.download":undo?"ips.undo":"ips.install","",row.id,row.version);
     if(cancelled)note=tr("Anulowano. IPS bez zmian.","Cancelled. IPS unchanged.");
     else if(failed)note=tr("Błąd pobierania lub weryfikacji IPS. Sprawdź Wi-Fi.","IPS download or verification failed. Check Wi-Fi.");
     else if(!ok)
@@ -119,9 +121,10 @@ inline bool changeSpecial(const Item& row){
         if(!report(n))cancelled=true;
         return !cancelled;
     };
-    if(!special::change(x,*p,row.version,installed(strtoull(p->id,nullptr,16)),row.state,progress))
+    if(!special::change(x,*p,row.version,installed(strtoull(p->id,nullptr,16)),row.state,progress)){
+        if(!cancelled)reports::error(install?"special.install":"special.undo","",row.id,row.version);
         note=cancelled?tr("Anulowano przed zapisem.","Cancelled before writing."):tr("Przerwano. Sprawdź stan paczki przed grą.","Stopped. Check package status before playing.");
-    else note=install?tr("Zainstalowano z SD.","Installed from SD."):tr("Cofnięto do folderu lokalnego.","Returned to local storage.");
+    }else note=install?tr("Zainstalowano z SD.","Installed from SD."):tr("Cofnięto do folderu lokalnego.","Returned to local storage.");
     return !cancelled;
 }
 
@@ -131,9 +134,9 @@ inline void configAction(const Item& row,const localpl::Profile& p){
     {
         ScreenFrame frame;
         text(64,84,26,mint,undo?tr("Cofnąć ustawienia PL?","Undo PL settings?"):
-            tr("Test lokalnego języka PL","Local Polish language test"));
+            localpl::verifiedUnity(row.id,row.version)?tr("Włączyć polski?","Enable Polish?"):tr("Test lokalnego języka PL","Local Polish language test"));
         text(64,175,34,white,row.game,1140);
-        text(64,239,20,sky,p.kind==localpl::Kind::Oddworld?"global-metadata.dat":p.path);
+        text(64,239,20,sky,localpl::unityProfile(p)?"Data/sharedassets0.assets / Data/resources.assets":p.kind==localpl::Kind::Oddworld?"global-metadata.dat":p.path);
         text(64,318,21,white,undo?tr("Ustawienia NX wrócą do katalogu local-pl na SD.",
             "NX settings will move back to local-pl on SD."):
             tr("Program sprawdzi format i zapisze zmienioną kopię na SD. Możliwe błędy czcionki.",
@@ -147,15 +150,31 @@ inline void configAction(const Item& row,const localpl::Profile& p){
         if(released&&(padGetButtonsDown(&pad)&HidNpadButton_A))break;
         svcSleepThread(16000000);
     }
-    if(!undo&&(hexid(host)!=row.id||mounted||R_FAILED(romfsMountFromCurrentProcess("game")))){
+    Result mountResult=0;
+    if(!undo&&(hexid(host)!=row.id||mounted||R_FAILED(mountResult=romfsMountFromCurrentProcess("game")))){
+        reports::error("local.mount","rc="+hexid(mountResult)+" busy="+to_string(mounted),row.id,row.version);
         note=tr("Uruchom tę grę z R i otwórz NX Translate.","Hold R launching this game, then open NX Translate.");return;
     }
     status(undo?tr("Cofanie zmian","Undoing changes"):tr("Sprawdzanie plików gry i tworzenie kopii","Checking game files and creating overlay"),
-           row.game,p.path,-1,false);
-    bool ok=localpl::change("sdmc:",p,row.state,undo?"":"game:");
+           row.game,localpl::unityProfile(p)?"Unity":p.path,-1,false);
+    string trace;
+    bool ok=localpl::change("sdmc:",p,row.state,undo?"":"game:",&trace);
+    if(!ok){
+        string extra;
+        if(!undo&&localpl::unityProfile(p)&&!trace.starts_with("sd."))extra=localpl::layout("game:");
+        reports::error(undo?"local.undo":"local.install",trace+(trace.find("file=")==string::npos?string(" file=")+p.path:"")+extra,row.id,row.version);
+    }
     if(!undo)romfsUnmount("game");
-    if(!ok&&p.kind==localpl::Kind::Probe&&!undo)
-        note=tr("Nie udało się zastosować tabeli EN/PL. Sprawdź format i SD.","Could not apply EN/PL table. Check format and SD.");
+    if(!ok&&p.kind==localpl::Kind::Probe&&!undo){
+        if(trace.starts_with("sd."))note=tr("Nie udało się zapisać moda na SD.","Cannot save mod to SD.");
+        else if(trace.starts_with("local.over_limit"))note=tr("Plik Unity przekracza 128 MiB.","Unity file exceeds 128 MiB.");
+        else if(trace.starts_with("sheets.header_languages"))note=tr("Nie rozpoznano kolumn językowych.","Language columns not recognized.");
+        else if(trace.starts_with("sheets.rows"))note=tr("Nie rozpoznano układu wierszy.","Unrecognized row format.");
+        else if(trace.starts_with("sheets.no_changes"))note=tr("Nie znaleziono tabel EN/PL do zmiany.","No EN/PL tables to change.");
+        else if(trace.starts_with("local.source_unavailable"))note=tr("Nie znaleziono Data/resources.assets.","Data/resources.assets unavailable.");
+        else if(trace.starts_with("unity.no_localization_tag"))note=tr("Brak rozpoznanej tabeli Localization.","No recognized Localization table.");
+        else note=tr("Test EN/PL przerwany. ","EN/PL test stopped. ")+trace.substr(0,trace.find(' '));
+    }
     else if(!ok)note=tr("Nie zmieniono gry. Sprawdź format pliku i folder moda na SD.",
         "Game unchanged. Check the file format and SD mod folder.");
     else note=undo?tr("Cofnięto ustawienia PL.","Polish settings disabled."):
@@ -165,6 +184,7 @@ inline void configAction(const Item& row,const localpl::Profile& p){
 inline void importAction(const Item& row){
     userips::Candidate file;
     if(!file.load("sdmc:",row.id,row.version)||file.state!=row.state||file.key!=row.zip){
+        reports::error("import.changed","",row.id,row.version);
         note=tr("Plik zmienił się. Sprawdź go ponownie.","File changed. Review it again.");return;
     }
     bool undo=file.state!=State::ImportReady;
@@ -191,9 +211,10 @@ inline void importAction(const Item& row){
         if(released&&(padGetButtonsDown(&pad)&button))break;
         svcSleepThread(16000000);
     }
-    if(!userips::change("sdmc:",file,row.version,undo||installed(strtoull(row.id.c_str(),nullptr,16))))
+    if(!userips::change("sdmc:",file,row.version,undo||installed(strtoull(row.id.c_str(),nullptr,16)))){
+        reports::error(undo?"import.undo":"import.install","",row.id,row.version);
         note=tr("Nie zmieniono IPS. Sprawdź plik i instalację gry.","IPS unchanged. Check file and game installation.");
-    else note=undo?tr("Cofnięto własny IPS.","Custom IPS disabled."):
+    }else note=undo?tr("Cofnięto własny IPS.","Custom IPS disabled."):
         tr("Skopiowano IPS. Sprawdź język w grze.","IPS copied. Check the in-game language.");
 }
 
@@ -252,7 +273,7 @@ struct Library {
                 if(cfg){
                     auto state=localpl::inspect("sdmc:",*cfg,g.id==host);
                     // Speculative Unity tables must not inflate PL availability.
-                    if(cfg->kind!=localpl::Kind::Probe||state==State::ConfigActive||
+                    if(cfg->kind!=localpl::Kind::Probe||localpl::verifiedUnity(id,row.version)||state==State::ConfigActive||
                        (state==State::ConfigReady&&g.id==host))row.state=state;
                 }
                 userips::Candidate file;
@@ -293,7 +314,7 @@ struct Library {
             if(!quit)rebuild();
             return;
         }
-        if(k&HidNpadButton_Minus){note=saveLibrary();return;}
+        if(k&HidNpadButton_Minus){note=libraryReport();return;}
         if(k&HidNpadButton_AnyDown)cursor+=Columns;
         if(k&HidNpadButton_AnyUp)cursor-=Columns;
         if(k&HidNpadButton_AnyRight)cursor++;

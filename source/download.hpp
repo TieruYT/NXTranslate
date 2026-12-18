@@ -1,5 +1,6 @@
 #pragma once
 #include "feed.hpp"
+#include "reports.hpp"
 #include <curl/curl.h>
 #include <functional>
 namespace feed {
@@ -61,6 +62,12 @@ struct Transfer {
         }
         if(start)curl_easy_setopt(curl,CURLOPT_RESUME_FROM_LARGE,static_cast<curl_off_t>(start));
         auto code=curl_easy_perform(curl);
+        if(!stopped&&(code!=CURLE_OK||diskError||(file&&bytes!=limit))){
+            long http=0;
+            curl_easy_getinfo(curl,CURLINFO_RESPONSE_CODE,&http);
+            reports::error("transfer","http="+std::to_string(http)+" curl="+std::to_string(int(code))+
+                           " bytes="+std::to_string(bytes)+" disk="+std::to_string(diskError));
+        }
         curl_easy_cleanup(curl);
         if(stopped)return State::Cancelled;
         if(diskError)return State::Storage;

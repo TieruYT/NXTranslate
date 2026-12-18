@@ -14,6 +14,7 @@
 #include "bridge.hpp"
 #include "titles.hpp"
 #include "installer.hpp"
+#include "reports.hpp"
 
 using std::string;
 using std::vector;
@@ -110,7 +111,7 @@ void refresh() {
         for (int offset=0; offset<8192;) {
             s32 n = 0;
             Result r = nsListApplicationRecord(records,32,offset,&n);
-            if (R_FAILED(r)) { note = "NS  0x"+hexid(r).substr(8); break; }
+            if (R_FAILED(r)) { reports::error("library.list",hexid(r));note = "NS  0x"+hexid(r).substr(8); break; }
             for (int i=0;i<n;++i) {
                 u64 id = records[i].application_id;
                 games.push_back({id,hexid(id),""});
@@ -128,6 +129,7 @@ void refresh() {
     }
     auto rank=[](const Game& g){return g.id==host?0:g.ready?1:g.managed?2:g.mod?3:4;};
     std::stable_sort(games.begin(),games.end(),[&](auto& a,auto& b){return rank(a)<rank(b);});
+    if(R_FAILED(nsStatus))reports::error("library.ns",hexid(nsStatus));
     if (R_FAILED(nsStatus)) note="NS  0x"+hexid(nsStatus).substr(8);
 }
 bool ensure(const string& path) {
@@ -216,7 +218,7 @@ struct ScreenFrame {
 };
 void status(const string& label,const string& info,const string& more="",int pct=-1,bool cancellable=true){
     ScreenFrame frame;
-    text(70,96,24,mint,"NX Translate     /     0.13.0");
+    text(70,96,24,mint,"NX Translate     /     0.13.4");
     text(70,225,34,white,label);
     text(70,310,26,muted,info);
     text(70,391,29,mint,more);
@@ -379,7 +381,7 @@ void renderScan(const string& title,bool timedOut){
     auto seconds=armTicksToNs(now-job.started)/1000000000;
     auto idle=armTicksToNs(now-info.tick)/1000000000;
     ScreenFrame frame;
-    text(70,84,24,mint,"NX Translate     /     0.13.0");
+    text(70,84,24,mint,"NX Translate     /     0.13.4");
     text(70,169,32,white,title);
     text(70,222,21,muted,games[pos].name,1120);
     text(70,307,25,white,tr("Ścieżki   ","Paths   ")+to_string(info.seen)+(job.quick?" / 6":"")+
@@ -419,7 +421,7 @@ void startScan(bool fromMod){
         rc=threadStart(&worker);
         if(R_FAILED(rc))threadClose(&worker);
     }
-    if(R_FAILED(rc)){note="Thread  0x"+hexid(rc).substr(8);return;}
+    if(R_FAILED(rc)){reports::error("scan.thread",hexid(rc),hexid(games[pos].id),games[pos].version);note="Thread  0x"+hexid(rc).substr(8);return;}
     u64 lastFrame=0;
     bool timedOut=false;
     while(!job.done.load(std::memory_order_acquire)){
@@ -439,6 +441,10 @@ void startScan(bool fromMod){
     }
     threadWaitForExit(&worker);
     threadClose(&worker);
+    if(timedOut||(!job.cancel&&(result.stopped||R_FAILED(job.error)||!job.errorText.empty()||result.errors)))
+        reports::error(overlay?"scan.sd":"scan.romfs",
+            string(timedOut?"timeout":result.stopped?"limit":"read")+" rc="+hexid(job.error)+
+            " errors="+to_string(result.errors)+" "+job.errorText,hexid(games[pos].id),games[pos].version);
     if(job.cancel||result.stopped||!job.errorText.empty()||(R_FAILED(job.error)&&result.items.empty())){
         bool reachedLimit=result.stopped;
         back();
@@ -484,7 +490,7 @@ string exportFolder(){
         const auto& item=result.items[i];
         if(i%20==0)status(tr("Eksport na kartę SD","Export to SD"),to_string(i+1)+" / "+to_string(result.hits),
                           item.path.substr(0,64),int(i*100/result.hits));
-        if(i%10==0 && !proceed()){ok=false;break;}
+        if(i%10==0 && !proceed())return tr("Anulowano. Kopia w .partial.","Cancelled. Partial copy in .partial.");
         string rel=(overlay?"":"romfs/")+item.path;
         for(size_t j=0;j<rel.size();++j)
             if(rel[j]=='/'&&!ensure(temp+"/"+rel.substr(0,j))){ok=false;break;}
@@ -576,6 +582,12 @@ string wifi(){
 #include "batch_ui.hpp"
 #include "installer_ui.hpp"
 #include "online_ui.hpp"
+string libraryReport(){
+    string outcome=saveLibrary();
+    if(outcome==tr("Nie udało się zapisać biblioteki.","Could not save library."))reports::error("library.write");
+    return outcome;
+}
+
 #include "library.hpp"
 void drawResults(){
     ScreenFrame frame;
@@ -603,7 +615,11 @@ void drawResults(){
 }
 void actions(u64 key){
     if(key&HidNpadButton_B){back();return;}
-    if(key&HidNpadButton_Y){note=saveReport();return;}
+    if(key&HidNpadButton_Y){
+        note=saveReport();
+        if(!note.starts_with("OK"))reports::error("inventory.write","",hexid(games[pos].id),games[pos].version);
+        return;
+    }
     if(key&HidNpadButton_ZL){showAll=!showAll;indexRow=0;}
     int count=int(showAll?result.items.size():result.hits);
     if(key&HidNpadButton_AnyDown) ++indexRow;
@@ -617,8 +633,15 @@ void actions(u64 key){
             note=tr("Limit 128 MiB lub 4096 plików. Y zapisze raport.","Over 128 MiB or 4096 files. Press Y to save a report.");
         else if(!overlay&&(exists(content(games[pos].id)+"romfs")||exists(content(games[pos].id)+"ZeldaPL")))
             note=tr("Mod na SD. Wróć przez B i wybierz X, aby skopiować mod.","Mod on SD. Go back with B and select X to copy the mod.");
-        else if(key&HidNpadButton_X)note=exportFolder();
-        else note=wifi();
+        else if(key&HidNpadButton_X){
+            note=exportFolder();
+            if(!note.starts_with("OK")&&!note.starts_with("Anulowano")&&!note.starts_with("Cancelled"))
+                reports::error("export.sd",note,hexid(games[pos].id),games[pos].version);
+        }else{
+            note=wifi();
+            if(!note.starts_with("Wysłano")&&!note.starts_with("Sent.")&&!note.starts_with("Anulowano")&&!note.starts_with("Cancelled"))
+                reports::error("studio.send",note,hexid(games[pos].id),games[pos].version);
+        }
     }
 }
 
@@ -630,7 +653,7 @@ void draw() {
     ScreenFrame frame;
     box(44,34,8,36,mint);
     text(68,64,32,white,"NX Translate");
-    text(298,62,18,mint,"0.13.0   /   ALPHA");
+    text(298,62,18,mint,"0.13.4   /   ALPHA");
     text(917,60,18,muted,tr("SD + Wi-Fi    /    PL","SD + Wi-Fi    /    EN"));
     text(44,121,22,muted,tr("Biblioteka","Library")+"     "+to_string(games.size()));
     if(!games.empty()) {
@@ -691,6 +714,7 @@ int main(int argc,char** argv) {
        R_FAILED(framebufferMakeLinear(&fb))) return 1;
     installer::initCrypto();
     svcGetInfo(&host,InfoType_ProgramId,CUR_PROCESS_HANDLE,0);
+    reports::start("sdmc:",updater::Current,hexid(armGetSystemTick()),hexid(host));
     nsStatus=nsInitialize();
     refresh();
     queueui::loadHomeCatalog();
@@ -704,6 +728,7 @@ int main(int argc,char** argv) {
         if(key) {
             dirty=true;
             note.clear();
+            auto savedBefore=reports::saved,failedBefore=reports::failed;
             if(key&HidNpadButton_L) polish=!polish;
             if(browsing) actions(key);
             else if(grid.visible) grid.input(key);
@@ -714,7 +739,7 @@ int main(int argc,char** argv) {
                 grid.visible=true;
             }
             else if(key&HidNpadButton_Y) refresh();
-            else if(key&HidNpadButton_Minus)note=saveLibrary();
+            else if(key&HidNpadButton_Minus)note=libraryReport();
             else if(key&HidNpadButton_R)onlineMenu((padGetButtons(&pad)&HidNpadButton_B)!=0);
             else if(!games.empty()) {
                 if(key&HidNpadButton_AnyDown) ++pos;
@@ -727,6 +752,8 @@ int main(int argc,char** argv) {
                 else if(key&HidNpadButton_X)startScan(true);
                 else if(key&HidNpadButton_A)startScan(false);
             }
+            if(!quit&&reports::failed!=failedBefore)note+=tr(" • Błąd zapisu raportu"," • Report write failed");
+            else if(!quit&&reports::saved!=savedBefore)note+=tr(" • Raport na SD"," • Report saved");
         }
         if(dirty && !quit) {
             if(grid.visible)grid.drawGrid();

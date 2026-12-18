@@ -2,6 +2,8 @@
 
 [Przegląd pozostałych 40 gier, testy Unity i import własnych plików IPS](IMPORT-IPS.md)
 
+Jeżeli metoda przypisana do gry nie rozpozna plików, NX Translate może też [poszukać tabel Unity](IMPORT-IPS.md#jak-działa-lokalny-profil-unity). Dotyczy to For The King, Farm Together, obu wydań Boulder Dash, BRAWL i American Fugitive.
+
 ## Profile lokalne 0.12.0
 
 **14 nowych eksperymentalnych profili offline** według [FLiNSGM masagratora](https://github.com/masagrator/FLiNSGM). Obejmują 15 identyfikatorów wydań, w tym dwie wersje Boulder Dash. Program korzysta z danych zainstalowanej gry. Katalog Wi-Fi nadal zawiera 44 paczki.

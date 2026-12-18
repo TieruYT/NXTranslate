@@ -2,6 +2,7 @@
 #include "wonder.hpp"
 #include "local_pak.hpp"
 #include "local_metadata.hpp"
+#include "unity_sheets.hpp"
 
 namespace localpl {
 using std::string;
@@ -144,14 +145,22 @@ inline bool owned(const string& dir,const Profile& p,string& hash){
     auto go=[](uint64_t){return true;};
     return installer::hashValid(hash)&&installer::checkFile(path,{hash,size},bytes,buffer,go);
 }
+// Resolve an installed fallback even when the game is no longer mounted.
+// owned() still requires exactly one asset and a matching receipt and hash.
+inline Profile activeProfile(const string& dir,Profile p){
+    if(!unityProfile(p))return p;
+    auto has=[&](const char* path){return !installer::missing(dir+"/romfs/"+path);};
+    if(has(sharedPath))return {p.id,sharedPath,Kind::Probe};
+    if(has(resourcePath))return {p.id,resourcePath,Kind::Probe};
+    if(p.kind==Kind::Oddworld&&has(oddworldRoot.path))return oddworldRoot;
+    return p;
+}
 inline State inspect(const string& sd,const Profile& p,bool host){
     string dir=live(sd,p),hash;
-    if(&p==&oddworld&&installer::directory(dir)&&installer::directory(dir+"/romfs")&&
-       installer::directory(dir+"/romfs/Managed"))return inspect(sd,oddworldRoot,host);
     for(auto& d:{sd+"/atmosphere",sd+"/atmosphere/contents"})
         if(!installer::missing(d)&&!installer::directory(d))return State::ConfigConflict;
     if(installer::available(dir))return host?State::ConfigReady:State::ConfigHost;
-    return owned(dir,p,hash)?State::ConfigActive:State::ConfigConflict;
+    return owned(dir,activeProfile(dir,p),hash)?State::ConfigActive:State::ConfigConflict;
 }
 // The staged tree is verified by owned() before the final rename.
 inline bool writeAsset(const string& path,const string& data){
@@ -160,37 +169,60 @@ inline bool writeAsset(const string& path,const string& data){
     bool ok=fwrite(data.data(),1,data.size(),f)==data.size();
     return !fclose(f)&&ok;
 }
-inline bool change(const string& sd,const Profile& p,State expected,const string& game){
+inline bool changeOne(const string& sd,const Profile& p,State expected,const string& game,string* trace=nullptr){
+    auto stage=[&](const string& code){if(trace)*trace=code;};
+    stage("local.precheck");
     bool undo=expected==State::ConfigActive;
-    if(&p==&oddworld&&((undo&&installer::directory(live(sd,p)+"/romfs/Managed"))||
-       (!undo&&!game.empty()&&installer::missing(game+"/"+p.path))))
-        return change(sd,oddworldRoot,expected,game);
     if(!installer::initCrypto()||(!undo&&expected!=State::ConfigReady)||
        inspect(sd,p,!game.empty())!=expected)return false;
     auto dest=live(sd,p);
     string hash,data,input;
     if(undo){
+        stage("local.verify_active");
         if(!owned(dest,p,hash))return false;
     }else{
         string src=game+"/"+p.path;
+        stage("local.read");
         if(p.kind==Kind::Config){
-            if(!read(src,input)||!transform(p,input,data))return false;
+            if(!read(src,input))return false;
+            stage("local.config_format");
+            if(!transform(p,input,data))return false;
         }else if(p.kind==Kind::Pak){
+            stage("local.pak_read_or_format");
             if(!pak::patch(p,src,data))return false;
         }else{
-            if(!binaryRead(src,data))return false;
+            if(!binaryRead(src,data)){
+                int e=errno;struct stat st{};
+                if(stat(src.c_str(),&st))stage("local.source_unavailable errno="+std::to_string(errno));
+                else stage(string(uint64_t(st.st_size)>MaxAsset?"local.over_limit":"local.read_failed")+
+                           " size="+std::to_string(st.st_size)+" errno="+std::to_string(e));
+                return false;
+            }
+            stage("local.asset_format");
             if(p.kind==Kind::Metadata){if(!metadata(data))return false;}
             else if(p.kind==Kind::Oddworld){if(!oddworldLanguage(data))return false;}
-            else if(p.kind==Kind::Probe){if(!probeTable(data))return false;}
+            else if(p.kind==Kind::Probe){
+                bool shared=View(p.path)==sharedPath;
+                bool strict=View(p.id)==ocId;
+                auto version=__builtin_bswap32(word(data,8));
+                if(shared||(!strict&&version>=17&&version<=22&&word(data,version==22?20:0))){
+                    if(!unitySheets(data,trace,strict))return false;
+                }else if(!probeTable(data,trace)){
+                    describeUnity(data,trace);
+                    return false;
+                }
+            }
             else if(p.kind==Kind::GameMaker){if(!dream(data))return false;}
             else if(!unity(data,p.kind))return false;
         }
         hash=batch::hash(data);
     }
+    stage("sd.prepare");
     string root=sd+"/switch/NXTranslate/local-pl";
     for(auto& d:{sd+"/switch",sd+"/switch/NXTranslate",root})
         if(!installer::mkdirSafe(d))return false;
-    auto cache=root+"/"+p.id+(&p==&oddworldRoot?"-root-":"-")+hash;
+    auto cache=root+"/"+p.id+(View(p.path)==oddworldRoot.path?"-root-":View(p.path)==sharedPath?"-shared-":"-")+hash;
+    stage(undo?"sd.undo":"sd.stage");
     if(undo)return installer::missing(cache)&&rename(dest.c_str(),cache.c_str())==0;
     if(installer::missing(cache)){
         if(mkdir(cache.c_str(),0777))return false;
@@ -213,13 +245,56 @@ inline bool change(const string& sd,const Profile& p,State expected,const string
             return false;
         }
     }
+    stage("sd.verify");
     string().swap(data);
     string actual;
     if(!owned(cache,p,actual)||actual!=hash||!installer::mkdirSafe(sd+"/atmosphere")||
        !installer::mkdirSafe(sd+"/atmosphere/contents")||inspect(sd,p,true)!=expected)return false;
+    stage("sd.activate");
     auto meta=cache+"/romfs_metadata.bin";
     if(!installer::missing(meta)&&unlink(meta.c_str()))return false;
     if(!installer::missing(dest)&&(!installer::emptyDir(dest)||rmdir(dest.c_str())))return false;
     return rename(cache.c_str(),dest.c_str())==0;
+}
+
+inline bool change(const string& sd,const Profile& p,State expected,const string& game,string* trace=nullptr){
+    if(!unityProfile(p))return changeOne(sd,p,expected,game,trace);
+    if(expected==State::ConfigActive){
+        auto installed=activeProfile(live(sd,p),p);
+        return changeOne(sd,installed,expected,game,trace);
+    }
+    Profile primary=p;
+    if(p.kind==Kind::Oddworld&&installer::missing(game+"/"+p.path))primary=oddworldRoot;
+    string history;
+    bool attempted=false;
+    auto attempt=[&](const Profile& candidate){
+        attempted=true;
+        string why;
+        bool ok=changeOne(sd,candidate,expected,game,&why);
+        if(!ok){
+            detail(&why,string("file=")+candidate.path);
+            if(!history.empty())detail(&why,"previous="+history);
+            history=std::move(why);
+        }
+        if(trace)*trace=ok?"sd.activate":history;
+        return ok;
+    };
+    auto stop=[&]{
+        return history.starts_with("sd.")||history.starts_with("local.precheck")||
+               history.starts_with("sheets.rows")||history.starts_with("sheets.header_languages");
+    };
+    if(p.kind!=Kind::Probe){
+        if(attempt(primary))return true;
+        if(stop())return false;
+    }
+    // A single validated overlay per game. Release the previous buffer before
+    // opening the next file. Keep the known Overcooked path first.
+    bool oc=View(p.id)==ocId;
+    for(auto path:{oc?sharedPath:resourcePath,oc?resourcePath:sharedPath}){
+        if(installer::missing(game+"/"+path))continue;
+        if(attempt({p.id,path,Kind::Probe}))return true;
+        if(stop()||oc)return false;
+    }
+    return !attempted&&attempt(p);
 }
 }

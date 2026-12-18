@@ -1,5 +1,6 @@
 #pragma once
 #include "batch.hpp"
+#include "reports.hpp"
 #include "compatibility.hpp"
 namespace queueui {
 using batch::State;
@@ -200,7 +201,7 @@ bool execute(Source& src,List& list,size_t matches,const string& title,const str
         list.front().state=State::Trial;
     }else if(!dialog(list,title,"",extra))return false;
     list.resize(matches);
-    if(!src.space(list)){note=tr("Za mało miejsca na SD lub błąd karty.","Not enough free space or SD error.");return false;}
+    if(!src.space(list)){reports::error("batch.space");note=tr("Za mało miejsca na SD lub błąd karty.","Not enough free space or SD error.");return false;}
     int total=0,current=0,ok=0,failed=0;
     for(auto& row:list)if(row.selected)total++;
     for(auto& row:list){
@@ -220,12 +221,16 @@ bool execute(Source& src,List& list,size_t matches,const string& title,const str
             return true;
         };
         auto state=src.stage(row,report);
+        bool staged=state==State::Ready;
         if(state==State::Ready)state=batch::install("sdmc:",row,[&](uint64_t bytes){
             return report(tr("Weryfikacja SHA-256","Checking SHA-256"),bytes);
         });
         row.state=state;
         if(state==State::Cancelled)break;
-        if(state==State::Done)ok++;else failed++;
+        if(state==State::Done)ok++;else{
+            ++failed;
+            reports::error(staged?"batch.install":"batch.stage",label(state),row.id,row.version);
+        }
         if(state==State::Storage||state==State::Transfer)break;
     }
     if(quit)return true;

@@ -7,8 +7,17 @@ Przegląd obejmuje 40 pozycji z [FLiNSGM](https://github.com/masagrator/FLiNSGM/
 Uruchom konkretną grę z przytrzymanym **R**, wybierz NX Translate, zaznacz jej okładkę i potwierdź próbę przyciskiem **A**. Ustaw język angielski. Uruchom grę ponownie bez R. Na okładce możesz później cofnąć zmianę. Zrób to przed aktualizacją gry.
 
 - **Oddworld: New 'n' Tasty** — eksperymentalna metoda na podstawie opisu masagratora. Program szuka pól English i Polish w jednej definicji Language w metadanych IL2CPP, a następnie zamienia ich odwołania w kopii. Obsługuje wybrane układy metadanych 24, 27 i 29. Autor opisu ostrzega o możliwych błędach polskich znaków.
-- **Test Unity** — dla 21 tytułów NX Translate może sprawdzić alternatywną metodę, gdy gra jest uruchomiona z R. Szuka w `Data/resources.assets` rozpoznawalnej tabeli Localization z angielskim w drugiej kolumnie i kolumną polską. Jeśli ją znajdzie, zamienia dane tych kolumn w lokalnej kopii. To autorska próba NX Translate. Nie potwierdzono obecności takich tabel w tych wydaniach. Brak zgodnej tabeli kończy próbę bez instalacji. Limit pliku to 128 MiB.
+- **Overcooked! 2 w wersji 1.0.19** — na fizycznym Switchu potwierdzono działanie gry po polsku po włączeniu lokalnego profilu w NX Translate 0.13.3. Test obejmował uruchomienie gry. Pozostałe wersje gry mają status eksperymentalny.
+- **Test Unity** — w pozostałych 20 grach Unity z tabeli program szuka angielskiego i polskiego w rozpoznawanych tabelach językowych. Dostępność takich danych w poszczególnych grach wymaga sprawdzenia na konsoli. Próba wymaga uruchomienia wybranej gry z **R**.
 - **Brak profilu** — Saints Row wymaga współpracy łatki z dodatkową konfiguracją, a Sniper Elite 4 według autora wymaga brakujących zasobów. Automatyczna instalacja jest wyłączona dla tych trzech tytułów.
+
+## Jak działa lokalny profil Unity
+
+NX Translate odczytuje obiekty TextAsset z plików Unity w formatach 17–22. Sprawdza pliki `Data/resources.assets` i `Data/sharedassets0.assets` do 128 MiB każdy. Dla Overcooked! 2 pierwszeństwo ma plik `sharedassets0.assets`. Program tworzy nakładkę dla jednego pliku. Zmienia zawartość kolumn według ich nazw w tabelach TSV w UTF-8 lub UTF-16. Gdy brakuje polskiego tekstu w komórce TSV, pozostawia angielski. Obsługuje też wcześniejsze tabele Localization. Próba może zakończyć się bez instalacji lub pozostawić część tekstu po angielsku.
+
+[Profile z własną metodą włączania PL](FLiNSGM.md) zachowują pierwszeństwo. Dodatkowe wyszukiwanie tabel obejmuje For The King, Farm Together, dwa wydania Boulder Dash, BRAWL, American Fugitive i Oddworld: New 'n' Tasty. Dla gier z gotowymi łatkami IPS nadal obowiązują zasady ich profilu.
+
+Po błędzie sprawdź `sdmc:/switch/NXTranslate/reports/errors-*.txt`. Raport może zawierać identyfikatory gier, wersje, nazwy plików i szczegóły odczytu tabel. Aplikacja zapisuje raporty lokalnie. Jeśli zgłaszasz błąd, dołącz wpis dotyczący konkretnej próby.
 
 ## Import własnego IPS
 
@@ -56,7 +65,7 @@ Próby wykonano na PC na syntetycznych plikach. Kolumna IPS oznacza wyłącznie 
 | [Othercide](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Othercide) | `0100E5900F49A000` | Test Unity | Tak |
 | [Outlast: Bundle of Terror](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Outlast) | `01008D4007A1E000` | — | Tak |
 | [Outlast 2](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Outlast%202) | `0100DE70085E8000` | — | Tak |
-| [Overcooked! 2](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Overcooked%202) | `01006FD0080B2000` | Test Unity | Tak |
+| [Overcooked! 2](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Overcooked%202) | `01006FD0080B2000` | Przetestowano na Switchu • 1.0.19 | Tak |
 | [Overcooked! All You Can Eat](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Overcooked%21%20All%20You%20Can%20Eat) | `0100F28011892000` | Test Unity | Tak |
 | [Peaky Blinders : Mastermind](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Peaky%20Blinders%20Mastermind) | `010002100CDCC000` | Test Unity | Tak |
 | [Railway Empire - Nintendo Switch™ Edition](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Railway%20Empire) | `01002EE00DC02000` | — | Tak |

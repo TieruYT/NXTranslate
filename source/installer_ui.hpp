@@ -10,15 +10,18 @@ void manageTranslation(){
     const bool undo=exists(content(game.id)+"nxt.txt");
     const string current="sdmc:/atmosphere/contents/"+id;
     if(!undo&&!installer::available(current)){
+        reports::error("installer.occupied","",id,game.version);
         note=tr("Folder gry w contents już istnieje. Pozostawiono go bez zmian.",
                 "This game already has a contents folder. No changes made.");return;
     }
     if(undo&&!installer::missing(inbox)){
+        reports::error("installer.inbox_occupied","",id,game.version);
         note=tr("Przenieś nową paczkę z inbox na PC, aby zrobić miejsce na poprzednią.",
                 "Move the incoming folder to your PC first to make space for the installed package.");return;
     }
     installer::Package pack;
     if(!installer::parse(undo?current:inbox,id,pack)){
+        reports::error("installer.manifest","",id,game.version);
         note=tr("Brak poprawnej paczki. Skopiuj folder ID do switch/NXTranslate/inbox/.",
                 "Missing or invalid package. Copy the ID folder into switch/NXTranslate/inbox/.");return;
     }
@@ -65,6 +68,8 @@ void manageTranslation(){
         }
         return true;
     },trial.empty()?nullptr:&trial);
+    if(!cancelled&&rc!=installer::Result::Success)
+        reports::error(undo?"installer.undo":"installer.install",to_string(int(rc)),id,game.version);
     if(cancelled)note=tr("Anulowano. Bez zmian.","Cancelled. No changes.");
     else if(rc==installer::Result::Success){
         game.managed=game.mod=!undo;

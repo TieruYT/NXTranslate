@@ -50,27 +50,29 @@ inline bool oddworldLanguage(string& data){
 }
 // An optional fallback for Unity titles. Require an embedded language table
 // with an unambiguous English/Polish header and at least two complete rows.
-inline bool probeTable(string& s){
-    if(s.size()<32)return false;
+inline bool probeTable(string& s,string* reason=nullptr){
+    auto reject=[&](const char* why){if(reason)*reason=why;return false;};
+    if(s.size()<32)return reject("unity.header_short");
     auto version=__builtin_bswap32(word(s,8));
     size_t start=__builtin_bswap32(word(s,version==22?36:12));
-    if(start<20||start>=s.size())return false;
+    if(start<20||start>=s.size())return reject("unity.data_offset");
     size_t at=0,len=0;
     for(auto name:{"Localization","localization","Localization.txt","localization.txt"}){
         auto tag=aligned(name);
         size_t pos=s.find(tag,start);
         if(pos==string::npos)continue;
-        if(at||pos%4||s.find(tag,pos+1)!=string::npos)return false;
+        if(at||pos%4||s.find(tag,pos+1)!=string::npos)return reject("unity.ambiguous_tag");
         at=pos+tag.size()+4;len=word(s,at-4);
     }
-    if(!at||!len||len>16*1024*1024||at+len>s.size())return false;
+    if(!at)return reject("unity.no_localization_tag");
+    if(!len||len>16*1024*1024||at+len>s.size())return reject("unity.table_size");
     string sample=s.substr(at,len);
-    if(std::count(sample.begin(),sample.end(),'\n')<2)return false;
+    if(std::count(sample.begin(),sample.end(),'\n')<2)return reject("unity.too_few_lines");
     string before=sample;
-    if(!table(sample,true)||sample==before)return false;
+    if(!table(sample,true)||sample==before)return reject("unity.columns_or_rows");
     auto first=sample.find('\n');
-    if(first==string::npos||sample.find('\n',first+1)==first+1)return false;
+    if(first==string::npos||sample.find('\n',first+1)==first+1)return reject("unity.empty_row");
     // Keep language indices and names intact when the game selects column 1.
-    return unity(s,Kind::Columns);
+    return unity(s,Kind::Columns)||reject("unity.unsupported_format");
 }
 }

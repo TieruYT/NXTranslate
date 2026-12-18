@@ -175,6 +175,8 @@ inline void manageInstalledMenu(){
                     }
                     return true;
                 },trial.empty()?nullptr:&trial);
+                if(!cancelled&&rc!=installer::Result::Success)
+                    reports::error(undo?"inbox.undo":"inbox.install",to_string(int(rc)),sel.id,sel.version);
                 if(cancelled)msg=tr("Anulowano.","Cancelled.");
                 else if(rc==installer::Result::Success)msg=undo?tr("Wycofano do Inbox: ","Moved to Inbox: ")+sel.game:
                                                                 tr("Zainstalowano: ","Installed: ")+sel.game;
@@ -189,7 +191,9 @@ inline void manageInstalledMenu(){
                 if(confirmDeleteInbox(sel)){
                     status(tr("Usuwanie z Inbox","Deleting from Inbox"),sel.game,
                            tr("Weryfikacja i usuwanie plików…","Verifying and removing files…"));
-                    msg=installer::deleteInbox("sdmc:",sel.id)?
+                    bool removed=installer::deleteInbox("sdmc:",sel.id);
+                    if(!removed)reports::error("inbox.delete","",sel.id,sel.version);
+                    msg=removed?
                         tr("Usunięto z Inbox: ","Deleted from Inbox: ")+sel.game:
                         tr("Nie udało się usunąć z Inbox.","Could not delete from Inbox.");
                     refresh();
@@ -288,7 +292,7 @@ inline void onlineDashboard(Online& source,const string& target=""){
                 ScreenFrame frame;
                 box(48,36,8,34,mint);
                 text(70,64,31,white,"NX Translate");
-                text(298,62,20,mint,"0.13.0");
+                text(298,62,20,mint,"0.13.4");
                 text(755,61,20,mint,(source.config.ca.starts_with("romfs:/")?string("GitHub / NRO"):tr("Własny serwer","Custom server"))+
                     "   •   "+to_string(source.catalog.size())+tr(" gier"," games"));
                 box(48,88,1184,2,card);
@@ -364,6 +368,7 @@ inline void onlineDashboard(Online& source,const string& target=""){
 }
 }
 inline void traceOnline(const string& step){
+    if(step.find("error")!=string::npos)reports::error("online.init",step);
     ensure(Home);
     FILE* f=fopen((string(Home)+"/last-online.txt").c_str(),"wb");
     if(!f)return;
@@ -382,6 +387,7 @@ inline string snapshotPath(){return string(Home)+"/official-catalog-v4.nxt";}
 inline feed::Catalog homeCatalog;
 inline void onlineMenu(bool custom,const string& target=""){
     if(!installer::mkdirSafe(Home)){
+        reports::error("online.folder");
         note=tr("Nie można utworzyć folderu NXTranslate na SD.","Cannot create NXTranslate folder on SD.");return;
     }
     traceOnline(custom?"start-sd":"start-nro");
@@ -420,11 +426,13 @@ inline void onlineMenu(bool custom,const string& target=""){
     status(source.title(),tr("Pobieranie podpisanego katalogu…","Downloading signed catalog…"));
     string verified;
     auto state=feed::index(source.config,source.catalog,[](uint64_t){return proceed();},&source.names,custom?nullptr:&verified);
+    if(state!=batch::State::Ready&&state!=batch::State::Cancelled)
+        reports::error("online.catalog",queueui::label(state));
     traceOnline("index-done state="+to_string(int(state))+" count="+to_string(source.catalog.size()));
     if(state==batch::State::Ready){
         if(!custom){
             if(source.catalog!=homeCatalog&&!feed::saveSnapshot(snapshotPath(),verified))
-                note=tr("Nie zapisano katalogu offline.","Cannot save offline catalog.");
+                {reports::error("online.cache");note=tr("Nie zapisano katalogu offline.","Cannot save offline catalog.");}
             homeCatalog=source.catalog;
         }
         queueui::onlineDashboard(source,target);

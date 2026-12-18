@@ -13,6 +13,7 @@ inline bool checkApplication(FeedAssets& assets){
     auto state=check(release,[](uint64_t){return proceed();});
     if(state==State::Cancelled)return false;
     if(state!=State::Ready){
+        reports::error("update.check",std::to_string(int(state)));
         message=state==State::Invalid?tr("Odrzucono podpis lub dane aktualizacji.","App update signature or data invalid."):
             tr("Brak danych o aktualizacji aplikacji.","App update information unavailable.");
         return true;
@@ -43,6 +44,7 @@ inline bool checkApplication(FeedAssets& assets){
     }
     if(!confirmed){quit=true;return false;}
     if(queueui::freeSdBytes()<release.size+4*1024*1024){
+        reports::error("update.space");
         note=tr("Za mało miejsca na SD.","Insufficient SD space.");return false;
     }
     u64 last=0;
@@ -58,6 +60,7 @@ inline bool checkApplication(FeedAssets& assets){
         return true;
     });
     if(state!=State::Ready){
+        if(state!=State::Cancelled)reports::error("update.download",std::to_string(int(state)));
         if(state==State::Invalid)note=tr("Sprawdź ścieżkę NRO w /switch/ i istniejące kopie .bak.",
                                         "Check the NRO path under /switch/ and existing .bak files.");
         else if(state==State::Cancelled)note=tr("Anulowano aktualizację.","Update cancelled.");
@@ -76,6 +79,7 @@ inline bool checkApplication(FeedAssets& assets){
     appletLockExit();
     auto result=activate(launchedPath,release,::rename);
     appletUnlockExit();
+    if(result!=Result::Success)reports::error("update.activate",std::to_string(int(result)));
     if(result!=Result::Success&&result!=Result::Recovery)unlink((launchedPath+".partial").c_str());
     if(result==Result::Success||result==Result::Recovery){
         bool ok=result==Result::Success;
