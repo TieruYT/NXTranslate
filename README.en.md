@@ -40,4 +40,4 @@ NX Translate downloads, installs and updates Polish translations directly on a N
 
 ## Credits
 
-Thanks to the translators, editors and testers from [Bazarowe Spolszczenia](https://bazarowespolszczenia.pl/) and [their Discord](https://discord.com/invite/MtkRVHJ6g3), [Graj Po Polsku](https://grajpopolsku.pl/), [Poketto](https://poketto.pl/) and to @masagrator for patches and documentation.
+Thanks to the translators, editors and testers from [Bazarowe Spolszczenia](https://bazarowespolszczenia.pl/) and [their Discord](https://discord.com/invite/MtkRVHJ6g3), [Graj Po Polsku](https://grajpopolsku.pl/), [Poketto](https://poketto.pl/), and to [@masagrator](https://github.com/masagrator) and the **Switchowe tłumaczenia** Discord community for patches, ports and documentation.

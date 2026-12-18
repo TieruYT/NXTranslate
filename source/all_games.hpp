@@ -88,7 +88,7 @@ inline constexpr Meta extras[] = {
     {"0100AC20128AC000","Chrono Cross: Radical Dreamers Ed.","1.0.3","talesofmaniac"},
     {"0100E65002BB8000","Stardew Valley","1.6.15.13","DNKSH Team / MartinJHN"},
     // Local offline unlockers (verified + experimental)
-    {"01005FF002E2A000","Rayman Legends: Definitive Edition","loc8","Ubisoft (ukryty PL)"},
+    {"01005FF002E2A000","Rayman Legends: Definitive Edition","loc8","Ubisoft (ukryty PL) / Tieru"},
     {"01006FD0080B2000","Overcooked! 2","1.0.19","@masagrator / FLiNSGM"},
     {"0100E6B00DEA4000","Mutant Year Zero: Road to Eden","4.0.23280","@masagrator / FLiNSGM"},
     {"010002B00C534000","American Fugitive","test","@masagrator / FLiNSGM"},

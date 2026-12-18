@@ -197,7 +197,7 @@ Jedna zbiorcza lista wszystkich **184 gier** obsługiwanych obecnie przez **NX T
 
 | Gra | Title ID | Wersja gry | Źródło | Metoda |
 |---|---|---|---|---|
-| **Rayman Legends: Definitive Edition** | `01005FF002E2A000` | `wszystkie z loc8` | Ubisoft (ukryty PL) | UbiArt `.loc8` offline • przetestowano na Switchu (EN fallback) |
+| **Rayman Legends: Definitive Edition** | `01005FF002E2A000` | `wszystkie z loc8` | Ubisoft (ukryty PL) • odblokowanie: Tieru | UbiArt `.loc8` offline • przetestowano na Switchu (EN fallback) |
 | **Overcooked! 2** | `01006FD0080B2000` | `1.0.19` | @masagrator / FLiNSGM | Unity EN/PL offline • przetestowano na Switchu |
 | **Mutant Year Zero: Road to Eden** | `0100E6B00DEA4000` | `4.0.23280` | @masagrator / FLiNSGM | Unreal PAK offline • przetestowano na Switchu |
 

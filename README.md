@@ -40,4 +40,4 @@ NX Translate pobiera, instaluje i aktualizuje spolszczenia bezpośrednio na Nint
 
 ## Podziękowania
 
-Dziękujemy autorom, korektorom i testerom z [Bazarowych Spolszczeń](https://bazarowespolszczenia.pl/) i [ich Discorda](https://discord.com/invite/MtkRVHJ6g3), społeczności [Graj Po Polsku](https://grajpopolsku.pl/), [Poketto](https://poketto.pl/) oraz @masagrator za łatki i dokumentację.
+Dziękujemy autorom, korektorom i testerom z [Bazarowych Spolszczeń](https://bazarowespolszczenia.pl/) i [ich Discorda](https://discord.com/invite/MtkRVHJ6g3), społeczności [Graj Po Polsku](https://grajpopolsku.pl/), [Poketto](https://poketto.pl/) oraz [@masagrator](https://github.com/masagrator) i społeczności Discord **Switchowe tłumaczenia** za łatki, porty i dokumentację.
