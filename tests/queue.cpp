@@ -51,6 +51,7 @@ constexpr int stride=1280;
 const string Home=".";
 vector<u32> decodeCover(const u8*,unsigned long){return {};}
 #include "covers.hpp"
+#include "all_games.hpp"
 int main(int argc,char** argv){
     namespace fs=std::filesystem;
     assert(argc==2);
@@ -396,6 +397,20 @@ int main(int argc,char** argv){
     assert(special::extraCount(*special::find("0100AC20128AC000"))==2);
     assert(special::find("010006E0230AC000")->nroPatch);
     assert(special::find("01005E701D168000")->nroPatch);
+    // Verify unified all-games directory.
+    {
+        auto rows=allgames::collect({},{},{"0100416004C00000"});
+        assert(rows.size()==44);
+        assert(rows.front().id=="0100416004C00000"&&rows.front().owned&&rows.front().kind==allgames::Kind::Ips);
+        int ips=0,spec=0,loc=0;
+        for(const auto& r:rows){
+            if(r.kind==allgames::Kind::Ips)ips++;
+            else if(r.kind==allgames::Kind::Special)spec++;
+            else if(r.kind==allgames::Kind::Local)loc++;
+        }
+        assert(ips==11&&spec==13&&loc==20);
+        std::cout<<"Unified all-games directory OK: "<<rows.size()<<" non-WiFi entries\n";
+    }
     std::cout<<"All 10 built-in offline IPS profiles and 14 special profiles OK\n";
     std::cout<<"Unknown targets, isolated trial, undo and compatibility evidence OK\n";
     std::cout<<"One-game mismatch review, explicit X and B cancel OK\n";

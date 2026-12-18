@@ -6,7 +6,7 @@
 
 NX Translate pobiera, instaluje i aktualizuje spolszczenia bezpośrednio na Nintendo Switch z Atmosphère. Biblioteka pokazuje, które gry mają polską wersję, do których możesz pobrać tłumaczenie i gdzie jest już zainstalowany mod.
 
-**[Pobierz plik NRO](https://github.com/TieruYT/NXTranslate/releases/download/v0.16.4/NXTranslate-0.16.4.nro)** · [Katalog gier i autorów](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Wydania i historia zmian](https://github.com/TieruYT/NXTranslate/releases)
+**[Pobierz plik NRO](https://github.com/TieruYT/NXTranslate/releases/download/v0.17.0/NXTranslate-0.17.0.nro)** · **[Wszystkie gry (91)](GRY.md)** · [Katalog Wi-Fi (47)](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Wydania](https://github.com/TieruYT/NXTranslate/releases)
 
 ## Pierwsze uruchomienie
 
@@ -25,7 +25,8 @@ NX Translate pobiera, instaluje i aktualizuje spolszczenia bezpośrednio na Nint
 | Biblioteka | **R** | Otwórz panel Wi-Fi |
 | Panel Wi-Fi | **A** | Sprawdź listę zgodnych gier i zainstaluj wybrane spolszczenia |
 | Panel Wi-Fi | **X** | Zaktualizuj spolszczenia zarządzane przez aplikację |
-| Panel Wi-Fi | **Y** | Przeglądaj katalog. Naciśnij ponownie, żeby zobaczyć wszystkie gry |
+| Panel Wi-Fi | **Y** | Przeglądaj katalog Wi-Fi. Naciśnij ponownie, żeby zobaczyć wszystkie gry |
+| Panel Wi-Fi | **ZL** | Przeglądaj **wszystkie obsługiwane gry (91)** — Wi-Fi, IPS offline, paczki SD i lokalne |
 | Panel Wi-Fi | **ZR** | Cofnij spolszczenie do Inbox lub przywróć je z karty SD |
 
 **Do instalacji z katalogu wystarczy jedno uruchomienie aplikacji.** Jeśli profil lokalny wymaga odczytu plików konkretnej gry, uruchom ją z przytrzymanym **R**. Łatki IPS i profile lokalne wymagają osobnego potwierdzenia na okładce. Program chroni ręcznie wgrane mody przed nadpisaniem.
@@ -39,4 +40,4 @@ NX Translate pobiera, instaluje i aktualizuje spolszczenia bezpośrednio na Nint
 
 ## Podziękowania
 
-Dziękujemy autorom, korektorom i testerom z [Bazarowych Spolszczeń](https://bazarowespolszczenia.pl/) i [ich Discorda](https://discord.com/invite/MtkRVHJ6g3), społeczności [Graj Po Polsku](https://grajpopolsku.pl/), [Poketto](https://poketto.pl/) oraz [masagratorowi](https://github.com/masagrator) za łatki i dokumentację.
+Dziękujemy autorom, korektorom i testerom z [Bazarowych Spolszczeń](https://bazarowespolszczenia.pl/) i [ich Discorda](https://discord.com/invite/MtkRVHJ6g3), społeczności [Graj Po Polsku](https://grajpopolsku.pl/), [Poketto](https://poketto.pl/) oraz @masagrator za łatki i dokumentację.

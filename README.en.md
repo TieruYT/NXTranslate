@@ -6,7 +6,7 @@
 
 NX Translate downloads, installs and updates Polish translations directly on a Nintendo Switch running Atmosphère. The library shows official Polish language support, translation availability and detected mods.
 
-**[Download the NRO](https://github.com/TieruYT/NXTranslate/releases/download/v0.16.4/NXTranslate-0.16.4.nro)** · [Games and authors](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Releases and changelog](https://github.com/TieruYT/NXTranslate/releases)
+**[Download the NRO](https://github.com/TieruYT/NXTranslate/releases/download/v0.17.0/NXTranslate-0.17.0.nro)** · **[All games (91)](GRY.md)** · [Wi-Fi catalog (47)](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Releases](https://github.com/TieruYT/NXTranslate/releases)
 
 ## Getting started
 
@@ -25,7 +25,8 @@ NX Translate downloads, installs and updates Polish translations directly on a N
 | Library | **R** | Open the Wi-Fi dashboard |
 | Wi-Fi dashboard | **A** | Review compatible games and install selected translations |
 | Wi-Fi dashboard | **X** | Update translations managed by NX Translate |
-| Wi-Fi dashboard | **Y** | Browse the catalog. Press again to show all games |
+| Wi-Fi dashboard | **Y** | Browse the Wi-Fi catalog. Press again to show all games |
+| Wi-Fi dashboard | **ZL** | Browse **all supported games (91)** — Wi-Fi, offline IPS, SD packs and local unlockers |
 | Wi-Fi dashboard | **ZR** | Move a translation to Inbox or restore it from SD |
 
 **One session covers all compatible catalog installs.** If a local profile needs a specific game's files, hold **R** when launching that game. IPS patches and local profiles require separate confirmation on the game cover. NX Translate protects manually installed mods from overwrites.
@@ -39,4 +40,4 @@ NX Translate downloads, installs and updates Polish translations directly on a N
 
 ## Credits
 
-Thanks to the translators, editors and testers from [Bazarowe Spolszczenia](https://bazarowespolszczenia.pl/) and [their Discord](https://discord.com/invite/MtkRVHJ6g3), [Graj Po Polsku](https://grajpopolsku.pl/), [Poketto](https://poketto.pl/) and to [masagrator](https://github.com/masagrator) for patches and documentation.
+Thanks to the translators, editors and testers from [Bazarowe Spolszczenia](https://bazarowespolszczenia.pl/) and [their Discord](https://discord.com/invite/MtkRVHJ6g3), [Graj Po Polsku](https://grajpopolsku.pl/), [Poketto](https://poketto.pl/) and to @masagrator for patches and documentation.

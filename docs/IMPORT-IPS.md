@@ -43,7 +43,7 @@ Użyj oryginalnego archiwum. Na komputerze uruchom `python desktop/special.py NA
 
 | Gra | Wersja | Archiwum i źródło |
 |---|---|---|
-| Saints Row: The Third – The Full Package • `0100DE600BEEE000` | 1.6.1 | `SaintsRow3PL-1.6.1.zip` • [MasaGratoR](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Saints%20Row%20The%20Third) • IPS i profil ES |
+| Saints Row: The Third – The Full Package • `0100DE600BEEE000` | 1.6.1 | `SaintsRow3PL-1.6.1.zip` • @masagrator ([FLiNSGM](https://github.com/masagrator/FLiNSGM/tree/b839004d655d88ee6f25fbd147fa7575cc39df2a/Saints%20Row%20The%20Third)) • IPS i profil ES |
 | L.A. Noire • `0100830004FB6000` | 1.2 | `LANoirePL-1.2.7z` • [tłumaczenie PC](https://steamcommunity.com/sharedfiles/filedetails/?id=754200081) • [port i uzupełnienia MasaGratoRa](https://drive.google.com/file/d/1ePZFKDqJHDJR1ChPxqlhL3RmoSCVsHnU/view) • RomFS, IPS i profil FR |
 
 Konfiguracja działa osobno dla gry. W L.A. Noire część menu pozostaje po angielsku, a pojedyncze zdania mogą pojawić się po francusku. Podczas zatwierdzania aplikacja weryfikuje około 1 GiB danych. Brak zgodności blokuje przeniesienie plików.
