@@ -1,12 +1,12 @@
 # Wszystkie obsługiwane gry w NX Translate
 
-Jedna zbiorcza lista wszystkich **184 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
+Jedna zbiorcza lista wszystkich **189 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
 
 | Tryb | Liczba | Jak włączyć |
 |---|---:|---|
 | **Katalog Wi-Fi** | 98 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
 | **Wbudowane łatki IPS (offline)** | 53 | Wybierz okładkę gry → **A → A** (bez Wi-Fi) |
-| **Lokalne paczki specjalne (`desktop/special.py`)** | 14 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
+| **Lokalne paczki specjalne (`desktop/special.py`)** | 19 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
 | **Odblokowanie offline z plików gry (przetestowane)** | 3 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Odblokowanie offline (eksperymentalne)** | 17 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Baza oficjalnego PL na Switch 1** | 376 ID | Zobacz [OFFICIAL-PL.md](OFFICIAL-PL.md) |
@@ -149,7 +149,7 @@ Jedna zbiorcza lista wszystkich **184 gier** obsługiwanych obecnie przez **NX T
 | **Outlast** | `01008D4007A1E000` | `v65536` | @masagrator | Wbudowany IPS offline |
 | **Outlast 2** | `0100DE70085E8000` | `1.0.0` | @masagrator | Wbudowany IPS offline |
 | **Overcooked! All You Can Eat** | `0100F28011892000` | `1.0.11` | @masagrator | Wbudowany IPS offline |
-| **Peaky Blinders: Mastermind** | `010002100CDCC000` | `1.0` | @masagrator | Wbudowany IPS offline |
+| **Peaky Blinders: Mastermind** | `010002100CDCC000` | `1.0, 1.1` | @masagrator | Wbudowany IPS offline |
 | **Persona 5 Tactica** | `010087701B092000` | `1.1.0` | @masagrator | Wbudowany IPS offline |
 | **Portal Knights** | `0100437004170000` | `1.7.2` | @masagrator | Wbudowany IPS offline |
 | **Railway Empire** | `01002EE00DC02000` | `1.14.2` | @masagrator | Wbudowany IPS offline |
@@ -183,7 +183,12 @@ Jedna zbiorcza lista wszystkich **184 gier** obsługiwanych obecnie przez **NX T
 | **L.A. Noire** | `0100830004FB6000` | `1.2` | @masagrator / PC | RomFS + IPS + config.ini (FR) |
 | **Mario + Rabbids Kingdom Battle** | `010067300059A000` | `1.9.589692` | pogo | RomFS + DLC (2 ID) |
 | **Mario + Rabbids Sparks of Hope** | `0100317013770000` | `1.6.2225577` | pogo | RomFS + DLC (4 ID) |
+| **Portal** | `01007BB017812000` | `1.0.3` | @masagrator | RomFS + ExeFS (PortalNXSideLoader) |
+| **Portal 2** | `0100ABD01785C000` | `1.0.3` | @masagrator | RomFS + ExeFS (PortalNXSideLoader) |
+| **Rubber Bandits** | `010060801843A000` | `1.6.2.21856` | @masagrator | ExeFS plugin (uwaga: 90DNS/Incognito) |
 | **Saints Row: The Third – The Full Package** | `0100DE600BEEE000` | `1.6.1` | @masagrator | IPS + config.ini (ES) |
+| **Smoke and Sacrifice** | `0100207007EB2000` | `1.2.1` | @masagrator | ExeFS plugin |
+| **Sniper Elite 4** | `010007B010FCC000` | `1.0.3` | @masagrator | RomFS + IPS • w fazie testów |
 | **Stardew Valley** | `0100E65002BB8000` | `1.6.15.13` | DNKSH Team / MartinJHN | RomFS (.xnb, pt-BR) • przetestowano na Switchu |
 | **Super Mario 3D All-Stars** | `010049900F546000` | `1.1.1` | Gracek | RomFS (4 ID) |
 | **Tales of Eternia Remastered** | `010006E0230AC000` | `2.1.0` | talesofmaniac | RomFS + NRO IPS |

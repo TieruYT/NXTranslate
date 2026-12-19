@@ -41,6 +41,16 @@ SOURCES = {
         ("0100AC20128AC000", "talesofmaniac", "1.0.3", "v1.4"),
     "2d893e6ee0faf1f38ba63b7a3641cd689bbfc4c0f3b1e380406bbc56c0c004ff":
         ("0100E65002BB8000", "DNKSH Team / MartinJHN", "1.6.15.13", "2.2.9"),
+    "1ce27088f2262dc7f13553bdb559f59a045a4bffc4f948067774c010b580e5b4":
+        ("010007B010FCC000", "@masagrator", "1.0.3", "PL"),
+    "e8b12a51d2784c4a19ae0214da1e79dd9d0071a9275a4ededd7c7088ad270e71":
+        ("01007BB017812000", "@masagrator", "1.0.3", "PL"),
+    "707f44b482b26149bf98114cfd7fda683d619913b622dbff6c417ca70a63b1cc":
+        ("0100ABD01785C000", "@masagrator", "1.0.3", "PL"),
+    "45cc0ddf5ea69746ae9fabba4f2418d74eb158b7840f2ae2e0e28d4a2ac2e71d":
+        ("010060801843A000", "@masagrator", "1.6.2.21856", "PL"),
+    "813bde4483c0c4f9b8c3e097cbb465eb388037e2f802611026190ca860af5f46":
+        ("0100207007EB2000", "@masagrator", "1.2.1", "PL"),
 }
 
 
@@ -84,7 +94,7 @@ def prepare(archive, output):
             groups = {}
             owners = {}
             for path, size, opener in files_in:
-                root = "" if title in (LA, SR3) else "atmosphere/"
+                root = "" if title in (LA, SR3, "010007B010FCC000", "01007BB017812000", "0100ABD01785C000", "010060801843A000", "0100207007EB2000") else "atmosphere/"
                 contents = root + "contents/" if root else ""
                 if title == "0100E65002BB8000" and path.startswith("Spolszczenie Podmiana/Content/"):
                     group, rel = "data", "romfs/" + path[len("Spolszczenie Podmiana/"):]

@@ -90,7 +90,27 @@ constexpr Profile profiles[]={
      }},
     {"0100E65002BB8000","1.6.15.13","2.2.9","DNKSH Team / MartinJHN",220,53475406,
      "bfec48d86fc25623c13cf05755d762b2c9f5e50d1a4c2d518eed715ad43907f5","","",
-     false,"","RomFS (.xnb, pt-BR)"}
+     false,"","RomFS (.xnb, pt-BR)"},
+    {"010007B010FCC000","1.0.3","PL","@masagrator",35,15365024,
+     "688a1d7788432a0f199edb718fc2c995f1b285e68ab727639ea45262666b47a6",
+     "4EEA2970DF38ECE1CB72DF182C8CC4743B2E3060000000000000000000000000.ips","c2c6fda8d54606a5354c48770093d46dcebd7371f21844ac9fdaf45671883b3c",
+     false,"","RomFS + IPS"},
+    {"01007BB017812000","1.0.3","PL","@masagrator",14,2472993,
+     "18110d5560957b18198569ac3c8ad5c66e65e9aa7d0012ce3d83c4b2b81a86b4",
+     "","",
+     false,"","RomFS + ExeFS"},
+    {"0100ABD01785C000","1.0.3","PL","@masagrator",16,4390426,
+     "5d7bcb340ae202136da4e424c5d66c6a9dfc790b24d98b9ca5a1ceac16aad239",
+     "","",
+     false,"","RomFS + ExeFS"},
+    {"010060801843A000","1.6.2.21856","PL","@masagrator",2,24810,
+     "3410d57dfe3cc4f0847e8ed5b147dddf0213ee191afd6fba8016787cf977c2c2",
+     "","",
+     false,"","ExeFS plugin"},
+    {"0100207007EB2000","1.2.1","PL","@masagrator",2,24807,
+     "900a76bd3c0c88ed7878efbab26ddf2850780bb70a875e4261a06181a6c64a5f",
+     "","",
+     false,"","ExeFS plugin"}
 };
 inline const Profile* find(const string& id,const string& version=""){
     const Profile* fallback=nullptr;

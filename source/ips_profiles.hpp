@@ -426,6 +426,10 @@ constexpr Profile profiles[]={
     {"010002100CDCC000","1.0",{
         {"1D53F4651335A3469E24AE0C6FCEAB02.ips",31,"f7a96733d9f399d0e9c26c91e4ff96ad74aff2d8a8c5beecbbebcd5df1fc7a2e","", Bot_Peaky_0}
     }},
+    // Peaky Blinders: Mastermind 1.1 (@masagrator)
+    {"010002100CDCC000","1.1",{
+        {"1D53F4651335A3469E24AE0C6FCEAB02.ips",31,"f7a96733d9f399d0e9c26c91e4ff96ad74aff2d8a8c5beecbbebcd5df1fc7a2e","", Bot_Peaky_0}
+    }},
     // Portal Knights 1.7.2 (@masagrator)
     {"0100437004170000","1.7.2",{
         {"D59D81C06F923846E33A427F487642D1.ips",21,"16f7fd48c5ea38e3f5f67b5a6db2ff3a90cbccea4ff3e7b9a0729aa69e940ad5","", Bot_Portalknights_0}

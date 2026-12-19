@@ -45,7 +45,7 @@ IPS_NAMES = {
     "0100DE70085E8000": ("Outlast 2", "1.0.0", "@masagrator", "Wbudowany IPS offline"),
     "0100F28011892000": ("Overcooked! All You Can Eat", "1.0.11", "@masagrator", "Wbudowany IPS offline"),
     "010087701B092000": ("Persona 5 Tactica", "1.1.0", "@masagrator", "Wbudowany IPS offline"),
-    "010002100CDCC000": ("Peaky Blinders: Mastermind", "1.0", "@masagrator", "Wbudowany IPS offline"),
+    "010002100CDCC000": ("Peaky Blinders: Mastermind", "1.0, 1.1", "@masagrator", "Wbudowany IPS offline"),
     "0100437004170000": ("Portal Knights", "1.7.2", "@masagrator", "Wbudowany IPS offline"),
     "01002EE00DC02000": ("Railway Empire", "1.14.2", "@masagrator", "Wbudowany IPS offline"),
     "0100B770159B8000": ("Sine", "1.0.1", "@masagrator", "Wbudowany IPS offline"),
@@ -78,6 +78,11 @@ SPECIAL_NAMES = {
     ("010049900F546000", "1.1.1"): ("Super Mario 3D All-Stars", "Gracek", "RomFS (4 ID)"),
     ("0100AC20128AC000", "1.0.3"): ("Chrono Cross: The Radical Dreamers Edition", "talesofmaniac", "RomFS (3 ID) + 2 IPS"),
     ("0100E65002BB8000", "1.6.15.13"): ("Stardew Valley", "DNKSH Team / MartinJHN", "RomFS (.xnb, pt-BR) • przetestowano na Switchu"),
+    ("010007B010FCC000", "1.0.3"): ("Sniper Elite 4", "@masagrator", "RomFS + IPS • w fazie testów"),
+    ("01007BB017812000", "1.0.3"): ("Portal", "@masagrator", "RomFS + ExeFS (PortalNXSideLoader)"),
+    ("0100ABD01785C000", "1.0.3"): ("Portal 2", "@masagrator", "RomFS + ExeFS (PortalNXSideLoader)"),
+    ("010060801843A000", "1.6.2.21856"): ("Rubber Bandits", "@masagrator", "ExeFS plugin (uwaga: 90DNS/Incognito)"),
+    ("0100207007EB2000", "1.2.1"): ("Smoke and Sacrifice", "@masagrator", "ExeFS plugin"),
 }
 
 LOCAL_VERIFIED = [
