@@ -12,7 +12,7 @@ IPS_NAMES = {
     "0100DBF01000A000": ("Burnout Paradise Remastered", "1.0.0", "@masagrator / FLiNSGM", "Wbudowany IPS offline • przetestowano na Switchu"),
     "0100416004C00000": ("DOOM (2017)", "1.4, 1.4.1", "@masagrator / FLiNSGM", "Wbudowany IPS offline • napisy + dubbing PL • przetestowano na Switchu"),
     "010044500C182000": ("Sid Meier's Civilization VI", "1.2.2, 1.2.19", "@masagrator / PLSwitchPatches", "Wbudowany IPS offline"),
-    "010027400CDC6000": ("Divinity: Original Sin 2 – Definitive Edition", "1.0.5", "@masagrator / PLSwitchPatches", "Wbudowany IPS offline"),
+    "010027400CDC6000": ("Divinity: Original Sin 2 – Definitive Edition", "1.0.5", "@masagrator / PLSwitchPatches", "Wbudowany IPS offline (dla 1.0.5; nowszy update gry 1.0.12)"),
     "0100D0E00E51E000": ("Hotline Miami Collection", "1.0.3, 2.0.3", "@masagrator / PLSwitchPatches", "Wbudowany IPS offline (2 pliki)"),
     "0100549008C9C000": ("Mages of Mystralia", "1.0.1", "@masagrator / PLSwitchPatches", "Wbudowany IPS offline"),
     "0100818008004000": ("Serial Cleaner", "1.0.1", "@masagrator / PLSwitchPatches", "Wbudowany IPS offline"),

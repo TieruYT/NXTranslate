@@ -124,7 +124,7 @@ Jedna zbiorcza lista wszystkich **184 gier** obsługiwanych obecnie przez **NX T
 | **Bomber Crew** | `01007900080B6000` | `1.2.0` | @masagrator | Wbudowany IPS offline |
 | **Burnout Paradise Remastered** | `0100DBF01000A000` | `1.0.0` | @masagrator / FLiNSGM | Wbudowany IPS offline • przetestowano na Switchu |
 | **Dark Souls: Remastered** | `01004AB00A260000` | `1.0.3` | @masagrator | Wbudowany IPS offline |
-| **Divinity: Original Sin 2 – Definitive Edition** | `010027400CDC6000` | `1.0.5` | @masagrator / PLSwitchPatches | Wbudowany IPS offline |
+| **Divinity: Original Sin 2 – Definitive Edition** | `010027400CDC6000` | `1.0.5` | @masagrator / PLSwitchPatches | Wbudowany IPS offline (dla 1.0.5; nowszy update gry 1.0.12) |
 | **DOOM (2017)** | `0100416004C00000` | `1.4, 1.4.1` | @masagrator / FLiNSGM | Wbudowany IPS offline • napisy + dubbing PL • przetestowano na Switchu |
 | **DOOM Eternal** | `0100B1A00D8CE000` | `1.15` | @masagrator | Wbudowany IPS offline |
 | **F1 Manager 2024** | `010072E01CE0E000` | `1.11` | @masagrator | Wbudowany IPS offline |
