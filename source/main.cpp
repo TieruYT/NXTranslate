@@ -148,7 +148,7 @@ bool copyMessage(const string& from, const string& to, uint64_t expected) {
     size_t total = 0;
     while (n) {
         total += n;
-        if (total>32*1024*1024 || fwrite(buf.data(),1,n,out)!=n) {ok=false; break;}
+        if (total>scan::MaxManifest || fwrite(buf.data(),1,n,out)!=n) {ok=false; break;}
         n=fread(buf.data(),1,buf.size(),in);
     }
     if (ferror(in)) ok=false;
@@ -474,7 +474,8 @@ string saveReport(){
     status(tr("Zapis listy plików","Saving file list"),hexid(g.id));
     FILE* file=fopen(temp.c_str(),"wb");
     if(!file)return fail;
-    const bool ok=scan::inventory(file,result,hexid(g.id),g.version,overlay);
+    const bool ok=scan::inventory(file,result,hexid(g.id),g.version,overlay) &&
+                  scan::inspectManifests(file,result,base);
     if(fclose(file)||!ok||rename(temp.c_str(),dest.c_str()))return fail;
     return "OK   "+dest;
 }

@@ -12,7 +12,7 @@
 namespace scan {
 using std::string;
 constexpr size_t MaxFiles=4096, MaxPaths=50000;
-constexpr uint64_t MaxFile=16*1024*1024, MaxTotal=128*1024*1024;
+constexpr uint64_t MaxFile=16*1024*1024, MaxManifest=64*1024*1024, MaxTotal=128*1024*1024;
 struct Item { string path, kind; uint64_t size; bool match; };
 struct Results {
     std::vector<Item> items;
@@ -29,6 +29,7 @@ inline string classify(string name) {
     if(end(".msbt")) return "MSBT";
     if(end(".locres")) return "LOCRES";
     if(end(".loc8")||end(".loc")) return "LOC8";
+    if(end(".txt") && has("manifest_ufsfiles")) return "MANIFEST";
     if(end(".po")||end(".mo")||end(".translation")||end(".srt")||end(".vtt")) return "I18N";
     if(end(".sarc.zs") && has("/mals/")) return "SARC.ZS";
     if(has("/art/fe/") && has("english.") && (end(".data")||end(".dict"))) return "NLOC";
@@ -54,7 +55,8 @@ inline bool valid(const string& s) {
 }
 inline void add(Results& r, const string& rel, uint64_t size) {
     auto kind=classify("/"+rel);
-    bool match=!kind.empty() && size>0 && size<=MaxFile;
+    uint64_t cap=kind=="MANIFEST"?MaxManifest:MaxFile;
+    bool match=!kind.empty() && size>0 && size<=cap;
     if(!kind.empty() && !match) ++r.skipped;
     if(match){++r.hits;r.bytes+=size;}
     r.items.push_back({rel,kind,size,match});
@@ -73,6 +75,47 @@ inline bool inventory(FILE* stream, const Results& r, const string& id, string v
     for(const auto& item:r.items){
         if(fprintf(stream,"%llu\t%d\t%s\t%s\n",static_cast<unsigned long long>(item.size),
                    int(item.match),item.kind.c_str(),item.path.c_str())<0) return false;
+    }
+    return !ferror(stream);
+}
+// Stream Unreal Engine Manifest_UFSFiles_*.txt directly on Switch to check for
+// embedded Polish localization files (.locres, /pl/, /pl-PL/, polish) without
+// needing to transfer tens of megabytes.
+inline bool inspectManifests(FILE* stream, const Results& r, const string& root) {
+    char buf[4096];
+    for(const auto& item:r.items){
+        if(item.kind!="MANIFEST" || !item.size || item.size>MaxManifest) continue;
+        FILE* in=fopen((root+item.path).c_str(),"rb");
+        if(!in) continue;
+        size_t lines=0, hits=0, locres=0, shown=0;
+        std::vector<string> samples;
+        while(fgets(buf,sizeof(buf),in)){
+            ++lines;
+            string line=buf;
+            while(!line.empty()&&(line.back()=='\n'||line.back()=='\r'))line.pop_back();
+            string low=line;
+            for(char& c:low)c=std::tolower(static_cast<unsigned char>(c));
+            bool isLoc=low.find(".locres")!=string::npos;
+            if(isLoc) ++locres;
+            bool isPl=low.find("/pl/")!=string::npos || low.find("/pl-pl/")!=string::npos ||
+                      low.find("/pl_pl/")!=string::npos || low.find("/polish")!=string::npos ||
+                      low.find("lang_pl")!=string::npos || low.find("_pl.")!=string::npos ||
+                      low.find("_pl/")!=string::npos || low.find("/pol/")!=string::npos ||
+                      low.find("polski")!=string::npos;
+            if(!isPl && !(isLoc && (low.find("localization")!=string::npos || low.find("localis")!=string::npos))) continue;
+            if(isPl){
+                ++hits;
+                if(shown<300){samples.push_back(line.substr(0,220));++shown;}
+            } else if(samples.size()<80){
+                samples.push_back(line.substr(0,220));
+            }
+        }
+        fclose(in);
+        if(fprintf(stream,"\n[MANIFEST-PL]\t%s\tlines=%zu\tlocres=%zu\tpl_hits=%zu\n",
+                   item.path.c_str(),lines,locres,hits)<0) return false;
+        for(const auto& s:samples){
+            if(fprintf(stream,"  %s\n",s.c_str())<0) return false;
+        }
     }
     return !ferror(stream);
 }

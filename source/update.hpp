@@ -7,7 +7,7 @@
 namespace updater {
 using std::string;
 using batch::State;
-constexpr char Current[]="0.18.1";
+constexpr char Current[]="0.18.2";
 static_assert(std::string_view(Current)==nxver::Current,"Keep version.hpp and update.hpp aligned");
 constexpr char PublicKey[]="1585ef12dcdc57d3e8b42015a86dc84912e93f8f7106d09edb6935ae3bc2b500";
 constexpr char Releases[]="https://github.com/TieruYT/NXTranslate/releases";
