@@ -9,7 +9,7 @@ Jedna zbiorcza lista wszystkich **189 gier** obsługiwanych obecnie przez **NX T
 | **Lokalne paczki specjalne (`desktop/special.py`)** | 19 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
 | **Odblokowanie offline z plików gry (przetestowane)** | 3 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Odblokowanie offline (eksperymentalne)** | 17 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
-| **Baza oficjalnego PL na Switch 1** | 376 ID | Zobacz [OFFICIAL-PL.md](OFFICIAL-PL.md) |
+| **Baza oficjalnego PL na Switch 1** | 379 ID | Zobacz [OFFICIAL-PL.md](OFFICIAL-PL.md) |
 
 > **Dodatkowo:** 20 eksperymentalnych profili Unity Probe i 36 profili importu własnych łatek `.ips` znajdziesz w [docs/IMPORT-IPS.md](docs/IMPORT-IPS.md).
 

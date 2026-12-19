@@ -1,6 +1,6 @@
 # Rozpoznawanie języka polskiego na Switchu 1
 
-Wersja 0.9.4 wyszukuje lokalnie 376 identyfikatorów gier w [bazie aplikacji](source/official.hpp). Z tego 341 wpisów wskazuje język polski w grze, 17 dotyczy dodatków, a 18 wymaga sprawdzenia konkretnego wydania. Lista łączy zgłoszenia dotyczące gier i dane z [TitleDB](https://github.com/blawar/titledb/blob/master/PL.en.json). Nie wszystkie wydania przetestowano na konsoli.
+Wersja 0.18.2+ wyszukuje lokalnie 379 identyfikatorów gier w [bazie aplikacji](source/official.hpp). Z tego 345 wpisów wskazuje język polski w grze, 17 dotyczy dodatków, a 17 wymaga sprawdzenia konkretnego wydania. Lista łączy zgłoszenia dotyczące gier (w tym potwierdzone z tabeli *Polski język*: *NEW MONOPOLY®*, *PlateUp!*, *Tales of the Shire*, *Team Sonic Racing*) i dane z [TitleDB](https://github.com/blawar/titledb/blob/master/PL.en.json). Nie wszystkie wydania przetestowano na konsoli.
 
 ## Jak odczytać status
 

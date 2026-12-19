@@ -71,6 +71,7 @@ constexpr Listing titles[]={
     {0x0100293027A7C000ULL,0}, // SPORTAL
     {0x01002A7025978000ULL,0}, // Outpath
     {0x01002B6026CF4000ULL,0}, // Task Force Ranger - Lead the way!
+    {0x01002C201BC40000ULL,0}, // NEW MONOPOLY®
     {0x01002DE026100000ULL,0}, // I Hate This Place
     {0x01002FC00412C000ULL,0}, // Little Nightmares Complete Edition
     {0x0100304027592000ULL,0}, // Urban Jungle
@@ -96,6 +97,7 @@ constexpr Listing titles[]={
     {0x01003F0025B18000ULL,0}, // Geometry Shooter
     {0x01003F50242E0000ULL,0}, // Mist
     {0x01003F5027A8A000ULL,0}, // Case Solved: The London Files
+    {0x01003F901A83E000ULL,0}, // PlateUp!
     {0x0100400029426000ULL,0}, // Project City
     {0x010040502453E000ULL,0}, // Vampire Crawlers: The Turbo Wildcard from Vampire Survivors
     {0x0100416026718000ULL,0}, // Wall World 2
@@ -224,12 +226,13 @@ constexpr Listing titles[]={
     {0x010092A0172E4000ULL,0}, // It Takes Two
     {0x010092A02614A000ULL,0}, // Moto Racing Highway Traffic
     {0x010092A02747E000ULL,0}, // VoidFront: Galactic Warfare
+    {0x010092B0091D0000ULL,0}, // Team Sonic Racing
     {0x010092E02849A000ULL,0}, // Dog Man: Bark in Action
     {0x010092F026908000ULL,0}, // Night Strike Resistance: WW2
     {0x010093C0275EA000ULL,0}, // The Day I Became a Bird
     {0x010093D0288A0000ULL,0}, // Hamstory
     {0x01009440164AE000ULL,0}, // Hunt the Night
-    {0x010094D01DC7E000ULL,0,true}, // Tales of the Shire: A The Lord of The Rings™ Game – Nintendo Switch™ 2 Edition
+    {0x010094D01DC7E000ULL,0}, // Tales of the Shire: A The Lord of The Rings™ Game
     {0x010095A0231E2000ULL,0}, // Ultimate Sheep Raccoon
     {0x0100963024A40000ULL,0}, // Greedland
     {0x010096602407A000ULL,0}, // Laysara: Summit Kingdom
