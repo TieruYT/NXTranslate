@@ -209,7 +209,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
             tr("Oryginał pozostaje bez zmian.","Original stays unchanged."),320);
         text(895,505,16,muted,verified?"Unity • EN / PL • offline":cfg->kind==localpl::Kind::Loc8?
             "UbiArt • EN / PL • offline":cfg->kind==localpl::Kind::Probe?
-            tr("Test tabeli EN / PL • Unity","EN / PL table probe • Unity"):"masagrator / FLiNSGM",320);
+            tr("Test tabeli EN / PL • Unity","EN / PL table probe • Unity"):"@masagrator / FLiNSGM",320);
     }else if(auto p=special::find(row.id,row.version);home&&p&&row.manifest.empty()){
         text(895,312,17,muted,tr("Gra   /   wymagana wersja","Game   /   required version"),320);
         text(895,342,20,white,(row.version.empty()?"—":row.version)+"   /   "+p->version,320);
@@ -253,9 +253,16 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
             text(895,433,17,white,tr("Dane o wydaniu są niepewne.","Edition details are uncertain."),320);
             text(895,469,16,muted,tr("Sprawdź język w opcjach gry.","Check in-game settings."),320);
         }else if(row.state==State::Official){
-            text(895,394,18,sky,tr("Polski od wydawcy","Publisher supports Polish"),320);
-            text(895,433,17,white,tr("Sprawdź język w opcjach gry.","Check in-game settings."),320);
-            text(895,469,16,muted,tr("Może wymagać aktualizacji.","A game update may be needed."),320);
+            if(row.id=="01006E001823C000"){
+                text(895,394,18,mint,tr("Oficjalny PL • w grze","Official PL • in-game"),320);
+                text(895,433,16,white,tr("Extras -> Options ->","Extras -> Options ->"),320);
+                text(895,465,16,white,tr("Language Settings -> Polski","Language Settings -> Polish"),320);
+                text(895,503,15,muted,tr("Najpierw uruchom po angielsku.","Start in English first."),320);
+            }else{
+                text(895,394,18,sky,tr("Polski od wydawcy","Publisher supports Polish"),320);
+                text(895,433,17,white,tr("Sprawdź język w opcjach gry.","Check in-game settings."),320);
+                text(895,469,16,muted,tr("Może wymagać aktualizacji.","A game update may be needed."),320);
+            }
         }else{
             text(895,394,18,sky,tr("Oficjalny pakiet polski","Official Polish pack"),320);
             text(895,433,17,white,row.state==State::PackDetected?

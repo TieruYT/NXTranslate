@@ -84,6 +84,19 @@ inline bool inventory(FILE* stream, const Results& r, const string& id, string v
 inline bool inspectManifests(FILE* stream, const Results& r, const string& root) {
     char buf[4096];
     for(const auto& item:r.items){
+        string lowPath=item.path;
+        for(char& c:lowPath)c=std::tolower(static_cast<unsigned char>(c));
+        if(lowPath=="uecommandline.txt" && item.size>0 && item.size<=4096){
+            FILE* cf=fopen((root+item.path).c_str(),"rb");
+            if(cf){
+                string c(size_t(item.size),'\0');
+                size_t got=fread(c.data(),1,c.size(),cf);
+                fclose(cf);
+                c.resize(got);
+                for(char& ch:c)if(static_cast<unsigned char>(ch)<32)ch=' ';
+                fprintf(stream,"\n[UE-CMDLINE]\t%s\n",c.c_str());
+            }
+        }
         if(item.kind!="MANIFEST" || !item.size || item.size>MaxManifest) continue;
         FILE* in=fopen((root+item.path).c_str(),"rb");
         if(!in) continue;

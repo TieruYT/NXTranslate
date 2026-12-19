@@ -127,7 +127,7 @@ def main():
         f"| **Lokalne paczki specjalne (`desktop/special.py`)** | {len(SPECIAL_NAMES)} wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |",
         f"| **Odblokowanie offline z plików gry (przetestowane)** | {len(LOCAL_VERIFIED)} | Uruchom tę grę z **R** → **NX Translate** → **A → A** |",
         f"| **Odblokowanie offline (eksperymentalne)** | {len(LOCAL_EXPERIMENTAL)} | Uruchom tę grę z **R** → **NX Translate** → **A → A** |",
-        "| **Baza oficjalnego PL na Switch 1** | 379 ID | Zobacz [OFFICIAL-PL.md](OFFICIAL-PL.md) |",
+        "| **Baza oficjalnego PL na Switch 1** | 380 ID | Zobacz [OFFICIAL-PL.md](OFFICIAL-PL.md) |",
         "",
         "> **Dodatkowo:** 20 eksperymentalnych profili Unity Probe i 36 profili importu własnych łatek `.ips` znajdziesz w [docs/IMPORT-IPS.md](docs/IMPORT-IPS.md).",
         "",

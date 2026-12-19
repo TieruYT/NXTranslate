@@ -161,6 +161,7 @@ constexpr Listing titles[]={
     {0x01006C5015E84000ULL,0}, // Disco Elysium – The Final Cut
     {0x01006D00241E6000ULL,0,true}, // Unrailed 2: Back on Track – Nintendo Switch™ 2 Edition
     {0x01006D10282E6000ULL,0}, // Ducks In Disguise
+    {0x01006E001823C000ULL,0}, // Sonic Racing: CrossWorlds (Extras -> Options -> Language Settings)
     {0x01006EC024BD4000ULL,0}, // Moto Rush Reborn
     {0x01006F0027E56000ULL,0}, // Akita: Legends Squad
     {0x01006F600FFC8000ULL,0}, // LEGO Marvel Super Heroes
