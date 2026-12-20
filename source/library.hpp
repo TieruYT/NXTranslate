@@ -201,15 +201,44 @@ inline bool downloadAndInstallSpecial(const Item& row){
     }
     special::Paths x("sdmc:",*p);
     bool cancelled=false;
-    uint64_t last=0;
+    uint64_t total=special::wifiPackSize(*p);
+    specialdl::Phase phase=specialdl::Phase::Download;
+    uint64_t started=armGetSystemTick(),last=0;
+    bool firstFrame=true;
+    auto drawBar=[&](uint64_t done){
+        uint64_t denom=phase==specialdl::Phase::Download?total:p->bytes;
+        uint64_t clamped=std::min(done,denom);
+        unsigned pct=denom?unsigned((clamped*100)/denom):0;
+        string heading=phase==specialdl::Phase::Download?tr("Pobieranie","Downloading"):
+                       phase==specialdl::Phase::Unpack?tr("Rozpakowywanie na SD","Extracting to SD"):
+                       tr("Weryfikacja SHA-256","Verifying SHA-256");
+        if(phase==specialdl::Phase::Download){
+            uint64_t ms=armTicksToNs(armGetSystemTick()-started)/1000000ULL;
+            if(ms>500&&clamped>0){
+                uint64_t rate=clamped*1000/ms;
+                if(rate)heading+="    "+to_string(rate/1024)+" KiB/s    ~"+to_string((denom-clamped)/rate)+" s";
+            }
+        }
+        ScreenFrame frame;
+        text(64,175,26,mint,heading);
+        text(64,250,30,white,row.game,1140);
+        text(64,325,22,sky,to_string(pct)+"%     /     "+sizeText(clamped)+" / "+sizeText(denom));
+        box(64,385,1152,22,card);
+        if(pct>0)box(64,385,int(1152ULL*pct/100),22,mint);
+        text(64,640,20,amber,tr("B   Anuluj","B   Cancel"));
+    };
+    auto onPhase=[&](specialdl::Phase next){
+        phase=next;
+        started=armGetSystemTick();
+        last=0;
+        firstFrame=true;
+        drawBar(0);
+    };
     auto dlProg=[&](uint64_t done)->bool{
-        if(done==0||done-last>=262144||done>=p->bytes){
+        if(firstFrame||done-last>=131072||done>=total){
+            firstFrame=false;
             last=done;
-            ScreenFrame frame;
-            text(64,220,28,mint,tr("Pobieranie przez Wi-Fi...","Downloading via Wi-Fi..."));
-            text(64,290,26,white,row.game,1140);
-            text(64,360,22,sky,sizeText(done)+" / "+sizeText(p->bytes));
-            text(64,640,20,amber,tr("B   Anuluj","B   Cancel"));
+            drawBar(done);
         }
         padUpdate(&pad);
         if(padGetButtonsDown(&pad)&HidNpadButton_B){cancelled=true;return false;}
@@ -217,7 +246,7 @@ inline bool downloadAndInstallSpecial(const Item& row){
         return true;
     };
     string err;
-    bool fetched=specialdl::fetch(x,*p,cfg,dlProg,err);
+    bool fetched=specialdl::fetch(x,*p,cfg,dlProg,err,onPhase);
     curl_global_cleanup();
     if(!fetched){
         if(!cancelled)reports::error("special.dl",err,row.id,row.version);

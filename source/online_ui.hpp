@@ -291,7 +291,7 @@ inline void allGamesMenu(const Online& source,const std::set<string>& owned){
                 }else{
                     text(48,592,19,amber,sel.kind==allgames::Kind::Wifi?tr("Pobieranie przez Wi-Fi: Panel Wi-Fi → Y → Y.","Wi-Fi download: Wi-Fi dashboard → Y → Y."):
                         sel.kind==allgames::Kind::Ips?tr("Wbudowana łatka offline: wybierz okładkę gry → A → A.","Built-in offline patch: select game cover → A → A."):
-                        sel.kind==allgames::Kind::Special?tr("Lokalna paczka SD: przygotuj przez desktop/special.py.","Local SD pack: prepare with desktop/special.py."):
+                        sel.kind==allgames::Kind::Special?([&](){auto sp=special::find(sel.id);return sp&&special::hasWifi(*sp)?tr("Pobieranie przez Wi-Fi: wybierz okładkę gry → A → A.","Wi-Fi download: select game cover → A → A."):tr("Lokalna paczka SD: przygotuj przez desktop/special.py.","Local SD pack: prepare with desktop/special.py.");}()):
                         tr("Odblokowanie offline: uruchom tę grę z R → A → A.","Offline unlock: launch this game with R → A → A."),1160);
                 }
             }

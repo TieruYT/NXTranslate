@@ -88,7 +88,12 @@ inline bool writeOwner(const string& dir, const string& id, const string& digest
     return fclose(fp) == 0 && ok;
 }
 
-inline bool unpack(const string& packPath, const Paths& x, const Profile& p, Progress report, string& err) {
+enum class Phase : uint8_t { Download, Unpack, Verify };
+using PhaseFn = std::function<void(Phase)>;
+
+inline bool unpack(const string& packPath, const Paths& x, const Profile& p, Progress report, string& err,
+                   const PhaseFn& onPhase = {}) {
+    if (onPhase) onPhase(Phase::Unpack);
     err.clear();
     if (!x.safe() || !installer::initCrypto()) {
         err = "Niebezpieczna ścieżka docelowa";
@@ -229,6 +234,7 @@ inline bool unpack(const string& packPath, const Paths& x, const Profile& p, Pro
     }
 
     // Verify exact SHA-256 manifest against hardcoded special::Profile
+    if (onPhase) onPhase(Phase::Verify);
     special::Check chk{p, report};
     if (chk.treeSpec(tmpData, p.id, p.files, p.bytes, p.dataHash, false, false) != special::Kind::Manual ||
         (needIps && chk.treeSpec(tmpPatch, p.id, 1, 65536ULL, p.ipsHash, true, false) != special::Kind::Manual)) {
@@ -262,7 +268,8 @@ inline bool unpack(const string& packPath, const Paths& x, const Profile& p, Pro
 }
 
 template<class Report>
-inline bool fetch(const Paths& x, const Profile& p, const feed::Config& cfg, Report report, string& err) {
+inline bool fetch(const Paths& x, const Profile& p, const feed::Config& cfg, Report report, string& err,
+                  const PhaseFn& onPhase = {}) {
     err.clear();
     if (!special::hasWifi(p)) {
         err = "Ta paczka nie jest jeszcze dostępna przez Wi-Fi";
@@ -277,6 +284,7 @@ inline bool fetch(const Paths& x, const Profile& p, const feed::Config& cfg, Rep
     }
     const string partial = x.box + "/dl.partial";
     remove(partial.c_str());
+    if (onPhase) onPhase(Phase::Download);
     feed::Transfer tr;
     tr.limit = special::wifiPackSize(p);
     tr.progress = report;
@@ -292,7 +300,7 @@ inline bool fetch(const Paths& x, const Profile& p, const feed::Config& cfg, Rep
         err = st == batch::State::Cancelled ? "Anulowano" : "Nie udało się pobrać paczki (sprawdź Wi-Fi)";
         return false;
     }
-    bool ok = unpack(partial, x, p, report, err);
+    bool ok = unpack(partial, x, p, report, err, onPhase);
     remove(partial.c_str());
     return ok;
 }
