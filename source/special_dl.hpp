@@ -278,7 +278,7 @@ inline bool fetch(const Paths& x, const Profile& p, const feed::Config& cfg, Rep
     const string partial = x.box + "/dl.partial";
     remove(partial.c_str());
     feed::Transfer tr;
-    tr.limit = p.bytes + MaxPackOverhead;
+    tr.limit = special::wifiPackSize(p);
     tr.progress = report;
     tr.file = fopen(partial.c_str(), "wb");
     if (!tr.file) {

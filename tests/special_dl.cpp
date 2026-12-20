@@ -42,6 +42,7 @@ int main(int argc, char** argv) {
         assert(p && special::hasWifi(*p));
         fs::path pack = packs / specialdl::assetName(*p);
         assert(fs::exists(pack));
+        assert(fs::file_size(pack) == special::wifiPackSize(*p));
 
         fs::path sd = root / id;
         fs::remove_all(sd);
