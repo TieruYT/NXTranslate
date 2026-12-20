@@ -223,9 +223,10 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
             row.state==State::LocalReady&&row.id==special::Noire?tr("A   Sprawdź i zainstaluj","A   Verify and install"):
             row.state==State::LocalReady?tr("Zweryfikowano pliki na SD.","SD files verified."):
             row.state==State::LocalSkipped?tr("Odśwież bibliotekę.","Refresh the library."):
+            row.state==State::LocalMissing&&special::hasWifi(*p)?tr("A   Pobierz i włącz PL (Wi-Fi)","A   Download & install (Wi-Fi)"):
             tr("Lokalna paczka z PC","Local package from PC");
-        text(895,472,16,white,hint,320);
-        text(895,507,16,muted,"switch/NXTranslate/special/",320);
+        text(895,472,16,row.state==State::LocalMissing&&special::hasWifi(*p)?mint:white,hint,320);
+        text(895,507,16,muted,row.state==State::LocalMissing&&special::hasWifi(*p)?"Wi-Fi • "+sizeText(p->bytes):"switch/NXTranslate/special/",320);
     }else if(official::known(row.state)){
         text(895,315,16,muted,tr("Wersja gry","Game version"));
         text(895,344,20,white,row.version.empty()?"—":row.version,320);

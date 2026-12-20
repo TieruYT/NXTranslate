@@ -1,4 +1,5 @@
 #pragma once
+#include "special_dl.hpp"
 namespace queueui {
 inline void loadHomeCatalog(){
     FeedAssets assets;
@@ -144,6 +145,78 @@ inline bool changeSpecial(const Item& row){
         note=cancelled?tr("Anulowano przed zapisem.","Cancelled before writing."):tr("Przerwano. Sprawdź stan paczki przed grą.","Stopped. Check package status before playing.");
     }else note=install?tr("Zainstalowano z SD.","Installed from SD."):tr("Cofnięto do folderu lokalnego.","Returned to local storage.");
     return !cancelled;
+}
+
+inline bool downloadAndInstallSpecial(const Item& row){
+    auto p=special::find(row.id,row.version);
+    if(!p||!special::hasWifi(*p))return false;
+    {
+        ScreenFrame frame;
+        text(64,84,26,mint,tr("Pobrać i zainstalować przez Wi-Fi?","Download and install via Wi-Fi?"));
+        text(64,175,34,white,row.game,1140);
+        text(64,235,22,sky,row.version+"     /     "+p->author+"     /     "+sizeText(p->bytes));
+        text(64,320,22,amber,*p->ipsName?tr("Paczka zawiera RomFS + łatkę IPS. Weryfikacja SHA-256 po pobraniu.",
+                                            "Bundle contains RomFS + IPS patch. SHA-256 verified after download."):
+            special::isLoader(*p)?tr("Paczka zawiera plugin ExeFS. Weryfikacja SHA-256 po pobraniu.",
+                                    "Bundle contains an ExeFS plugin. SHA-256 verified after download."):
+            tr("Paczka zawiera pliki RomFS. Weryfikacja SHA-256 po pobraniu.",
+               "Bundle contains RomFS files. SHA-256 verified after download."));
+        text(64,385,20,white,tr("Przed instalacją zamknij tę grę. Po pobraniu działa też offline.",
+                                "Close this game first. Works offline after downloading."));
+        if(row.id=="0100E65002BB8000")
+            text(64,440,19,sky,tr("Podmienia profil pt-BR. W grze wybierz przycisk Polski / Português.",
+                "Replaces the pt-BR slot. Select the Polish / Português button in game."));
+        else if(row.id=="010060801843A000")
+            text(64,440,19,amber,tr("Uwaga: zalecane 90DNS / Incognito (plugin ExeFS).",
+                "Note: 90DNS / Incognito recommended (ExeFS plugin)."));
+        text(64,640,22,mint,tr("A   Pobierz i zainstaluj        B   Anuluj","A   Download and install        B   Cancel"));
+    }
+    bool released=false;
+    while(true){
+        if(!proceed())return false;
+        if(!(padGetButtons(&pad)&HidNpadButton_A))released=true;
+        if(released&&(padGetButtonsDown(&pad)&HidNpadButton_A))break;
+        svcSleepThread(16000000);
+    }
+    FeedAssets assets;
+    assets.mounted=R_SUCCEEDED(romfsMountSelf("romfs"));
+    feed::Config cfg;
+    if(!assets.mounted||!feed::loadConfig("romfs:",cfg)){
+        reports::error("special.dl.cfg","",row.id,row.version);
+        note=tr("Brak konfiguracji Wi-Fi.","Wi-Fi configuration missing.");
+        return false;
+    }
+    special::Paths x("sdmc:",*p);
+    bool cancelled=false;
+    uint64_t last=0;
+    auto dlProg=[&](uint64_t done)->bool{
+        if(done==0||done-last>=262144||done>=p->bytes){
+            last=done;
+            ScreenFrame frame;
+            text(64,220,28,mint,tr("Pobieranie przez Wi-Fi...","Downloading via Wi-Fi..."));
+            text(64,290,26,white,row.game,1140);
+            text(64,360,22,sky,sizeText(done)+" / "+sizeText(p->bytes));
+            text(64,640,20,amber,tr("B   Anuluj","B   Cancel"));
+        }
+        padUpdate(&pad);
+        if(padGetButtonsDown(&pad)&HidNpadButton_B){cancelled=true;return false;}
+        if(padGetButtonsDown(&pad)&HidNpadButton_Plus){quit=true;cancelled=true;return false;}
+        return true;
+    };
+    string err;
+    if(!specialdl::fetch(x,*p,cfg,dlProg,err)){
+        if(!cancelled)reports::error("special.dl",err,row.id,row.version);
+        note=cancelled?tr("Anulowano pobieranie.","Download cancelled."):err;
+        return false;
+    }
+    auto instProg=localProgress(row);
+    if(!special::change(x,*p,row.version,installed(strtoull(p->id,nullptr,16)),State::LocalReady,instProg)){
+        reports::error("special.install.after_dl","",row.id,row.version);
+        note=tr("Pobrano, ale instalacja została przerwana.","Downloaded, but install was interrupted.");
+        return false;
+    }
+    note=tr("Pobrano i zainstalowano przez Wi-Fi.","Downloaded and installed via Wi-Fi.");
+    return true;
 }
 
 inline void configAction(const Item& row,const localpl::Profile& p){
@@ -433,6 +506,12 @@ struct Library {
         if(auto cfg=localpl::find(id);cfg&&(k&HidNpadButton_A)&&
            (state==State::ConfigReady||state==State::ConfigActive)){
             configAction(rows[cursor],*cfg);
+            changed.insert(id);
+            if(!quit)rebuild();
+            return;
+        }
+        if(auto p=special::find(id,rows[cursor].version);(k&HidNpadButton_A)&&p&&state==State::LocalMissing&&special::hasWifi(*p)){
+            downloadAndInstallSpecial(rows[cursor]);
             changed.insert(id);
             if(!quit)rebuild();
             return;

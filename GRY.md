@@ -184,13 +184,13 @@ Jedna zbiorcza lista wszystkich **190 gier** obsługiwanych obecnie przez **NX T
 | **L.A. Noire** | `0100830004FB6000` | `1.2` | @masagrator / PC | RomFS + IPS + config.ini (FR) |
 | **Mario + Rabbids Kingdom Battle** | `010067300059A000` | `1.9.589692` | pogo | RomFS + DLC (2 ID) |
 | **Mario + Rabbids Sparks of Hope** | `0100317013770000` | `1.6.2225577` | pogo | RomFS + DLC (4 ID) |
-| **Portal** | `01007BB017812000` | `1.0.3` | @masagrator | RomFS + ExeFS (PortalNXSideLoader) |
-| **Portal 2** | `0100ABD01785C000` | `1.0.3` | @masagrator | RomFS + ExeFS (PortalNXSideLoader) |
-| **Rubber Bandits** | `010060801843A000` | `1.6.2.21856` | @masagrator | ExeFS plugin (uwaga: 90DNS/Incognito) |
-| **Saints Row: The Third – The Full Package** | `0100DE600BEEE000` | `1.6.1` | @masagrator | IPS + config.ini (ES) |
-| **Smoke and Sacrifice** | `0100207007EB2000` | `1.2.1` | @masagrator | ExeFS plugin |
-| **Sniper Elite 4** | `010007B010FCC000` | `1.0.3` | @masagrator | RomFS + IPS • w fazie testów |
-| **Stardew Valley** | `0100E65002BB8000` | `1.6.15.13` | DNKSH Team / MartinJHN | RomFS (.xnb, pt-BR) • przetestowano na Switchu |
+| **Portal** | `01007BB017812000` | `1.0.3` | @masagrator | RomFS + ExeFS (PortalNXSideLoader) • Wi-Fi 1-klik |
+| **Portal 2** | `0100ABD01785C000` | `1.0.3` | @masagrator | RomFS + ExeFS (PortalNXSideLoader) • Wi-Fi 1-klik |
+| **Rubber Bandits** | `010060801843A000` | `1.6.2.21856` | @masagrator | ExeFS plugin (90DNS/Incognito) • Wi-Fi 1-klik |
+| **Saints Row: The Third – The Full Package** | `0100DE600BEEE000` | `1.6.1` | @masagrator | IPS + config.ini (ES) • Wi-Fi 1-klik |
+| **Smoke and Sacrifice** | `0100207007EB2000` | `1.2.1` | @masagrator | ExeFS plugin • Wi-Fi 1-klik |
+| **Sniper Elite 4** | `010007B010FCC000` | `1.0.3` | @masagrator | RomFS + IPS • Wi-Fi 1-klik |
+| **Stardew Valley** | `0100E65002BB8000` | `1.6.15.13` | DNKSH Team / MartinJHN | RomFS (.xnb, pt-BR) • Wi-Fi 1-klik • przetestowano na Switchu |
 | **Super Mario 3D All-Stars** | `010049900F546000` | `1.1.1` | Gracek | RomFS (4 ID) |
 | **Tales of Eternia Remastered** | `010006E0230AC000` | `2.1.0` | talesofmaniac | RomFS + NRO IPS |
 | **Tales of Graces f Remastered** | `01005E701D168000` | `1.0.3` | talesofmaniac | RomFS + NRO IPS |

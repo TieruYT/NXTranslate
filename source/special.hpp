@@ -93,7 +93,7 @@ constexpr Profile profiles[]={
      false,"","RomFS (.xnb, pt-BR)"},
     {"010007B010FCC000","1.0.3","PL","@masagrator",35,15365024,
      "688a1d7788432a0f199edb718fc2c995f1b285e68ab727639ea45262666b47a6",
-     "4EEA2970DF38ECE1CB72DF182C8CC4743B2E3060000000000000000000000000.ips","c2c6fda8d54606a5354c48770093d46dcebd7371f21844ac9fdaf45671883b3c",
+     "4EEA2970DF38ECE1CB72DF182C8CC4743B2E3060000000000000000000000000.ips","b9e6fd33227a4cba7fdf482c91205d42225f487ec12c77e89e996d1733425906",
      false,"","RomFS + IPS"},
     {"01007BB017812000","1.0.3","PL","@masagrator",14,2472993,
      "18110d5560957b18198569ac3c8ad5c66e65e9aa7d0012ce3d83c4b2b81a86b4",
@@ -132,6 +132,21 @@ inline uint64_t totalBytes(const Profile& p){
     return n;
 }
 inline bool isLoader(const Profile& p){return !*p.ipsName&&extraCount(p)==0&&std::string_view(p.label).find("ExeFS")!=std::string_view::npos;}
+inline bool hasWifi(const Profile& p){
+    struct Entry { const char *id,*dataHash; };
+    static constexpr Entry uploaded[]={
+        {"010007B010FCC000","688a1d7788432a0f199edb718fc2c995f1b285e68ab727639ea45262666b47a6"}, // Sniper Elite 4
+        {"01007BB017812000","18110d5560957b18198569ac3c8ad5c66e65e9aa7d0012ce3d83c4b2b81a86b4"}, // Portal
+        {"0100ABD01785C000","5d7bcb340ae202136da4e424c5d66c6a9dfc790b24d98b9ca5a1ceac16aad239"}, // Portal 2
+        {"010060801843A000","3410d57dfe3cc4f0847e8ed5b147dddf0213ee191afd6fba8016787cf977c2c2"}, // Rubber Bandits
+        {"0100207007EB2000","900a76bd3c0c88ed7878efbab26ddf2850780bb70a875e4261a06181a6c64a5f"}, // Smoke and Sacrifice
+        {"0100DE600BEEE000","c0205038e0b45b467c57c0d88bc06b4e2a08cf4ef8cbc75f39ad4ea4773368cc"}, // Saints Row III
+        {"0100E65002BB8000","bfec48d86fc25623c13cf05755d762b2c9f5e50d1a4c2d518eed715ad43907f5"}, // Stardew Valley
+    };
+    for(const auto& e:uploaded)
+        if(!strcmp(p.id,e.id)&&!strcmp(p.dataHash,e.dataHash))return true;
+    return false;
+}
 inline string ipsBase(const string& sd,const Profile& p){
     return p.nroPatch?sd+"/atmosphere/nro_patches":wonder::root(sd);
 }

@@ -64,7 +64,7 @@ IPS_NAMES = {
 }
 
 SPECIAL_NAMES = {
-    ("0100DE600BEEE000", "1.6.1"): ("Saints Row: The Third – The Full Package", "@masagrator", "IPS + config.ini (ES)"),
+    ("0100DE600BEEE000", "1.6.1"): ("Saints Row: The Third – The Full Package", "@masagrator", "IPS + config.ini (ES) • Wi-Fi 1-klik"),
     ("0100830004FB6000", "1.2"): ("L.A. Noire", "@masagrator / PC", "RomFS + IPS + config.ini (FR)"),
     ("0100F2C0115B6000", "1.4.3"): ("The Legend of Zelda: Tears of the Kingdom", "pogo", "ZeldaPL + ExeFS"),
     ("0100F2C0115B6000", "1.4.2"): ("The Legend of Zelda: Tears of the Kingdom", "pogo", "ZeldaPL + ExeFS"),
@@ -77,12 +77,12 @@ SPECIAL_NAMES = {
     ("0100317013770000", "1.6.2225577"): ("Mario + Rabbids Sparks of Hope", "pogo", "RomFS + DLC (4 ID)"),
     ("010049900F546000", "1.1.1"): ("Super Mario 3D All-Stars", "Gracek", "RomFS (4 ID)"),
     ("0100AC20128AC000", "1.0.3"): ("Chrono Cross: The Radical Dreamers Edition", "talesofmaniac", "RomFS (3 ID) + 2 IPS"),
-    ("0100E65002BB8000", "1.6.15.13"): ("Stardew Valley", "DNKSH Team / MartinJHN", "RomFS (.xnb, pt-BR) • przetestowano na Switchu"),
-    ("010007B010FCC000", "1.0.3"): ("Sniper Elite 4", "@masagrator", "RomFS + IPS • w fazie testów"),
-    ("01007BB017812000", "1.0.3"): ("Portal", "@masagrator", "RomFS + ExeFS (PortalNXSideLoader)"),
-    ("0100ABD01785C000", "1.0.3"): ("Portal 2", "@masagrator", "RomFS + ExeFS (PortalNXSideLoader)"),
-    ("010060801843A000", "1.6.2.21856"): ("Rubber Bandits", "@masagrator", "ExeFS plugin (uwaga: 90DNS/Incognito)"),
-    ("0100207007EB2000", "1.2.1"): ("Smoke and Sacrifice", "@masagrator", "ExeFS plugin"),
+    ("0100E65002BB8000", "1.6.15.13"): ("Stardew Valley", "DNKSH Team / MartinJHN", "RomFS (.xnb, pt-BR) • Wi-Fi 1-klik • przetestowano na Switchu"),
+    ("010007B010FCC000", "1.0.3"): ("Sniper Elite 4", "@masagrator", "RomFS + IPS • Wi-Fi 1-klik"),
+    ("01007BB017812000", "1.0.3"): ("Portal", "@masagrator", "RomFS + ExeFS (PortalNXSideLoader) • Wi-Fi 1-klik"),
+    ("0100ABD01785C000", "1.0.3"): ("Portal 2", "@masagrator", "RomFS + ExeFS (PortalNXSideLoader) • Wi-Fi 1-klik"),
+    ("010060801843A000", "1.6.2.21856"): ("Rubber Bandits", "@masagrator", "ExeFS plugin (90DNS/Incognito) • Wi-Fi 1-klik"),
+    ("0100207007EB2000", "1.2.1"): ("Smoke and Sacrifice", "@masagrator", "ExeFS plugin • Wi-Fi 1-klik"),
 }
 
 LOCAL_VERIFIED = [
