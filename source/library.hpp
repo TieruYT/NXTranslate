@@ -178,12 +178,25 @@ inline bool downloadAndInstallSpecial(const Item& row){
         if(released&&(padGetButtonsDown(&pad)&HidNpadButton_A))break;
         svcSleepThread(16000000);
     }
+    if(!network){
+        if(R_FAILED(socketInitializeDefault())){
+            reports::error("special.dl.socket","",row.id,row.version);
+            note=tr("Błąd inicjalizacji sieci.","Network socket init error.");
+            return false;
+        }
+        network=true;
+    }
     FeedAssets assets;
     assets.mounted=R_SUCCEEDED(romfsMountSelf("romfs"));
     feed::Config cfg;
     if(!assets.mounted||!feed::loadConfig("romfs:",cfg)){
         reports::error("special.dl.cfg","",row.id,row.version);
         note=tr("Brak konfiguracji Wi-Fi.","Wi-Fi configuration missing.");
+        return false;
+    }
+    if(curl_global_init(CURL_GLOBAL_DEFAULT)!=CURLE_OK){
+        reports::error("special.dl.curl","",row.id,row.version);
+        note=tr("Błąd inicjalizacji pobierania.","Download init error.");
         return false;
     }
     special::Paths x("sdmc:",*p);
@@ -204,7 +217,9 @@ inline bool downloadAndInstallSpecial(const Item& row){
         return true;
     };
     string err;
-    if(!specialdl::fetch(x,*p,cfg,dlProg,err)){
+    bool fetched=specialdl::fetch(x,*p,cfg,dlProg,err);
+    curl_global_cleanup();
+    if(!fetched){
         if(!cancelled)reports::error("special.dl",err,row.id,row.version);
         note=cancelled?tr("Anulowano pobieranie.","Download cancelled."):err;
         return false;
