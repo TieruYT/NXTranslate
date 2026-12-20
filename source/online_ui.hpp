@@ -238,7 +238,9 @@ inline void recognize(List& full,const feed::Catalog& catalog,std::map<string,bo
 }
 inline void allGamesMenu(const Online& source,const std::set<string>& owned){
     auto all=allgames::collect(source.catalog,source.names,owned);
-    int filter=0; // 0=all, 1=Wi-Fi, 2=IPS offline, 3=SD pack, 4=PL offline
+    auto portStatus=nfsmw::inspect("sdmc:");
+    string portNote;
+    int filter=0; // 0=all, 1=Wi-Fi, 2=IPS offline, 3=SD pack, 4=PL offline, 5=Ports
     int cursor=0;
     bool dirty=true;
     while(appletMainLoop()&&!quit){
@@ -247,14 +249,15 @@ inline void allGamesMenu(const Online& source,const std::set<string>& owned){
             if(filter==0||(filter==1&&all[i].kind==allgames::Kind::Wifi)||
                (filter==2&&all[i].kind==allgames::Kind::Ips)||
                (filter==3&&all[i].kind==allgames::Kind::Special)||
-               (filter==4&&all[i].kind==allgames::Kind::Local))view.push_back(i);
+               (filter==4&&all[i].kind==allgames::Kind::Local)||
+               (filter==5&&all[i].kind==allgames::Kind::Port))view.push_back(i);
         }
         if(view.empty())cursor=0;
         else cursor=std::clamp(cursor,0,int(view.size())-1);
         if(dirty){
             ScreenFrame frame;
-            static const char* fltPl[]={"Wszystkie","Wi-Fi","IPS offline","Paczki SD","PL offline"};
-            static const char* fltEn[]={"All","Wi-Fi","Offline IPS","SD packs","PL offline"};
+            static const char* fltPl[]={"Wszystkie","Wi-Fi","IPS offline","Paczki SD","PL offline","Porty *-nx"};
+            static const char* fltEn[]={"All","Wi-Fi","Offline IPS","SD packs","PL offline","*-nx ports"};
             text(48,58,29,mint,tr("Wszystkie obsługiwane gry","All supported games"));
             text(960,56,22,white,view.empty()?"0 / 0":to_string(cursor+1)+" / "+to_string(view.size()));
             text(48,105,20,sky,tr("Filtr: ","Filter: ")+string(tr(fltPl[filter],fltEn[filter]))+
@@ -267,31 +270,88 @@ inline void allGamesMenu(const Online& source,const std::set<string>& owned){
                 text(60,y+33,17,r.owned?mint:muted,r.owned?tr("MASZ","OWN"):tr("BRAK","—"),78);
                 text(146,y+33,21,white,r.game,560);
                 text(722,y+33,17,muted,r.version=="-"?"?":r.version,175);
-                u32 kc=r.kind==allgames::Kind::Wifi?mint:r.kind==allgames::Kind::Ips?sky:amber;
+                u32 kc=r.kind==allgames::Kind::Wifi?mint:r.kind==allgames::Kind::Ips?sky:r.kind==allgames::Kind::Port?mint:amber;
                 text(915,y+33,18,kc,allgames::kindLabel(r.kind),180);
-                text(1105,y+33,16,muted,r.owned?"✓":"",60);
+                text(1105,y+33,16,muted,r.kind==allgames::Kind::Port?(portStatus==nfsmw::Status::Enabled?"PL":""):(r.owned?"✓":""),60);
             }
             if(!view.empty()){
                 const auto& sel=all[view[cursor]];
                 text(48,546,20,white,sel.id+"    /    "+sel.author+(sel.detail.empty()?"":"    /    "+sel.detail),1160);
-                text(48,592,19,amber,sel.kind==allgames::Kind::Wifi?tr("Pobieranie przez Wi-Fi: Panel Wi-Fi → Y → Y.","Wi-Fi download: Wi-Fi dashboard → Y → Y."):
-                    sel.kind==allgames::Kind::Ips?tr("Wbudowana łatka offline: wybierz okładkę gry → A → A.","Built-in offline patch: select game cover → A → A."):
-                    sel.kind==allgames::Kind::Special?tr("Lokalna paczka SD: przygotuj przez desktop/special.py.","Local SD pack: prepare with desktop/special.py."):
-                    tr("Odblokowanie offline: uruchom tę grę z R → A → A.","Offline unlock: launch this game with R → A → A."),1160);
+                if(sel.kind==allgames::Kind::Port){
+                    string st=!portNote.empty()?portNote:
+                        portStatus==nfsmw::Status::Enabled?tr("Polski włączony (GlobalMemoryFile + ZDIR.BIN). Naciśnij A, aby cofnąć.",
+                                                              "Polish enabled (GlobalMemoryFile + ZDIR.BIN). Press A to revert."):
+                        portStatus==nfsmw::Status::Ready?tr("Wykryto port sdmc:/switch/nfsmw-nx. Naciśnij A, aby włączyć PL.",
+                                                            "Detected sdmc:/switch/nfsmw-nx. Press A to enable Polish."):
+                        portStatus==nfsmw::Status::Missing?tr("Nie wykryto portu w sdmc:/switch/nfsmw-nx.",
+                                                              "Port not found at sdmc:/switch/nfsmw-nx."):
+                        tr("Nieobsługiwana struktura plików ZDIR.BIN / GlobalMemoryFile.",
+                           "Unsupported ZDIR.BIN / GlobalMemoryFile layout.");
+                    text(48,592,19,portStatus==nfsmw::Status::Enabled?mint:amber,st,1160);
+                }else{
+                    text(48,592,19,amber,sel.kind==allgames::Kind::Wifi?tr("Pobieranie przez Wi-Fi: Panel Wi-Fi → Y → Y.","Wi-Fi download: Wi-Fi dashboard → Y → Y."):
+                        sel.kind==allgames::Kind::Ips?tr("Wbudowana łatka offline: wybierz okładkę gry → A → A.","Built-in offline patch: select game cover → A → A."):
+                        sel.kind==allgames::Kind::Special?tr("Lokalna paczka SD: przygotuj przez desktop/special.py.","Local SD pack: prepare with desktop/special.py."):
+                        tr("Odblokowanie offline: uruchom tę grę z R → A → A.","Offline unlock: launch this game with R → A → A."),1160);
+                }
             }
-            text(48,685,20,mint,tr("↑ ↓   Wybierz       ← →   Strona       Y   Zmień filtr       B   Wróć",
-                                   "↑ ↓   Select       ← →   Page       Y   Change filter       B   Back"));
+            bool canAct=!view.empty()&&all[view[cursor]].kind==allgames::Kind::Port&&
+                        (portStatus==nfsmw::Status::Ready||portStatus==nfsmw::Status::Enabled);
+            string actHint=canAct?(portStatus==nfsmw::Status::Enabled?tr("   A   Cofnij PL","   A   Revert PL"):tr("   A   Włącz PL","   A   Enable PL")):"";
+            text(48,685,20,mint,tr("↑ ↓   Wybierz       ← →   Strona       Y   Zmień filtr","↑ ↓   Select       ← →   Page       Y   Change filter")+actHint+tr("       B   Wróć","       B   Back"));
             dirty=false;
         }
         padUpdate(&pad);
         auto k=padGetButtonsDown(&pad);
         if(k&HidNpadButton_Plus){quit=true;return;}
         if(k&HidNpadButton_B)return;
-        if(k&HidNpadButton_AnyDown)cursor++;
-        if(k&HidNpadButton_AnyUp)cursor--;
-        if(k&HidNpadButton_AnyRight)cursor+=7;
-        if(k&HidNpadButton_AnyLeft)cursor-=7;
-        if(k&HidNpadButton_Y){filter=(filter+1)%5;cursor=0;}
+        if(k&HidNpadButton_AnyDown){cursor++;portNote.clear();}
+        if(k&HidNpadButton_AnyUp){cursor--;portNote.clear();}
+        if(k&HidNpadButton_AnyRight){cursor+=7;portNote.clear();}
+        if(k&HidNpadButton_AnyLeft){cursor-=7;portNote.clear();}
+        if(k&HidNpadButton_Y){filter=(filter+1)%6;cursor=0;portNote.clear();}
+        if((k&HidNpadButton_A)&&!view.empty()&&all[view[cursor]].kind==allgames::Kind::Port&&
+           (portStatus==nfsmw::Status::Ready||portStatus==nfsmw::Status::Enabled)){
+            bool enabling=portStatus==nfsmw::Status::Ready;
+            {
+                ScreenFrame frame;
+                text(48,140,30,mint,enabling?tr("Włączyć język polski w NFSMW-NX?","Enable Polish in NFSMW-NX?"):
+                                             tr("Cofnąć język polski w NFSMW-NX?","Revert Polish in NFSMW-NX?"));
+                text(48,220,21,white,enabling?tr("Tworzy kopie .bak, podmienia wpis ENGLISH.BIN → POLISH.BIN w ZDIR.BIN",
+                                                 "Creates .bak backups, points ENGLISH.BIN → POLISH.BIN in ZDIR.BIN"):
+                                              tr("Przywraca oryginalne ZDIR.BIN.bak i nfsmw.toml.bak",
+                                                 "Restores original ZDIR.BIN.bak and nfsmw.toml.bak"));
+                text(48,260,21,white,enabling?tr("oraz zapisuje Global/GlobalMemoryFile.bin (1 bajt; ZZDATA0.BIN bez zmian).",
+                                                 "and writes Global/GlobalMemoryFile.bin (1 byte; ZZDATA0.BIN untouched)."):
+                                              tr("oraz usuwa nadpisujący Global/GlobalMemoryFile.bin.",
+                                                 "and removes the overriding Global/GlobalMemoryFile.bin."));
+                text(48,340,20,amber,tr("Uwaga: przerywniki filmowe (Movies/*.wmv) pozostają po angielsku.",
+                                        "Note: cutscenes (Movies/*.wmv) stay in English."));
+                text(48,685,22,mint,tr("A   Potwierdź       B   Anuluj","A   Confirm       B   Cancel"));
+            }
+            bool confirmed=false;
+            while(appletMainLoop()&&!quit){
+                padUpdate(&pad);
+                auto ck=padGetButtonsDown(&pad);
+                if(ck&HidNpadButton_Plus){quit=true;return;}
+                if(ck&HidNpadButton_B)break;
+                if(ck&HidNpadButton_A){confirmed=true;break;}
+                svcSleepThread(16000000);
+            }
+            if(confirmed){
+                string err;
+                bool ok=enabling?nfsmw::enable("sdmc:",err):nfsmw::revert("sdmc:",err);
+                if(!ok){
+                    reports::error(enabling?"nfsmw-enable":"nfsmw-revert",err,"NFSMW-NX","Xbox 360");
+                    portNote=tr("Błąd: ","Error: ")+err;
+                }else{
+                    portNote=enabling?tr("Gotowe! Uruchom nfsmw-nx, aby zagrać po polsku.","Done! Launch nfsmw-nx to play in Polish."):
+                                      tr("Przywrócono oryginalny język angielski.","Original English language restored.");
+                }
+                portStatus=nfsmw::inspect("sdmc:");
+                all[view[cursor]].owned=nfsmw::detect("sdmc:");
+            }
+        }
         dirty=k!=0;
         svcSleepThread(16000000);
     }
@@ -386,8 +446,8 @@ inline void onlineDashboard(Online& source,const string& target=""){
                 text(640,592,22,updates?amber:muted,tr("[ X ]  Aktualizuj wszystkie","[ X ]  Update all")+(updates?" ("+to_string(updates)+")":""));
                 text(48,642,22,white,tr("[ Y ]  Przeglądaj katalog","[ Y ]  Browse catalog"));
                 text(640,642,22,managedTotal?sky:muted,tr("[ ZR ] Zarządzaj spolszczeniami","[ ZR ] Manage translations")+(managedTotal?" ("+to_string(managedTotal)+")":""));
-                text(48,692,20,mint,tr("[ ZL ]  Wszystkie gry (91)        [ B ]  Wróć        [ + ]  Wyjdź",
-                                       "[ ZL ]  All games (91)        [ B ]  Back        [ + ]  Exit"));
+                text(48,692,20,mint,tr("[ ZL ]  Wszystkie gry / porty        [ B ]  Wróć        [ + ]  Wyjdź",
+                                       "[ ZL ]  All games / ports        [ B ]  Back        [ + ]  Exit"));
                 dirty=false;
             }
             padUpdate(&pad);

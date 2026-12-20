@@ -3,6 +3,7 @@
 #include "ips_profiles.hpp"
 #include "special.hpp"
 #include "local_assets.hpp"
+#include "nfsmw_pl.hpp"
 
 // Unified read-only directory of every game supported by NX Translate:
 // Wi-Fi catalog + built-in offline IPS + local special SD packages + local offline unlockers.
@@ -10,7 +11,7 @@ namespace allgames {
 using std::string;
 using std::vector;
 
-enum class Kind : uint8_t { Wifi, Ips, Special, Local };
+enum class Kind : uint8_t { Wifi, Ips, Special, Local, Port };
 struct Row {
     string id, game, version, author, detail;
     Kind kind = Kind::Wifi;
@@ -150,6 +151,7 @@ inline vector<Row> collect(const std::map<string,string>& catalog,const std::map
         if(!seen.insert(m.id).second)continue;
         rows.push_back({m.id,m.name,m.ver,m.author,"Offline",Kind::Local,owned.contains(m.id)});
     }
+    rows.push_back({"NFSMW-NX","Need for Speed: Most Wanted (2005)","Xbox 360","EA (ukryty PL) / Tieru","nfsmw-nx",Kind::Port,nfsmw::detect("sdmc:")});
     std::sort(rows.begin(),rows.end(),[](const Row& a,const Row& b){
         if(a.owned!=b.owned)return a.owned>b.owned;
         string la=a.game,lb=b.game;
@@ -166,6 +168,7 @@ inline string kindLabel(Kind k){
     case Kind::Ips:return "IPS offline";
     case Kind::Special:return tr("Paczka SD","SD pack");
     case Kind::Local:return tr("PL offline","PL offline");
+    case Kind::Port:return tr("Port *-nx","*-nx port");
     }
     return "-";
 }

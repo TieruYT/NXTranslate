@@ -6,7 +6,7 @@
 
 NX Translate pobiera, instaluje i aktualizuje spolszczenia bezpośrednio na Nintendo Switch z Atmosphère. Biblioteka pokazuje, które gry mają polską wersję, do których możesz pobrać tłumaczenie i gdzie jest już zainstalowany mod.
 
-**[Pobierz plik NRO](https://github.com/TieruYT/NXTranslate/releases/download/v0.18.3/NXTranslate-0.18.3.nro)** · **[Wszystkie gry (189)](GRY.md)** · [Katalog Wi-Fi (98)](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Wydania](https://github.com/TieruYT/NXTranslate/releases)
+**[Pobierz plik NRO](https://github.com/TieruYT/NXTranslate/releases/download/v0.19.0/NXTranslate-0.19.0.nro)** · **[Wszystkie gry (190)](GRY.md)** · [Katalog Wi-Fi (98)](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Wydania](https://github.com/TieruYT/NXTranslate/releases)
 
 ## Pierwsze uruchomienie
 
@@ -26,14 +26,14 @@ NX Translate pobiera, instaluje i aktualizuje spolszczenia bezpośrednio na Nint
 | Panel Wi-Fi | **A** | Sprawdź listę zgodnych gier i zainstaluj wybrane spolszczenia |
 | Panel Wi-Fi | **X** | Zaktualizuj spolszczenia zarządzane przez aplikację |
 | Panel Wi-Fi | **Y** | Przeglądaj katalog Wi-Fi. Naciśnij ponownie, żeby zobaczyć wszystkie gry |
-| Panel Wi-Fi | **ZL** | Przeglądaj **wszystkie obsługiwane gry (91)** — Wi-Fi, IPS offline, paczki SD i lokalne |
+| Panel Wi-Fi | **ZL** | Przeglądaj **wszystkie obsługiwane gry i porty** — Wi-Fi, IPS offline, paczki SD, lokalne i `*-nx` |
 | Panel Wi-Fi | **ZR** | Cofnij spolszczenie do Inbox lub przywróć je z karty SD |
 
 **Do instalacji z katalogu wystarczy jedno uruchomienie aplikacji.** Jeśli profil lokalny wymaga odczytu plików konkretnej gry, uruchom ją z przytrzymanym **R**. Łatki IPS i profile lokalne wymagają osobnego potwierdzenia na okładce. Program chroni ręcznie wgrane mody przed nadpisaniem.
 
 ## Pomoc i współpraca
 
-- [Oficjalny język polski](OFFICIAL-PL.md) · [Profile lokalne i IPS](docs/FLiNSGM.md) · [Import własnych łatek](docs/IMPORT-IPS.md) · [Paczki specjalne](SPECIAL-PL.md)
+- [Oficjalny język polski](OFFICIAL-PL.md) · [Profile lokalne i IPS](docs/FLiNSGM.md) · [Import własnych łatek](docs/IMPORT-IPS.md) · [Paczki specjalne](SPECIAL-PL.md) · [Port `nfsmw-nx`](docs/NFSMW-NX.md)
 - [Aktualizacja i odzyskiwanie aplikacji](UPDATE-PL.md) · [Zgłoś problem](https://github.com/TieruYT/NXTranslate/issues)
 - [NX Translate Studio i budowanie ze źródeł](docs/CREATORS-PL.md) · [Zgłoś spolszczenie](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)
 - [Licencja projektu](LICENSE) · [Zasady współpracy](CONTRIBUTING.md)

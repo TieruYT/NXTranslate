@@ -17,6 +17,7 @@ jobs:
       - run: g++ -std=c++20 -Wall -Wextra -Werror -I source tests/update.cpp -lsodium -o /tmp/update && /tmp/update "$(mktemp -d)"
       - run: g++ -std=c++20 -Wall -Wextra -Werror -I source tests/online.cpp -lcurl -lsodium -o /tmp/online && python tests/online.py /tmp/online
       - run: g++ -std=c++20 -Wall -Wextra -Werror -I source tests/queue.cpp -lsodium -o /tmp/q && /tmp/q "$(mktemp -d)"
+      - run: g++ -std=c++20 -Wall -Wextra -Werror -I source tests/nfsmw_pl.cpp -lsodium -o /tmp/nfsmw-pl && /tmp/nfsmw-pl "$(mktemp -d)"
       - run: g++ -std=c++20 -Wall -Wextra -Werror -I source tests/game_build.cpp -lsodium -llz4 -o /tmp/build-id && /tmp/build-id "$(mktemp -d)"
       - run: g++ -std=c++20 -Wall -Wextra -Werror -I source tests/batch.cpp -lsodium -o /tmp/batch && /tmp/batch "$(mktemp -d)"
       - run: g++ -std=c++20 -Wall -Wextra -Werror -I source tests/installer.cpp -lsodium -o /tmp/nxt-installer && python tests/inbox.py /tmp/nxt-installer

@@ -409,18 +409,19 @@ int main(int argc,char** argv){
         assert(std::string(language::find("0100D0E00E51E000","1.0.3")->version)=="1.0.3");
         assert(std::string(language::find("0100D0E00E51E000","2.0.3")->version)=="2.0.3");
         auto rows=allgames::collect({},{},{"0100416004C00000"});
-        assert(rows.size()==91);
+        assert(rows.size()==92);
         assert(rows.front().id=="0100416004C00000"&&rows.front().owned&&rows.front().kind==allgames::Kind::Ips);
-        int ips=0,spec=0,loc=0;
+        int ips=0,spec=0,loc=0,port=0;
         for(const auto& r:rows){
             if(r.kind==allgames::Kind::Ips)ips++;
             else if(r.kind==allgames::Kind::Special)spec++;
             else if(r.kind==allgames::Kind::Local)loc++;
+            else if(r.kind==allgames::Kind::Port)port++;
             if(r.id=="01004AB00A260000")assert(r.version=="1.0.3");
             if(r.id=="010090400D366000")assert(r.version=="1.0.3");
         }
-        assert(ips==53&&spec==18&&loc==20);
-        std::cout<<"Unified all-games directory OK: "<<rows.size()<<" non-WiFi entries (56 IPS profiles)\n";
+        assert(ips==53&&spec==18&&loc==20&&port==1);
+        std::cout<<"Unified all-games directory OK: "<<rows.size()<<" non-WiFi entries (56 IPS profiles, 1 *-nx port)\n";
     }
     std::cout<<"All 56 built-in offline IPS profiles and 19 special profiles OK\n";
     std::cout<<"Unknown targets, isolated trial, undo and compatibility evidence OK\n";

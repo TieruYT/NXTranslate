@@ -111,10 +111,14 @@ LOCAL_EXPERIMENTAL = [
     ("Oddworld: New 'n' Tasty", "01005E700ABB8000", "Unity IL2CPP"),
 ]
 
+PORTS_VERIFIED = [
+    ("Need for Speed: Most Wanted (2005)", "NFSMW-NX", "Xbox 360 / nfsmw-nx", "EA (ukryty PL) • odblokowanie: Tieru", "GlobalMemoryFile.bin (1 B) + ZDIR.BIN + nfsmw.toml • przetestowano na Switchu"),
+]
+
 def main():
     catalog = publish_gh.parse_catalog(ROOT / "assets" / "catalog.snapshot")
     catalog.sort(key=lambda e: e["game"].lower())
-    total_unique = len({e["title_id"] for e in catalog} | set(IPS_NAMES) | {tid for tid, _ in SPECIAL_NAMES} | {r[1] for r in LOCAL_VERIFIED} | {r[1] for r in LOCAL_EXPERIMENTAL})
+    total_unique = len({e["title_id"] for e in catalog} | set(IPS_NAMES) | {tid for tid, _ in SPECIAL_NAMES} | {r[1] for r in LOCAL_VERIFIED} | {r[1] for r in LOCAL_EXPERIMENTAL} | {r[1] for r in PORTS_VERIFIED})
     lines = [
         "# Wszystkie obsługiwane gry w NX Translate",
         "",
@@ -127,6 +131,7 @@ def main():
         f"| **Lokalne paczki specjalne (`desktop/special.py`)** | {len(SPECIAL_NAMES)} wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |",
         f"| **Odblokowanie offline z plików gry (przetestowane)** | {len(LOCAL_VERIFIED)} | Uruchom tę grę z **R** → **NX Translate** → **A → A** |",
         f"| **Odblokowanie offline (eksperymentalne)** | {len(LOCAL_EXPERIMENTAL)} | Uruchom tę grę z **R** → **NX Translate** → **A → A** |",
+        f"| **Porty statycznie rekompilowane (`*-nx`)** | {len(PORTS_VERIFIED)} | W aplikacji: **R → ZL → Filtr: Porty *-nx → A → A** |",
         "| **Baza oficjalnego PL na Switch 1** | 380 ID | Zobacz [OFFICIAL-PL.md](OFFICIAL-PL.md) |",
         "",
         "> **Dodatkowo:** 20 eksperymentalnych profili Unity Probe i 36 profili importu własnych łatek `.ips` znajdziesz w [docs/IMPORT-IPS.md](docs/IMPORT-IPS.md).",
@@ -183,8 +188,18 @@ def main():
 
     lines += [
         "",
+        "## 6. Porty statycznie rekompilowane (`*-nx`, offline)",
+        "",
+        "| Gra | Identyfikator | Wersja | Źródło | Metoda |",
+        "|---|---|---|---|---|",
+    ]
+    for name, tid, ver, auth, note in PORTS_VERIFIED:
+        lines.append(f"| **{name}** | `{tid}` | `{ver}` | {auth} | {note} |")
+
+    lines += [
+        "",
         "---",
-        "Zobacz też: [Katalog na NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Importer ZIP i źródła](https://github.com/TieruYT/NXTranslate-feed/blob/main/IMPORT.md) · [docs/FLiNSGM.md](docs/FLiNSGM.md) · [docs/IMPORT-IPS.md](docs/IMPORT-IPS.md)",
+        "Zobacz też: [Katalog na NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Importer ZIP i źródła](https://github.com/TieruYT/NXTranslate-feed/blob/main/IMPORT.md) · [docs/FLiNSGM.md](docs/FLiNSGM.md) · [docs/IMPORT-IPS.md](docs/IMPORT-IPS.md) · [docs/NFSMW-NX.md](docs/NFSMW-NX.md)",
         "",
     ]
     out = ROOT / "GRY.md"

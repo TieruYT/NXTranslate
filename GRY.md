@@ -1,6 +1,6 @@
 # Wszystkie obsługiwane gry w NX Translate
 
-Jedna zbiorcza lista wszystkich **189 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
+Jedna zbiorcza lista wszystkich **190 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
 
 | Tryb | Liczba | Jak włączyć |
 |---|---:|---|
@@ -9,6 +9,7 @@ Jedna zbiorcza lista wszystkich **189 gier** obsługiwanych obecnie przez **NX T
 | **Lokalne paczki specjalne (`desktop/special.py`)** | 19 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
 | **Odblokowanie offline z plików gry (przetestowane)** | 3 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Odblokowanie offline (eksperymentalne)** | 17 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
+| **Porty statycznie rekompilowane (`*-nx`)** | 1 | W aplikacji: **R → ZL → Filtr: Porty *-nx → A → A** |
 | **Baza oficjalnego PL na Switch 1** | 380 ID | Zobacz [OFFICIAL-PL.md](OFFICIAL-PL.md) |
 
 > **Dodatkowo:** 20 eksperymentalnych profili Unity Probe i 36 profili importu własnych łatek `.ips` znajdziesz w [docs/IMPORT-IPS.md](docs/IMPORT-IPS.md).
@@ -228,5 +229,11 @@ Jedna zbiorcza lista wszystkich **189 gier** obsługiwanych obecnie przez **NX T
 | **Minecraft Dungeons** | `01006C100EC08000` | Unreal PAK |
 | **Oddworld: New 'n' Tasty** | `01005E700ABB8000` | Unity IL2CPP |
 
+## 6. Porty statycznie rekompilowane (`*-nx`, offline)
+
+| Gra | Identyfikator | Wersja | Źródło | Metoda |
+|---|---|---|---|---|
+| **Need for Speed: Most Wanted (2005)** | `NFSMW-NX` | `Xbox 360 / nfsmw-nx` | EA (ukryty PL) • odblokowanie: Tieru | GlobalMemoryFile.bin (1 B) + ZDIR.BIN + nfsmw.toml • przetestowano na Switchu |
+
 ---
-Zobacz też: [Katalog na NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Importer ZIP i źródła](https://github.com/TieruYT/NXTranslate-feed/blob/main/IMPORT.md) · [docs/FLiNSGM.md](docs/FLiNSGM.md) · [docs/IMPORT-IPS.md](docs/IMPORT-IPS.md)
+Zobacz też: [Katalog na NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Importer ZIP i źródła](https://github.com/TieruYT/NXTranslate-feed/blob/main/IMPORT.md) · [docs/FLiNSGM.md](docs/FLiNSGM.md) · [docs/IMPORT-IPS.md](docs/IMPORT-IPS.md) · [docs/NFSMW-NX.md](docs/NFSMW-NX.md)
