@@ -92,5 +92,11 @@ int main(int argc,char** argv){
     assert(activate(path,r,fail)==Result::Storage&&load(path)==current&&load(temp)==image);
     assert(activate(path,r,::rename)==Result::Success);
     assert(load(path)==image&&load(backup(path))==current&&!fs::exists(temp));
+    assert(clearPartial(temp));
+    write(temp,"interrupted");
+    assert(clearPartial(temp)&&!fs::exists(temp)&&load(path)==image);
+    fs::create_directory(temp);
+    write(temp+"/keep","keep");
+    assert(!clearPartial(temp)&&load(temp+"/keep")=="keep");
     std::cout<<"Signature, version, NRO, digest, backup and rollback OK\n";
 }

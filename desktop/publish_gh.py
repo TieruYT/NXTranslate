@@ -70,7 +70,7 @@ def fmt_size(n: int) -> str:
 def index_name(repo, tag):
     # Old clients reject a whole index containing even one unknown asset type.
     if repo.lower() == "tieruyt/nxtranslate-feed" and tag == "feed":
-        return "catalog-v4.nxt"
+        return "catalog-v5.nxt"
     return "catalog.nxt"
 
 
@@ -85,7 +85,7 @@ def render_notes(entries, repo: str, tag: str) -> str:
     authors_sorted = sorted(by_author.items(), key=lambda kv: (-len(kv[1]), kv[0].lower()))
 
     target = index_name(repo, tag)
-    minimum = "0.11.0+" if target == "catalog-v4.nxt" else "0.8+"
+    minimum = "0.18.0+" if target == "catalog-v5.nxt" else "0.8+"
     lines = [
         f"# NX Translate — Katalog Spolszczeń PL (`{tag}`)",
         "",

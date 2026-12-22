@@ -212,12 +212,14 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
             tr("Test tabeli EN / PL • Unity","EN / PL table probe • Unity"):"@masagrator / FLiNSGM",320);
     }else if(auto p=special::find(row.id,row.version);home&&p&&row.manifest.empty()){
         text(895,312,17,muted,tr("Gra   /   wymagana wersja","Game   /   required version"),320);
-        text(895,342,20,white,(row.version.empty()?"—":row.version)+"   /   "+p->version,320);
+        text(895,342,20,white,(row.version.empty()?"—":row.version)+"   /   "+(row.versions.empty()?string(p->version):row.versions),320);
         text(895,387,18,sky,string(p->author)+"   /   "+p->release,320);
         text(895,418,17,white,*p->label?string(p->label):*p->ipsName?"RomFS + IPS":"ZeldaPL + ExeFS",320);
         string hint=row.state==State::LocalManual?tr("Ręczna instalacja. Tylko odczyt.","Manual install. Read only."):
             row.state==State::LocalConflict?tr("Konflikt lub niepełne pliki.","Conflicting or incomplete files."):
             row.state==State::LocalVersion?tr("Wymagana dokładna wersja.","Exact version required."):
+            row.state==State::LocalRecover&&!row.version.empty()&&!row.versions.empty()&&row.version!=row.versions?
+                tr("Inna wersja gry. Cofnij paczkę.","Game version changed. Undo pack."):
             row.state==State::LocalRecover?tr("Cofnij przed startem gry.","Roll back before playing."):
             row.state==State::LocalActive?tr("Cofanie zachowa paczkę na SD.","Undo keeps the package on SD."):
             row.state==State::LocalReady&&row.id==special::Noire?tr("A   Sprawdź i zainstaluj","A   Verify and install"):

@@ -7,7 +7,7 @@
 namespace updater {
 using std::string;
 using batch::State;
-constexpr char Current[]="0.20.3";
+constexpr char Current[]="0.20.4";
 static_assert(std::string_view(Current)==nxver::Current,"Keep version.hpp and update.hpp aligned");
 constexpr char PublicKey[]="1585ef12dcdc57d3e8b42015a86dc84912e93f8f7106d09edb6935ae3bc2b500";
 constexpr char Releases[]="https://github.com/TieruYT/NXTranslate/releases";
@@ -120,6 +120,12 @@ State check(Release& release,Report report){
     if(state!=State::Ready)return state;
     return decode(raw,cfg.key,release)?State::Ready:State::Invalid;
 }
+// A power loss during an earlier download leaves our own partial file behind.
+inline bool clearPartial(const string& temp){
+    if(installer::missing(temp))return true;
+    struct stat st{};
+    return !installer::info(temp,st)&&S_ISREG(st.st_mode)&&!unlink(temp.c_str());
+}
 template<class Report>
 State download(const string& path,const Release& release,Report progress){
     if(!validPath(path)||versionCode(release.version)<=versionCode(Current)||
@@ -128,7 +134,7 @@ State download(const string& path,const Release& release,Report progress){
     feed::Config cfg;
     if(!feed::configure(string(Releases)+"/download/v"+release.version,PublicKey,"romfs:/cacert.pem",cfg))
         return State::Invalid;
-    if(!installer::missing(temp))return State::Storage;
+    if(!clearPartial(temp))return State::Storage;
     int fd=open(temp.c_str(),O_WRONLY|O_CREAT|O_EXCL,0600);
     if(fd<0)return State::Storage;
     feed::Transfer transfer;

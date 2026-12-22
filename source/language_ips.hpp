@@ -36,6 +36,12 @@ inline bool owned(const string& dir,const Profile& p){
         return name=="owner.nxt";
     });
 }
+// Profiles for different versions of one game share a live folder. After a game
+// update the patch on SD still belongs to the old profile, which must undo it.
+inline const Profile* resolve(const string& sd,const string& id,const string& version){
+    for(auto& p:profiles)if(id==p.id&&owned(live(sd,p),p))return &p;
+    return find(id,version);
+}
 inline State inspect(const string& sd,const Profile& p,const string& version){
     auto root=wonder::root(sd),dest=live(sd,p);
     for(auto& dir:{sd+"/atmosphere",root})

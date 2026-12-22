@@ -2,5 +2,5 @@
 #include <string_view>
 
 namespace nxver {
-inline constexpr char Current[] = "0.20.3";
+inline constexpr char Current[] = "0.20.4";
 }

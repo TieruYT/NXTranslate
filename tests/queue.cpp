@@ -408,6 +408,72 @@ int main(int argc,char** argv){
         assert(std::string(language::find("010044500C182000","1.2.19")->version)=="1.2.19");
         assert(std::string(language::find("0100D0E00E51E000","1.0.3")->version)=="1.0.3");
         assert(std::string(language::find("0100D0E00E51E000","2.0.3")->version)=="2.0.3");
+        // A game update must leave the old patch undoable and the new one installable.
+        auto embedded=[](const language::File& f,string& out){
+            out.assign(reinterpret_cast<const char*>(f.embedded),f.size);
+            return true;
+        };
+        int updates=0;
+        for(auto& a:language::profiles)for(auto& b:language::profiles){
+            if(&a==&b||std::string(a.id)!=b.id)continue;
+            auto now=[&]{return language::resolve("sdmc:",a.id,b.version);};
+            assert(now()==&b);
+            assert(language::change("sdmc:",a,a.version,State::WonderPatch,true,embedded));
+            assert(now()==&a&&language::inspect("sdmc:",*now(),b.version)==State::WonderOld);
+            assert(language::change("sdmc:",*now(),b.version,State::WonderOld,true,embedded));
+            assert(now()==&b&&language::inspect("sdmc:",*now(),b.version)==State::WonderPatch);
+            assert(language::change("sdmc:",*now(),b.version,State::WonderPatch,true,embedded));
+            assert(now()==&b&&language::inspect("sdmc:",*now(),b.version)==State::WonderManaged);
+            assert(language::change("sdmc:",*now(),b.version,State::WonderManaged,true,embedded));
+            ++updates;
+        }
+        assert(updates==8);
+        {
+            const string zelda="0100F2C0115B6000";
+            auto older=special::find(zelda,"1.4.2"),newer=special::find(zelda,"1.4.3");
+            special::Paths x("sdmc:",*older);
+            auto progress=[](uint64_t){return true;};
+            auto write=[](const string& path,const string& data){std::ofstream(path,std::ios::binary)<<data;};
+            auto pick=[&]{return special::resolve("sdmc:",zelda,"1.4.3");};
+            assert(pick()==newer&&special::resolve("sdmc:",zelda,"1.4.2")==older);
+            std::filesystem::create_directories(x.data);
+            write(x.data+"/nx-owner.txt",zelda+" "+older->dataHash+"\n");
+            assert(pick()==older);
+            std::filesystem::create_directories(std::filesystem::path(x.live).parent_path());
+            std::filesystem::rename(x.data,x.live);
+            assert(pick()==older);
+            std::filesystem::remove(x.live+"/nx-owner.txt");
+            write(x.live+"/manual","keep");
+            assert(pick()==newer);
+            std::filesystem::remove_all(x.live);
+            // Same rules with a small stand-in, since the real pack is not in Git.
+            auto pack=*older;
+            const string digest=batch::hash(batch::hash("pack")+"  a.bin\n");
+            pack.files=1;pack.bytes=4;pack.dataHash=digest.c_str();
+            auto state=[&](const string& version){return special::Check{pack,progress}.inspect(x,version,true);};
+            std::filesystem::create_directories(x.data);
+            write(x.data+"/a.bin","pack");
+            write(x.data+"/nx-owner.txt",zelda+" "+digest+"\n");
+            assert(state("1.4.2")==State::LocalReady);
+            assert(special::change(x,pack,"1.4.2",true,State::LocalReady,progress));
+            assert(state("1.4.2")==State::LocalActive&&state("1.4.3")==State::LocalRecover);
+            // An unknown version is not proof of a mismatch, any other one is for ExeFS.
+            assert(state("")==State::LocalActive&&state("9.9.9")==State::LocalRecover);
+            assert((special::Check{pack,progress}.inspect(x,"9.9.9",false)==State::LocalActive));
+            pack.label="RomFS";
+            assert(state("9.9.9")==State::LocalActive&&state("1.4.3")==State::LocalRecover);
+            pack.label=older->label;
+            assert(special::change(x,pack,"1.4.3",true,State::LocalRecover,progress));
+            assert(state("1.4.3")==State::LocalVersion&&state("1.4.2")==State::LocalReady);
+            assert(!std::filesystem::exists(x.live)&&std::filesystem::exists(x.data+"/a.bin"));
+            std::filesystem::remove_all(x.box);
+        }
+        for(auto id:{"01007BB017812000","0100ABD01785C000","010060801843A000","0100207007EB2000","01007A2027548000"}){
+            auto p=special::find(id);
+            assert(special::outdated(*p,"9.9.9")&&!special::outdated(*p,p->version)&&!special::outdated(*p,""));
+        }
+        assert(!special::outdated(*special::find("0100E65002BB8000"),"9.9.9"));
+        std::cout<<"Game update with two IPS or special profiles: undo and reinstall OK\n";
         auto rows=allgames::collect({},{},{"0100416004C00000"});
         assert(rows.size()==92);
         assert(rows.front().id=="0100416004C00000"&&rows.front().owned&&rows.front().kind==allgames::Kind::Ips);

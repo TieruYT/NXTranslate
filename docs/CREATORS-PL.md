@@ -13,8 +13,8 @@ Każde spolszczenie w katalogu zachowuje **pełne oznaczenie autora, wersji wyda
    - **Numer wydania spolszczenia** (np. `v1.2`),
    - **Link do paczki ZIP** o strukturze `atmosphere/contents/<TitleID>/romfs/...` (obecnie automatyczny instalator obsługuje wyłącznie pliki w `romfs/`),
    - **Potwierdzenie zgody** na udostępnienie paczki w katalogu NX Translate.
-4. Po zweryfikowaniu paczki opiekun katalogu generuje nowy podpisany `catalog-v4.nxt` oraz plik `<sha256>.nxt` i wrzuca zmienioną paczkę oraz indeks na Release `feed`.
-5. Gracze z NX Translate 0.9.6 i zgodną instalacją zarządzaną przez aplikację zobaczą aktualizację pod **`[ X ] Aktualizuj wszystkie`** i zaktualizują jednym kliknięciem.
+4. Po zweryfikowaniu paczki opiekun katalogu generuje nowy podpisany `catalog-v5.nxt` oraz plik `<sha256>.nxt` i wrzuca zmienioną paczkę oraz indeks na Release `feed`.
+5. Gracze z NX Translate 0.18.0 lub nowszym i zgodną instalacją zarządzaną przez aplikację zobaczą aktualizację pod **`[ X ] Aktualizuj wszystkie`** i zaktualizują jednym kliknięciem.
 
 ### Narzędzia dla twórców (skanowanie + NX Translate Studio na PC)
 - **Wyciąganie plików tekstowych ze Switcha:** uruchom wybraną grę z przytrzymanym **`R`**, na ekranie okładek otwórz **X** (lista i narzędzia) i wybierz **`A`** (skan `RomFS` gry startowej) lub **`X`** (skan istniejącego moda na SD). Na ekranie wyników **`X`** kopiuje znalezione pliki na kartę SD (`switch/NXTranslate/exports/` lub `mods/`), a **`ZR`** przesyła je bezpośrednio po Wi-Fi do **NX Translate Studio** na PC (parowanie 6-cyfrowym kodem na ekranie, szyfrowane `libsodium crypto_kx` + `SecretBox`).
@@ -35,9 +35,9 @@ python desktop/feed.py Katalog-PL.json .\feed prywatny.seed
 python desktop/publish_gh.py .\feed TieruYT/NXTranslate-feed --tag feed --write-catalog-md ..\NXTranslate-feed\KATALOG.md
 ```
 
-Oficjalny katalog dla 0.11.0 ma nazwę `catalog-v4.nxt`. Pliki `catalog-v3.nxt`, `catalog-v2.nxt` i `catalog.nxt` oraz ich paczki pozostają dostępne dla starszych wersji. Lokalny serwer nadal używa `catalog.nxt`.
+Oficjalny katalog od wersji 0.18.0 ma nazwę `catalog-v5.nxt`. Pliki `catalog-v4.nxt`, `catalog-v3.nxt`, `catalog-v2.nxt` i `catalog.nxt` oraz ich paczki pozostają dostępne dla starszych wersji. Lokalny serwer nadal używa `catalog.nxt`.
 
-Skrypt `desktop/publish_gh.py` pomija już wgrane paczki, wysyła równolegle nowe pliki `.nxt`, na samym końcu podmienia `catalog-v4.nxt` i automatycznie generuje czytelną tabelę gier i autorów w opisie Release'u.
+Skrypt `desktop/publish_gh.py` pomija już wgrane paczki, wysyła równolegle nowe pliki `.nxt`, na samym końcu podmienia `catalog-v5.nxt` i automatycznie generuje czytelną tabelę gier i autorów w opisie Release'u.
 
 ---
 

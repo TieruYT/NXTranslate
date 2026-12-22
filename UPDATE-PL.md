@@ -49,7 +49,7 @@ Po pobraniu podpisanego katalogu program sprawdza istniejące mody w `atmosphere
 
 Przy aktualizacji program zapisuje plik tymczasowy obok uruchomionego NRO, sprawdza sumę SHA-256, tytuł i wersję NACP. Zachowuje dotychczasowy plik z dopiskiem `.<poprzednia wersja>.bak`. Jeżeli drugi krok zmiany nazwy się nie powiedzie, próbuje od razu przywrócić kopię.
 
-Po utracie zasilania pomiędzy zmianami nazw może być potrzebne ręczne odzyskanie. Jeżeli brakuje `NXTranslate.nro`, przywróć mu nazwę z pliku np. `NXTranslate.nro.0.9.0.bak`. Zachowaj istniejące kopie do chwili sprawdzenia działania. Jeśli po przerwanym pobieraniu pozostał plik `.partial`, przenieś go poza katalog programu przed ponowną próbą.
+Po utracie zasilania pomiędzy zmianami nazw może być potrzebne ręczne odzyskanie. Jeżeli brakuje `NXTranslate.nro`, przywróć mu nazwę z pliku np. `NXTranslate.nro.0.9.0.bak`. Zachowaj istniejące kopie do chwili sprawdzenia działania. Od wersji 0.20.4 program sam usuwa plik `.partial` po przerwanym pobieraniu. W starszych wersjach usuń go ręcznie przed ponowną próbą.
 
 ## Publikacja aktualizacji przez opiekuna
 

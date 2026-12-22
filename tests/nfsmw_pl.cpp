@@ -130,6 +130,65 @@ int main(int argc, char** argv) {
     assert(nfsmw::revert(root.string(), err));
     assert(fs::exists(root / "switch/nfsmw-nx/game_root/Global/GlobalMemoryFile.bin"));
 
-    std::cout << "nfsmw_pl unit tests OK (detect, 1-byte GMF patch, ZDIR swap, TOML, idempotency, revert, safety)\n";
+    fs::remove(root / "switch/nfsmw-nx/game_root/Global/GlobalMemoryFile.bin");
+
+    // 7. Port files replaced after enable: the new files win over older backups
+    const fs::path toml = root / "switch/nfsmw-nx/nfsmw.toml", loose = root / "switch/nfsmw-nx/game_root/Global/GlobalMemoryFile.bin";
+    auto text = [&] { auto d = readFile(toml); return std::string(d.begin(), d.end()); };
+    auto setText = [&](const std::string& s) { writeFile(toml, {s.begin(), s.end()}); };
+    assert(nfsmw::enable(root.string(), err));
+    auto zdirNext = zdir;
+    putZ(1, nfsmw::kHashGmf, 0, 3, 2, uint32_t(gmf.size()), 0x87654321u);
+    zdirNext.swap(zdir);
+    // zdir is the first original again, zdirNext the updated port with its GMF one sector later
+    auto gmfNext = gmf;
+    gmfNext[120] = 0x5A;
+    std::vector<unsigned char> zz0Next(3 * 2048 + gmfNext.size(), 0xBB);
+    std::copy(gmfNext.begin(), gmfNext.end(), zz0Next.begin() + 3 * 2048);
+    writeFile(nfs / "ZDIR.BIN", zdirNext);
+    writeFile(nfs / "ZZDATA0.BIN", zz0Next);
+    assert(nfsmw::inspect(root.string()) == nfsmw::Status::Ready);
+    assert(nfsmw::revert(root.string(), err) && readFile(nfs / "ZDIR.BIN") == zdirNext);
+    assert(nfsmw::enable(root.string(), err) && nfsmw::inspect(root.string()) == nfsmw::Status::Enabled);
+    assert(nfsmw::rd32(&readFile(nfs / "ZDIR.BIN")[24 + 20]) == 0x87654321u);
+    assert(readFile(nfs / "ZDIR.BIN.bak") == zdirNext && readFile(nfs / "ZDIR.BIN.bak.old") == zdir);
+    assert(readFile(loose)[120] == 0x5A);
+    assert(nfsmw::enable(root.string(), err) && readFile(nfs / "ZDIR.BIN.bak") == zdirNext);
+    assert(nfsmw::revert(root.string(), err) && readFile(nfs / "ZDIR.BIN") == zdirNext && !fs::exists(loose));
+
+    // 8. nfsmw.toml: sections, comments, later user edits and a value set by the user
+    const std::string sections = "vsync = true\n[input]\nxbox = false\n# user_language = 1\n";
+    setText(sections);
+    assert(nfsmw::enable(root.string(), err));
+    assert(text().find("\nuser_language = 11\n") < text().find("[input]"));
+    assert(nfsmw::revert(root.string(), err) && text() == sections);
+    for (const std::string& original : {sections, tomlOrig}) {
+        setText(original);
+        assert(nfsmw::enable(root.string(), err));
+        setText(text() + "mychange = 1\n");
+        assert(nfsmw::revert(root.string(), err));
+        assert(text().starts_with(original) && text().ends_with("mychange = 1\n"));
+        assert(!nfsmw::hasLanguage(text()) && text().find("NX Translate") == std::string::npos);
+        assert(!fs::exists(toml.string() + ".bak"));
+    }
+    // Rewritten by the game without comments: only our value goes away
+    setText(tomlOrig);
+    assert(nfsmw::enable(root.string(), err));
+    setText("user_language = 11\nfullscreen = true\n");
+    assert(nfsmw::revert(root.string(), err) && text() == "fullscreen = true\n");
+    setText(tomlOrig);
+    assert(nfsmw::enable(root.string(), err));
+    setText("user_language = 3\n");
+    assert(nfsmw::revert(root.string(), err) && text() == "user_language = 3\n");
+    // Installed by an older release, which appended the key after the last section
+    setText("[input]\nxbox = false\n\n# --- Language (added by NX Translate) ---\n# 11 = Polish (XC_LANGUAGE_POLISH on Xbox 360)\nuser_language = 11\n");
+    writeFile(toml.string() + ".bak", {'[', 'i', 'n', 'p', 'u', 't', ']', '\n', 'x', 'b', 'o', 'x', ' ', '=', ' ', 'f', 'a', 'l', 's', 'e', '\n'});
+    assert(nfsmw::revert(root.string(), err) && text() == "[input]\nxbox = false\n");
+    // A language chosen by the user is left alone in both directions
+    setText("user_language=1\n");
+    assert(nfsmw::enable(root.string(), err) && text() == "user_language=1\n");
+    assert(nfsmw::revert(root.string(), err) && text() == "user_language=1\n");
+
+    std::cout << "nfsmw_pl unit tests OK (detect, 1-byte GMF patch, ZDIR swap, TOML, idempotency, revert, safety, replaced files, user edits)\n";
     return 0;
 }

@@ -166,6 +166,23 @@ struct Paths {
         return true;
     }
 };
+// Packs for different versions of one game share the live and box folders.
+// Prefer the pack recorded on SD, so it can still be undone after a game update.
+inline const Profile* resolve(const string& sd,const string& id,const string& version){
+    auto p=find(id,version);
+    if(!p)return nullptr;
+    Paths x(sd,*p);
+    auto dir=installer::available(x.live)?x.data:x.live;
+    for(auto& q:profiles)
+        if(id==q.id&&wonder::matches(dir+"/nx-owner.txt",id+" "+q.dataHash+"\n"))return &q;
+    return p;
+}
+// ExeFS code only fits the game version it was made for and may crash another.
+// Other packs are outdated once the installed game version has its own pack.
+inline bool outdated(const Profile& p,const string& version){
+    if(version.empty()||version==p.version)return false;
+    return isLoader(p)||version==find(p.id,version)->version;
+}
 enum class Kind { Bad, Owned, Manual };
 struct Check {
     const Profile& p;
@@ -297,7 +314,7 @@ struct Check {
                 if(!hasIps&&tree(x.patch,true)==Kind::Owned)missingPart=true;
                 else if(!hasIps||!installer::missing(x.patch)||tree(x.ips,true)!=Kind::Owned)return State::LocalConflict;
             }
-            return missingPart?State::LocalRecover:State::LocalActive;
+            return missingPart||(installed&&outdated(p,version))?State::LocalRecover:State::LocalActive;
         }
         if(hasIps||!other.empty()||anyExtraLive)return State::LocalConflict;
         if(!installed)return State::Absent;

@@ -319,8 +319,8 @@ inline void allGamesMenu(const Online& source,const std::set<string>& owned){
                                              tr("Cofnąć język polski w NFSMW-NX?","Revert Polish in NFSMW-NX?"));
                 text(48,220,21,white,enabling?tr("Tworzy kopie .bak, podmienia wpis ENGLISH.BIN → POLISH.BIN w ZDIR.BIN",
                                                  "Creates .bak backups, points ENGLISH.BIN → POLISH.BIN in ZDIR.BIN"):
-                                              tr("Przywraca oryginalne ZDIR.BIN.bak i nfsmw.toml.bak",
-                                                 "Restores original ZDIR.BIN.bak and nfsmw.toml.bak"));
+                                              tr("Przywraca ZDIR.BIN z kopii i cofa wpis języka w nfsmw.toml",
+                                                 "Restores ZDIR.BIN from backup, reverts the language entry in nfsmw.toml"));
                 text(48,260,21,white,enabling?tr("oraz zapisuje Global/GlobalMemoryFile.bin (1 bajt; ZZDATA0.BIN bez zmian).",
                                                  "and writes Global/GlobalMemoryFile.bin (1 byte; ZZDATA0.BIN untouched)."):
                                               tr("oraz usuwa nadpisujący Global/GlobalMemoryFile.bin.",

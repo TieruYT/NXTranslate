@@ -11,7 +11,7 @@ inline void loadHomeCatalog(){
 }
 
 inline void changeLanguage(const Item& row){
-    auto profile=language::find(row.id,row.version);
+    auto profile=language::resolve("sdmc:",row.id,row.version);
     bool undo=row.state==State::WonderManaged||row.state==State::WonderOld;
     auto patch=profile?nullptr:undo?wonder::active("sdmc:"):wonder::select(row.version);
     if(profile?language::inspect("sdmc:",*profile,row.version)!=row.state:
@@ -103,7 +103,7 @@ inline special::Progress localProgress(const Item& row){
 }
 
 inline bool changeSpecial(const Item& row){
-    auto p=special::find(row.id,row.version);
+    auto p=special::resolve("sdmc:",row.id,row.version);
     if(!p)return false;
     bool install=row.state==State::LocalReady;
     {
@@ -429,7 +429,7 @@ struct Library {
             bool known=R_SUCCEEDED(nsStatus)&&R_SUCCEEDED(nsIsAnyApplicationEntityInstalled(g.id,&present));
             presence[id]=!known?plan::Presence::Unknown:present?plan::Presence::Installed:plan::Presence::Missing;
             auto it=homeCatalog.find(id);
-            if(auto p=special::find(id,g.version)){
+            if(auto p=special::resolve("sdmc:",id,g.version)){
                 Item row;
                 row.id=id;row.game=g.name;row.version=g.version;
                 row.author=p->author;row.release=p->release;row.versions=p->version;row.bytes=special::totalBytes(*p);
@@ -463,7 +463,7 @@ struct Library {
                     row.state=file.state;
                     row.zip=file.key;
                 }
-                if(auto profile=language::find(id,row.version);profile&&row.state!=State::ImportActive&&row.state!=State::ImportOld){
+                if(auto profile=language::resolve("sdmc:",id,row.version);profile&&row.state!=State::ImportActive&&row.state!=State::ImportOld){
                     auto ips=language::inspect("sdmc:",*profile,row.version);
                     if((row.state!=State::PackDetected&&ips!=State::WonderVersion)||
                        row.state==State::NoCatalog||row.state==State::Unchecked||

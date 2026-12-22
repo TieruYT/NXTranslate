@@ -147,7 +147,8 @@ inline bool build(const Info& a,const Texts& texts,string& out){
     return true;
 }
 inline bool patch(const Profile& p,const string& path,string& out){
-    std::unique_ptr<FILE,decltype(&fclose)> f(fopen(path.c_str(),"rb"),fclose);
+    struct Close{void operator()(FILE* fp)const{fclose(fp);}};
+    std::unique_ptr<FILE,Close> f(fopen(path.c_str(),"rb"));
     string bytes;
     Info a;
     if(!f||!index(f.get(),a,bytes))return false;

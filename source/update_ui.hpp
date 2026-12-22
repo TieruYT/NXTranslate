@@ -64,8 +64,8 @@ inline bool checkApplication(FeedAssets& assets){
         if(state==State::Invalid)note=tr("Sprawdź ścieżkę NRO w /switch/ i istniejące kopie .bak.",
                                         "Check the NRO path under /switch/ and existing .bak files.");
         else if(state==State::Cancelled)note=tr("Anulowano aktualizację.","Update cancelled.");
-        else note=tr("Błąd pobierania. Sprawdź Wi-Fi, kartę SD i plik .partial.",
-                     "Download failed. Check Wi-Fi, SD and the .partial file.");
+        else note=tr("Błąd pobierania. Sprawdź Wi-Fi i kartę SD.",
+                     "Download failed. Check Wi-Fi and the SD card.");
         return false;
     }
     // libnx holds a handle on the running NRO until the self mount is closed.

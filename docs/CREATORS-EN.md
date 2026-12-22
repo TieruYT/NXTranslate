@@ -7,7 +7,7 @@ Every package keeps **full author attribution, release label, and a direct link 
 1. Check your current listing in **[KATALOG.md](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md)** (entries missing an exact game version are marked `⚠️ brak wersji`).
 2. Open the **[Author Submission Form (Issues)](https://github.com/TieruYT/NXTranslate-feed/issues/new/choose)** and pick **Zgłoszenie / aktualizacja spolszczenia PL**.
 3. Provide the game title, 16-char **`Title ID`**, verified **game version(s)**, **release version**, a link to the `romfs`-structured ZIP (`atmosphere/contents/<TitleID>/romfs/...`), and distribution consent.
-4. Once reviewed, the feed maintainer signs a new `catalog-v4.nxt` and uploads the new index and the changed package to the `feed` release — players immediately see it under **`[ X ] Update all`** for compatible managed installations in NX Translate `0.11.0+`.
+4. Once reviewed, the feed maintainer signs a new `catalog-v5.nxt` and uploads the new index and the changed package to the `feed` release — players immediately see it under **`[ X ] Update all`** for compatible managed installations in NX Translate `0.18.0+`.
 
 ### Creator Tools (Switch Scanner + PC Studio)
 - Hold **`R`** when launching the target game, open the list with **X** on the home screen, then press **`A`** (host `RomFS`) or **`X`** (existing SD mod) to scan candidate text/font archives. Export to SD (**`X`**) or send directly over LAN Wi-Fi (**`ZR`**) to **NX Translate Studio** (`desktop/studio.py`) using visual 6-digit pairing (`libsodium crypto_kx` + `SecretBox`).
@@ -27,7 +27,7 @@ python desktop/feed.py Katalog-PL.json .\feed private.seed
 python desktop/publish_gh.py .\feed TieruYT/NXTranslate-feed --tag feed --write-catalog-md ..\NXTranslate-feed\KATALOG.md
 ```
 
-The official feed uses `catalog-v4.nxt` starting with 0.11.0. Keep `catalog-v3.nxt`, `catalog-v2.nxt`, `catalog.nxt` and their packages available for older clients. LAN servers still use `catalog.nxt`.
+The official feed uses `catalog-v5.nxt` starting with 0.18.0. Keep `catalog-v4.nxt`, `catalog-v3.nxt`, `catalog-v2.nxt`, `catalog.nxt` and their packages available for older clients. LAN servers still use `catalog.nxt`.
 
 ---
 
