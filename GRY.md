@@ -144,7 +144,7 @@ Jedna zbiorcza lista wszystkich **190 gier** obsługiwanych obecnie przez **NX T
 | **LIMBO** | `01009C8009026000` | `1.0.0` | @masagrator | Wbudowany IPS offline |
 | **Mages of Mystralia** | `0100549008C9C000` | `1.0.1` | @masagrator / PLSwitchPatches | Wbudowany IPS offline |
 | **My Fantastic Ranch** | `0100ED9018B9E000` | `1.0.0` | @masagrator | Wbudowany IPS offline |
-| **Need for Speed Hot Pursuit Remastered** | `010029B0118E8000` | `1.0.3` | @masagrator | Wbudowany IPS offline |
+| **Need for Speed Hot Pursuit Remastered** | `010029B0118E8000` | `1.0.3` | @masagrator | Wbudowany IPS offline • przetestowano na Switchu |
 | **Oddworld: Soulstorm** | `0100D210177C6000` | `1.1.3` | @masagrator | Wbudowany IPS offline |
 | **Othercide** | `0100E5900F49A000` | `1.3.0.5` | @masagrator | Wbudowany IPS offline |
 | **Outlast** | `01008D4007A1E000` | `v65536` | @masagrator | Wbudowany IPS offline |

@@ -41,9 +41,28 @@ inline int priority(State state){
     default:return 4;
     }
 }
-inline void orderLibrary(List& rows){
-    std::stable_sort(rows.begin(),rows.end(),[](const auto& a,const auto& b){
-        int pa=priority(a.state),pb=priority(b.state);
+// Position on the list: translations that can be enabled now come first and
+// official Polish comes last. With all=false the titles without a PL entry go
+// to the very end instead, because the PL view shows only the rows before them.
+inline int order(const Item& row,bool all=true){
+    switch(row.state){
+    case State::Ready:case State::LocalReady:case State::ImportReady:case State::ConfigReady:
+    case State::WonderPatch:return 0;
+    case State::LocalMissing:{
+        auto p=special::find(row.id,row.version);
+        return p&&special::hasWifi(*p)?0:2;
+    }
+    case State::Update:case State::LocalRecover:case State::WonderOld:case State::ImportOld:case State::Inbox:return 1;
+    case State::Absent:case State::OfficialCheck:return 4;
+    case State::Official:return all?7:5;
+    default:break;
+    }
+    int group=priority(row.state);
+    return group==5?6:group==3?3:2;
+}
+inline void orderLibrary(List& rows,bool all=true){
+    std::stable_sort(rows.begin(),rows.end(),[all](const auto& a,const auto& b){
+        int pa=order(a,all),pb=order(b,all);
         if(pa!=pb)return pa<pb;
         return std::lexicographical_compare(a.game.begin(),a.game.end(),b.game.begin(),b.game.end(),
             [](unsigned char l,unsigned char r){return std::tolower(l)<std::tolower(r);});
@@ -237,7 +256,8 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
             row.state!=State::PackUnknown&&row.state!=State::PackAvailable)){
             bool verified=row.id=="0100DBF01000A000"||row.id=="0100416004C00000";
             bool embedded=profile&&language::offline(*profile);
-            text(895,390,17,verified?mint:sky,verified?tr("Przetestowano na Switchu • offline","Verified on Switch • offline"):
+            bool tested=verified||row.id=="010029B0118E8000";
+            text(895,390,17,tested?mint:sky,tested?tr("Przetestowano na Switchu • offline","Verified on Switch • offline"):
                  tr("Polski w grze • IPS @masagrator","Built-in PL • IPS by @masagrator"),320);
             text(895,424,17,white,profile?tr("Gra ","Game ")+profile->version:tr("Gra 1.1.0, 1.2.0 lub 1.2.1","Game 1.1.0, 1.2.0 or 1.2.1"),320);
             string hint=row.state==State::WonderVersion?tr("Brak łatki dla tej wersji.","No patch for this version."):

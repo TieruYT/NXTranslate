@@ -186,7 +186,40 @@ int main(int argc,char** argv){
     rows[7].state=rows[8].state=rows[9].state=batch::State::External;
     queueui::orderLibrary(rows);
     assert(rows[0].state==batch::State::Ready&&rows[1].state==batch::State::Update);
-    assert(rows[6].state==batch::State::Version&&rows[7].state==batch::State::NoCatalog);
+    assert(rows[2].state==batch::State::Version&&rows[6].state==batch::State::External&&
+           rows[7].state==batch::State::NoCatalog);
+    {
+        // Translations available now lead the list, official Polish closes it.
+        using batch::State;
+        auto make=[](const char* id,const char* game,const char* version,State state){
+            batch::Item r;r.id=id;r.game=game;r.version=version;r.state=state;return r;
+        };
+        const queueui::List library={
+            make("0100E0A01DD20000","Beyond Good & Evil","1.0.1",State::Official),
+            make("0100DF200B24C000","Assault Android Cactus","1.0.2",State::NoCatalog),
+            make("0100A760232D2000","LEGO Party!","1.4.3",State::OfficialCheck),
+            make("0100DBF01000A000","Burnout Paradise","1.0.0",State::ImportActive),
+            make("01001B300B9BE000","Diablo III","2.7.6",State::PackDetected),
+            make("010030B00C316000","Planescape","1.0.4",State::PackAvailable),
+            make("01006F8002326000","Animal Crossing","3.0.1",State::Update),
+            make("010029B0118E8000","Need for Speed Hot Pursuit","1.0.3",State::WonderPatch),
+            make("010007B010FCC000","Sniper Elite 4","1.0.3",State::LocalMissing),
+            make("0100AB001A960000","Gothic II","1.0.3",State::Official)};
+        auto names=[](const queueui::List& list){string out;for(auto& r:list)out+=r.game+"|";return out;};
+        const string known="Need for Speed Hot Pursuit|Sniper Elite 4|Animal Crossing|Planescape|"
+            "Burnout Paradise|Diablo III|LEGO Party!|";
+        auto list=library;
+        queueui::orderLibrary(list);
+        assert(names(list)==known+"Assault Android Cactus|Beyond Good & Evil|Gothic II|");
+        // The PL view cuts the list at the first title without a PL entry.
+        queueui::orderLibrary(list,false);
+        assert(names(list)==known+"Beyond Good & Evil|Gothic II|Assault Android Cactus|");
+        for(int i=0;i<=int(State::Transfer);++i){
+            auto r=make("0100000000001000","Any","1.0",State(i));
+            assert((queueui::order(r,false)==6)==(queueui::priority(r.state)==5)&&queueui::order(r,false)<=6);
+            assert(r.state==State::Official||queueui::order(r)<7);
+        }
+    }
     queueui::Art art;
     // Use distinct mock IDs for entries added by resize.
     for(size_t i=0;i<rows.size();i++)rows[i].id="0100000000"+std::to_string(100+i)+"000";

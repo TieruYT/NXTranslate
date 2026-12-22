@@ -391,10 +391,17 @@ struct Library {
 
     int limit()const{return filtered?matches:int(rows.size());}
     string selected()const{return rows.empty()?string():rows[cursor].id;}
-    void focus(const string& id){
+    void locate(const string& id){
         auto it=std::find_if(rows.begin(),rows.end(),[&](const Item& row){return row.id==id;});
         cursor=it==rows.end()?0:int(it-rows.begin());
-        if(cursor>=limit())filtered=false;
+    }
+    // Takes a copy: callers pass the id of a row that sorting may move.
+    void focus(const string id){
+        locate(id);
+        if(cursor<limit())return;
+        filtered=false;
+        orderLibrary(rows);
+        locate(id);
     }
     void rebuild(){
         auto previous=selected();
@@ -488,6 +495,7 @@ struct Library {
             if(row.state==State::Ready||row.state==State::LocalReady)ready++;
         }
         if(!matches||matches==int(rows.size()))filtered=false;
+        if(filtered)orderLibrary(rows,false);
         focus(previous);
         if(rows.empty())visible=false;
     }
@@ -534,7 +542,10 @@ struct Library {
         if(k&HidNpadButton_ZR)cursor+=PageSize;
         if(k&HidNpadButton_ZL)cursor-=PageSize;
         if((k&HidNpadButton_Y)&&matches&&matches<int(rows.size())){
+            const auto id=selected();
             filtered=!filtered;
+            orderLibrary(rows,!filtered);
+            locate(id);
             if(cursor>=limit())cursor=0;
         }
         cursor=std::clamp(cursor,0,limit()-1);
