@@ -9,6 +9,13 @@ void manageTranslation(){
     const string id=hexid(game.id),inbox=string(Home)+"/inbox/"+id;
     const bool undo=exists(content(game.id)+"nxt.txt");
     const string current="sdmc:/atmosphere/contents/"+id;
+    installer::Package pack;
+    const bool ready=installer::parse(undo?current:inbox,id,pack);
+    bool stored=false;
+    if(!undo&&ready&&!installer::available(current)){
+        stored=queueui::moveOldMod(id,game.name,false,note);
+        if(!stored)return;
+    }
     if(!undo&&!installer::available(current)){
         reports::error("installer.occupied","",id,game.version);
         note=tr("Folder gry w contents już istnieje. Pozostawiono go bez zmian.",
@@ -19,8 +26,10 @@ void manageTranslation(){
         note=tr("Przenieś nową paczkę z inbox na PC, aby zrobić miejsce na poprzednią.",
                 "Move the incoming folder to your PC first to make space for the installed package.");return;
     }
-    installer::Package pack;
-    if(!installer::parse(undo?current:inbox,id,pack)){
+    // Not right after storing: the free folder is meant for the translation.
+    if(!undo&&!stored&&installer::storedLast("sdmc:",id)&&
+       (queueui::offerStoredMod(id,game.name,note)||quit||!ready))return;
+    if(!ready){
         reports::error("installer.manifest","",id,game.version);
         note=tr("Brak poprawnej paczki. Skopiuj folder ID do switch/NXTranslate/inbox/.",
                 "Missing or invalid package. Copy the ID folder into switch/NXTranslate/inbox/.");return;
@@ -77,6 +86,7 @@ void manageTranslation(){
         note=undo?tr("Wycofano. Paczka jest ponownie w inbox.","Removed. Package returned to inbox."):
                   tr("Zainstalowano. Uruchom grę ponownie. ZR pozwala wycofać paczkę.",
                      "Installed. Restart the game. ZR lets you remove the translation.");
+        if(undo)queueui::offerStoredMod(id,game.name,note);
     }else if(rc==installer::Result::Storage)note=tr("Błąd przenoszenia na SD. Sprawdź foldery i odśwież przez Y.",
                                                    "SD move failed. Check folders and refresh with Y.");
     else note=tr("Wstrzymano. Konflikt, niepełna paczka lub zmienione pliki.","Stopped. Conflict, incomplete package or changed files.");

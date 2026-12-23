@@ -38,10 +38,21 @@ int main(int argc,char** argv){
     assert(install(sd,item(),[](uint64_t){return false;})==State::Cancelled);
     assert(fs::exists(folder));
     ready=item();
-    fs::create_directories(sd+"/atmosphere/contents/"+id+"/cheats");
+    const auto taken=sd+"/atmosphere/contents/"+id;
+    fs::create_directories(taken+"/cheats");
+    std::ofstream(taken+"/cheats/0123456789ABCDEF.txt")<<"cheat";
     assert(install(sd,ready,go)==State::Occupied);
-    fs::remove(sd+"/atmosphere/contents/"+id+"/cheats");
+    // The reason is named, also when the game version is wrong as well.
+    for(auto v:{"1.0","0.9"}){
+        auto blocked=inspect(sd,id,"Game",v,true);
+        assert(blocked.state==State::Occupied&&blocked.blocking=="cheats/"&&!blocked.selected);
+    }
+    fs::remove(taken+"/cheats/0123456789ABCDEF.txt");
+    // Leftovers of removed mods do not block: empty folders and the cache.
+    fs::create_directories(taken+"/romfs/Data/empty");
+    std::ofstream(taken+"/romfs_metadata.bin")<<"cache";
     assert(inspect(sd,id,"Game","1.0",true).state==State::Ready);
+    assert(inspect(sd,id,"Game","0.9",true).state==State::Version);
     assert(installer::readManifest(folder,manifest));
     assert(install(sd,ready,go)==State::Done);
     assert(!fs::exists(folder));

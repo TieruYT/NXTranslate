@@ -254,7 +254,7 @@ inline bool changeOne(const string& sd,const Profile& p,State expected,const str
     stage("sd.activate");
     auto meta=cache+"/romfs_metadata.bin";
     if(!installer::missing(meta)&&unlink(meta.c_str()))return false;
-    if(!installer::missing(dest)&&(!installer::emptyDir(dest)||rmdir(dest.c_str())))return false;
+    if(!installer::missing(dest)&&!installer::clearVacant(dest))return false;
     return rename(cache.c_str(),dest.c_str())==0;
 }
 

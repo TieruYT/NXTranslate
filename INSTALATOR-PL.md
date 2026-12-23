@@ -17,7 +17,7 @@ Dla archiwum typu `Nazwa moda/romfs/` otwórz **Katalog → Otwórz JSON**, zazn
 
 ### Kiedy przerwać
 
-- Zajęty katalog docelowy blokuje przeniesienie, nawet gdy zawiera tylko cheaty. Zmiany w plikach, dodatkowe pliki i brakujące dane blokują wycofanie. W razie konfliktu zrób kopię na PC i sprawdź zawartość obu katalogów. Nie kasuj katalogu istniejącego moda.
+- Zajęty katalog docelowy blokuje przeniesienie, nawet gdy zawiera tylko cheaty. Puste foldery i plik `romfs_metadata.bin` (pamięć podręczna Atmosphère) nie blokują. Cudzy mod możesz odłożyć w całości: **A** na okładce gry ze statusem **Zajęty folder gry**. Trafi do `switch/NXTranslate/stored/<ID>-<numer>`. Po cofnięciu spolszczenia program zapyta, czy go przywrócić. Zmiany w plikach, dodatkowe pliki i brakujące dane blokują wycofanie. W razie konfliktu zrób kopię na PC i sprawdź zawartość obu katalogów. Nie kasuj katalogu istniejącego moda.
 - Jeśli autor podał wersje, konsola wymaga dokładnego dopasowania. Brak wersji w paczce powoduje ostrzeżenie. Suma SHA-256 pomaga wykryć uszkodzenia. Kto może zmienić lokalny manifest, może też podmienić sumy. Weryfikuj źródło.
 - Obsługujemy jeden wariant RomFS dla jednej gry. Działają m.in. prefiksy `switch/` i `wersja_konsola/` przed `atmosphere/contents/` oraz układy `<ID>/romfs/` i `<ID>/<nazwa>/romfs/`. Studio pomija m.in. manual_html i warianty emulatora. Jeśli potrzebny jest loader, ExeFS, dodatkowy składnik albo ręczne scalenie, skorzystaj z instrukcji autora.
 - Druga opcja **Atmosphère** przygotowuje folder bezpośrednio pod `atmosphere/contents/`. Ten tryb nie obsługuje wycofania w aplikacji. Studio nie widzi zawartości karty za pośrednictwem DBI podczas przygotowywania plików.

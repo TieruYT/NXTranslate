@@ -187,6 +187,56 @@ inline bool confirmTrial(const Item& row,bool local=false){
     }
     quit=true;return false;
 }
+// Asks first, then moves a mod from another source out of the game folder or
+// back into it. The whole folder is renamed, so none of its files are changed.
+inline bool moveOldMod(const string& id,const string& name,bool back,string& msg){
+    const string sd="sdmc:";
+    const string folder=back?installer::storedPath(sd,id,installer::storedLast(sd,id)):
+        sd+"/atmosphere/contents/"+id;
+    {
+        ScreenFrame frame;
+        text(64,84,26,back?mint:amber,back?tr("Przywrócić odłożony mod?","Restore the stored mod?"):
+            tr("Odłożyć stary mod?","Set the old mod aside?"));
+        text(64,175,34,white,name,1140);
+        text(64,228,22,muted,id);
+        text(64,300,22,white,tr("W folderze:   ","In the folder:   ")+installer::listing(folder,8),1140);
+        text(64,362,21,white,back?tr("Cały folder wróci do atmosphere/contents i mod znów będzie działać.",
+                "The whole folder returns to atmosphere/contents and the mod works again."):
+            tr("Cały folder trafi do switch/NXTranslate/stored na karcie SD. Program nic z niego nie usuwa.",
+                "The whole folder moves to switch/NXTranslate/stored on the SD card. Nothing in it is deleted."));
+        text(64,404,21,white,back?tr("Możesz to zrobić także później: X → ZR na okładce gry.",
+                "You can also do this later: X → ZR on the game's cover."):
+            tr("Mody i cheaty z tego folderu nie będą działać, dopóki go nie przywrócisz.",
+                "Mods and cheats from this folder stay off until you restore it."));
+        if(!back)text(64,446,21,muted,tr("Przywracanie: cofnij spolszczenie przez X → ZR, a program zapyta o stary mod.",
+            "To restore: undo the translation with X → ZR and the app will offer the old mod."));
+        text(64,520,21,amber,tr("Zamknij grę przed zmianą.","Close the game before making changes."));
+        text(64,615,23,back?mint:amber,back?tr("A   Przywróć        B   Nie teraz","A   Restore        B   Not now"):
+            tr("A   Odłóż na bok        B   Anuluj","A   Set aside        B   Cancel"));
+    }
+    bool released=false;
+    while(true){
+        if(!proceed()){if(!back)msg=tr("Anulowano. Bez zmian.","Cancelled. No changes.");return false;}
+        if(!(padGetButtons(&pad)&HidNpadButton_A))released=true;
+        if(released&&(padGetButtonsDown(&pad)&HidNpadButton_A))break;
+        svcSleepThread(16000000);
+    }
+    auto rc=back?installer::restoreMod(sd,id):installer::storeMod(sd,id);
+    if(rc!=installer::Result::Success){
+        reports::error(back?"mod.restore":"mod.store",to_string(int(rc)),id);
+        msg=back?tr("Nie przywrócono moda. Sprawdź folder gry i kartę SD.","Mod not restored. Check the game folder and SD card."):
+            tr("Nie przeniesiono folderu. Paczkę z NX Translate najpierw cofnij, a potem sprawdź kartę SD.",
+               "Folder not moved. Undo NX Translate packages first, then check the SD card.");
+        return false;
+    }
+    msg=back?tr("Przywrócono odłożony mod.","Stored mod restored."):
+        tr("Odłożono stary mod. Folder gry jest wolny.","Old mod set aside. The game folder is free.");
+    changedGame(id);
+    return true;
+}
+inline bool offerStoredMod(const string& id,const string& name,string& msg){
+    return installer::storedLast("sdmc:",id)>0&&moveOldMod(id,name,true,msg);
+}
 // Only return the manifest after an explicit X. movePackage compares it
 // again immediately before verification, even when installing offline.
 inline bool reviewInboxTrial(const string& id,const string& name,const string& version,

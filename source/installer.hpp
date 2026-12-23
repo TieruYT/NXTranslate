@@ -58,23 +58,63 @@ inline bool directory(const string& path){
     struct stat st{};
     return !info(path,st)&&S_ISDIR(st.st_mode);
 }
-inline bool emptyDir(const string& path){
+inline bool entries(const string& path,std::vector<string>& names){
+    names.clear();
     if(!directory(path))return false;
     DIR* d=opendir(path.c_str());
     if(!d)return false;
-    bool empty=true;
+    bool ok=true;
     while(true){
         errno=0;
         auto* e=readdir(d);
-        if(!e){if(errno&&errno!=ENOENT)empty=false;break;}
+        if(!e){if(errno&&errno!=ENOENT)ok=false;break;}
         string leaf=e->d_name;
-        if(leaf!="."&&leaf!=".."){empty=false;break;}
+        if(leaf!="."&&leaf!="..")names.push_back(leaf);
     }
     closedir(d);
-    return empty;
+    return ok;
+}
+// Atmosphere rebuilds this file on its own. It often outlives a removed mod.
+inline bool cacheFile(const string& path,const string& leaf,int depth){
+    struct stat st{};
+    return !depth&&leaf=="romfs_metadata.bin"&&!info(path+"/"+leaf,st)&&S_ISREG(st.st_mode);
+}
+// Only empty folders and that cache, so there is no mod to lose.
+inline bool vacant(const string& path,int depth=0){
+    std::vector<string> names;
+    if(depth>8||!entries(path,names))return false;
+    for(const auto& leaf:names)
+        if(!cacheFile(path,leaf,depth)&&!vacant(path+"/"+leaf,depth+1))return false;
+    return true;
 }
 inline bool available(const string& path){
-    return missing(path)||emptyDir(path);
+    return missing(path)||vacant(path);
+}
+// Makes room for a package. rmdir refuses folders that still hold anything.
+inline bool clearVacant(const string& path,int depth=0){
+    std::vector<string> names;
+    if((!depth&&!vacant(path))||!entries(path,names))return false;
+    for(const auto& leaf:names){
+        const string full=path+"/"+leaf;
+        if(cacheFile(path,leaf,depth)?unlink(full.c_str())!=0:!clearVacant(full,depth+1))return false;
+    }
+    return rmdir(path.c_str())==0;
+}
+// Names shown to the user when a game folder is taken. Read only.
+inline string listing(const string& path,size_t max){
+    std::vector<string> names;
+    entries(path,names);
+    std::sort(names.begin(),names.end());
+    string out;
+    size_t shown=0,more=0;
+    for(auto leaf:names){
+        const string full=path+"/"+leaf;
+        if(cacheFile(path,leaf,0)||vacant(full,1))continue;
+        if(shown==max){++more;continue;}
+        for(char& c:leaf)if(static_cast<unsigned char>(c)<32||c==127)c='?';
+        out+=(shown++?", ":"")+leaf+(directory(full)?"/":"");
+    }
+    return more?out+" +"+std::to_string(more):out;
 }
 inline bool mkdirSafe(const string& path){
     return directory(path)||(missing(path)&&mkdir(path.c_str(),0777)==0);
@@ -348,7 +388,7 @@ Result movePackage(const string& sd,const string& id,const string& version,bool 
         struct stat st{};
         if(!info(cache,st)&&S_ISREG(st.st_mode)&&unlink(cache.c_str())!=0)return Result::Storage;
     }else if(!missing(to)){
-        if(!emptyDir(to)||rmdir(to.c_str())!=0)return Result::Conflict;
+        if(!clearVacant(to))return Result::Conflict;
     }
     // One same-volume rename. Never delete or overwrite another title directory.
     return rename(from.c_str(),to.c_str())==0?Result::Success:Result::Storage;
@@ -357,6 +397,39 @@ inline bool managed(const string& sd,const string& id,string& raw,Package& p){
     if(!idValid(id))return false;
     string live=sd+"/atmosphere/contents/"+id;
     return readManifest(live,raw)&&parseManifest(raw,id,p);
+}
+// A mod from another source can be set aside as a whole and brought back later.
+// Folders are numbered, the highest number is the most recent one.
+constexpr int MaxStored=9;
+inline string storedPath(const string& sd,const string& id,int number){
+    return sd+"/switch/NXTranslate/stored/"+id+"-"+std::to_string(number);
+}
+inline int storedLast(const string& sd,const string& id){
+    int number=MaxStored;
+    while(number&&missing(storedPath(sd,id,number)))--number;
+    return number;
+}
+inline Result storeMod(const string& sd,const string& id){
+    if(!idValid(id))return Result::Invalid;
+    const string live=sd+"/atmosphere/contents/"+id,home=sd+"/switch/NXTranslate";
+    if(!directory(live)||vacant(live))return Result::Invalid;
+    // Packages installed by this app have their own undo, some with files elsewhere.
+    string raw;Package p;
+    if(managed(sd,id,raw,p)||!missing(live+"/nx-owner.txt"))return Result::Conflict;
+    int number=storedLast(sd,id)+1;
+    if(number>MaxStored||!mkdirSafe(sd+"/switch")||!mkdirSafe(home)||!mkdirSafe(home+"/stored"))
+        return Result::Storage;
+    return rename(live.c_str(),storedPath(sd,id,number).c_str())==0?Result::Success:Result::Storage;
+}
+inline Result restoreMod(const string& sd,const string& id){
+    int number=idValid(id)?storedLast(sd,id):0;
+    if(!number)return Result::Invalid;
+    const string from=storedPath(sd,id,number),mods=sd+"/atmosphere/contents",live=mods+"/"+id;
+    if(!directory(from))return Result::Invalid;
+    if(!available(live))return Result::Conflict;
+    if(!mkdirSafe(sd+"/atmosphere")||!mkdirSafe(mods))return Result::Storage;
+    if(!missing(live)&&!clearVacant(live))return Result::Conflict;
+    return rename(from.c_str(),live.c_str())==0?Result::Success:Result::Storage;
 }
 // Remove only verified files listed in the manifest plus nxt.txt and optional
 // Atmosphere cache, then rmdir empty subdirectories bottom-up.

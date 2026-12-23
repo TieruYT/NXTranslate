@@ -339,10 +339,10 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         auto target=row.versions=="-"?tr("nieustalona","unknown"):row.versions;
         text(895,474,18,white,(row.version.empty()?"—":row.version)+"   /   "+target,320);
         const auto info=compatibility::lookup(row);
+        const bool match=!row.version.empty()&&row.versions!="-"&&
+            (","+row.versions+",").find(","+row.version+",")!=string::npos;
         bool test=batch::canTry(row);
         if(test||row.state==State::Installed||row.state==State::Ready||row.state==State::Outside){
-            bool match=!row.version.empty()&&row.versions!="-"&&
-                (","+row.versions+",").find(","+row.version+",")!=string::npos;
             string detail=match?tr("Zgodna wg katalogu","Catalog version matches"):
                 tr("Zgodność niepotwierdzona","Compatibility unconfirmed");
             u32 color=match?mint:amber;
@@ -362,9 +362,14 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         }else if(row.state==State::External){
             text(895,515,17,sky,tr("Pliki PL zgodne z katalogiem.","PL files match the catalog."),320);
             text(895,541,17,muted,tr("Tylko odczyt. Bez zmian na SD.","Read only. No SD changes."),320);
-        }else if(row.state==State::Occupied)
-            text(895,525,17,amber,tr("Inny mod. Folder chroniony.","Other mod. Folder protected."),320);
-        else if(row.state==State::Update)
+        }else if(row.state==State::Occupied){
+            // Name both obstacles: a game update alone does not free the folder.
+            if(!match&&row.versions!="-")
+                text(895,500,16,amber,tr("Potrzebna gra w wersji ","Requires game version ")+row.versions,320);
+            text(895,526,15,amber,tr("W folderze: ","In the folder: ")+row.blocking,320);
+            text(895,551,16,white,home?tr("A odłoży te pliki na bok.","A sets these files aside."):
+                tr("Odłóż je na okładce gry (A).","Set aside from the cover (A)."),320);
+        }else if(row.state==State::Update)
             text(895,525,17,amber,tr("Zainstalowano   ","Installed   ")+row.installedRelease,320);
     }
     if(home){
@@ -387,6 +392,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
               row.state==State::WonderPatch?tr("A   Włącz polski","A   Enable Polish"):
               (row.state==State::WonderManaged||row.state==State::WonderOld)?tr("A   Cofnij IPS","A   Undo IPS"):
               row.state==State::Ready?tr("A   Spolszcz grę","A   Install translation"):
+              row.state==State::Occupied?tr("A   Odłóż stary mod","A   Set old mod aside"):
               row.state==State::Update?tr("A   Aktualizuj","A   Update"):tr("A   Szczegóły gry","A   Game details"),350);
         text(461,686,20,white,tr("X   Lista i narzędzia","X   List and tools"));
         text(883,686,20,white,tr("R   Panel Wi-Fi","R   Wi-Fi dashboard"));

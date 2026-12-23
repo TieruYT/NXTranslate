@@ -355,10 +355,10 @@ inline bool change(const Paths& x,const Profile& p,const string& version,bool in
         return ok&&transfer(x.live,x.data);
     }
     if(install){
-        if(!installer::missing(x.live)&&(!installer::emptyDir(x.live)||rmdir(x.live.c_str())))return false;
+        if(!installer::missing(x.live)&&!installer::clearVacant(x.live))return false;
         for(size_t i=0;i<extras;++i){
             auto el=x.extraLive(p.extras[i].id);
-            if(!installer::missing(el)&&(!installer::emptyDir(el)||rmdir(el.c_str())))return false;
+            if(!installer::missing(el)&&!installer::clearVacant(el))return false;
         }
         std::vector<std::pair<string,string>> done;
         auto push=[&](const string& a,const string& b){

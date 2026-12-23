@@ -20,11 +20,14 @@ int nsIsAnyApplicationEntityInstalled(u64 id,bool* present){*present=id!=3;retur
 string tr(const char* pl,const char*){return pl;}
 struct ScreenFrame {~ScreenFrame(){}};
 constexpr int mint=0,white=1,muted=2,active=3,card=4,amber=5;
-void text(int,int,int,int,const string&,int=0){}
+string shown;
+void text(int,int,int,int,const string& s,int=0){shown+=s+"\n";}
 void box(int,int,int,int,int){}
 void status(const string&,const string&,const string&,int){}
 void refresh(){}
-bool proceed(){return true;}
+bool cancel=false;
+bool proceed(){return !cancel;}
+int padGetButtons(int*){return 0;}
 bool appletMainLoop(){return true;}
 void padUpdate(int*){}
 void svcSleepThread(int){}
@@ -292,6 +295,40 @@ int main(int argc,char** argv){
         queueui::tileArt(0,0,rows[0],icon);
         assert(pixels[0]==icon.front());
     }
+    {
+        // The Discord case: an old mod in the folder and an outdated game.
+        const string id=hexid(1),live="sdmc:/atmosphere/contents/"+id,keep="sdmc:/switch/NXTranslate/stored/"+id+"-1";
+        const auto outer=live+".saved";
+        const bool had=fs::exists(live);
+        if(had)fs::rename(live,outer);
+        fs::create_directories(live+"/cheats");
+        std::ofstream(live+"/cheats/a.txt")<<"cheat";
+        batch::Item taken;
+        taken.id=id;taken.game="Zelda";taken.version="1.6.0";taken.versions="1.9.0";
+        taken.state=State::Occupied;taken.blocking="cheats/";
+        queueui::List one{taken};
+        shown.clear();
+        queueui::drawCatalog(one,0,1,1,art,0,0,true);
+        for(auto part:{"Potrzebna gra w wersji 1.9.0","W folderze: cheats/","A   Odłóż stary mod"})
+            assert(shown.find(part)!=string::npos);
+        one[0].version="1.9.0";shown.clear();
+        queueui::drawCatalog(one,0,1,1,art,0,0,true);
+        assert(shown.find("Potrzebna gra")==string::npos&&shown.find("W folderze")!=string::npos);
+        string msg;
+        cancel=true;
+        assert(!queueui::moveOldMod(id,"Zelda",false,msg)&&fs::exists(live+"/cheats/a.txt")&&!msg.empty());
+        assert(!queueui::offerStoredMod(id,"Zelda",msg));
+        cancel=false;keys={HidNpadButton_A};shown.clear();
+        assert(queueui::moveOldMod(id,"Zelda",false,msg)&&!fs::exists(live)&&fs::exists(keep+"/cheats/a.txt"));
+        assert(shown.find("cheats/")!=string::npos);
+        msg="kept";cancel=true;
+        assert(!queueui::offerStoredMod(id,"Zelda",msg)&&msg=="kept"&&fs::exists(keep));
+        cancel=false;keys={HidNpadButton_A};
+        assert(queueui::offerStoredMod(id,"Zelda",msg)&&fs::exists(live+"/cheats/a.txt")&&!fs::exists(keep));
+        assert(keys.empty());
+        fs::remove_all(live);
+        if(had)fs::rename(outer,live);
+    }
     batch::Item wrong;
     wrong.id=hexid(1);wrong.version="3.0.1";wrong.versions="3.0.3";wrong.state=batch::State::Version;
     wrong.manifest=string(64,'a');
@@ -487,8 +524,12 @@ int main(int argc,char** argv){
             std::filesystem::create_directories(x.data);
             write(x.data+"/a.bin","pack");
             write(x.data+"/nx-owner.txt",zelda+" "+digest+"\n");
+            // Leftovers of a removed mod do not stop special packs either.
+            std::filesystem::create_directories(x.live+"/romfs/empty");
+            write(x.live+"/romfs_metadata.bin","cache");
             assert(state("1.4.2")==State::LocalReady);
             assert(special::change(x,pack,"1.4.2",true,State::LocalReady,progress));
+            assert(!std::filesystem::exists(x.live+"/romfs_metadata.bin"));
             assert(state("1.4.2")==State::LocalActive&&state("1.4.3")==State::LocalRecover);
             // An unknown version is not proof of a mismatch, any other one is for ExeFS.
             assert(state("")==State::LocalActive&&state("9.9.9")==State::LocalRecover);

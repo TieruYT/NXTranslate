@@ -9,6 +9,7 @@ struct Item {
     uint64_t bytes=0;
     State state=State::Invalid;
     bool selected=false;
+    string blocking; // what occupies the game folder, for display only
 };
 // A trial is scoped to one explicitly confirmed item, never a global setting.
 inline bool canTry(const Item& item){
@@ -70,6 +71,7 @@ inline Item inspect(const string& sd,const string& id,const string& game,const s
     if(installer::managed(sd,id,prevRaw,prev))item.installedRelease=prev.release;
     item.state=eligibility(sd,item,p,installed,remote!=nullptr);
     item.selected=item.state==State::Ready;
+    if(item.state==State::Occupied)item.blocking=installer::listing(sd+"/atmosphere/contents/"+id,3);
     return item;
 }
 template<class Report>

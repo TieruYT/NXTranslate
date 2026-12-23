@@ -48,14 +48,48 @@ int main(int argc,char** argv){
     assert(run(false,true)==Result::Invalid);
     assert(fs::exists(ready)&&!fs::exists(live));
     fs::create_directories(live/"cheats");
-    assert(run(false)==Result::Conflict);
+    std::ofstream(live/"cheats"/"a.txt")<<"cheat";
+    std::ofstream(live/"romfs_metadata.bin")<<"cache";
+    assert(run(false)==Result::Conflict&&!installer::clearVacant(live.string()));
+    assert(fs::exists(live/"cheats"/"a.txt")&&fs::exists(live/"romfs_metadata.bin"));
+    assert(installer::listing(live.string(),3)=="cheats/");
+    // A foreign mod is set aside and brought back as a whole, newest first.
+    const fs::path stored=root+"/switch/NXTranslate/stored";
+    assert(installer::restoreMod(root,id)==Result::Invalid&&installer::storeMod(root,"../x")==Result::Invalid);
+    assert(installer::storeMod(root,id)==Result::Success&&!fs::exists(live));
+    assert(fs::exists(stored/(id+"-1")/"cheats"/"a.txt")&&fs::exists(stored/(id+"-1")/"romfs_metadata.bin"));
+    assert(installer::storeMod(root,id)==Result::Invalid);
+    for(auto name:{"exefs","a b","config.ini","romfs"}){
+        fs::create_directories(live);
+        std::ofstream(live/name)<<name;
+    }
+    assert(installer::restoreMod(root,id)==Result::Conflict);
+    assert(installer::listing(live.string(),3)=="a b, config.ini, exefs +1");
+    assert(installer::storeMod(root,id)==Result::Success&&installer::storedLast(root,id)==2);
+    fs::create_directories(live/"romfs"/"empty");
+    assert(installer::restoreMod(root,id)==Result::Success&&fs::exists(live/"config.ini"));
+    fs::rename(live,live.parent_path()/"second");
+    assert(installer::storedLast(root,id)==1&&installer::restoreMod(root,id)==Result::Success);
+    assert(fs::exists(live/"cheats"/"a.txt")&&!installer::storedLast(root,id));
+    // Every slot taken: nothing is replaced. Own packages keep their own undo.
+    for(int i=1;i<=installer::MaxStored;++i)fs::create_directories(installer::storedPath(root,id,i));
+    assert(installer::storeMod(root,id)==Result::Storage&&fs::exists(live/"cheats"/"a.txt"));
+    fs::remove_all(stored);
+    std::ofstream(live/"nx-owner.txt")<<"special";
+    assert(installer::storeMod(root,id)==Result::Conflict&&fs::remove(live/"nx-owner.txt"));
     fs::rename(live,live.parent_path()/"other-user-content");
+    // Same name as the cache, but not where Atmosphere writes it.
+    fs::create_directories(live/"romfs");
+    std::ofstream(live/"romfs"/"romfs_metadata.bin")<<"file";
+    assert(run(false)==Result::Conflict&&fs::remove(live/"romfs"/"romfs_metadata.bin"));
+    std::ofstream(live/"romfs_metadata.bin")<<"cache";
     fs::create_directories(ready/"exefs");
     std::ofstream(ready/"exefs"/"main")<<"ignore";
     assert(run(false)==Result::Invalid);
     fs::rename(ready/"exefs",ready.parent_path()/"extra");
     assert(run(false)==Result::Success);
-    assert(fs::exists(live)&&!fs::exists(ready));
+    assert(fs::exists(live)&&!fs::exists(ready)&&!fs::exists(live/"romfs_metadata.bin"));
+    assert(installer::storeMod(root,id)==Result::Conflict&&fs::exists(live/"nxt.txt"));
     fs::path file=live/"romfs"/pack.files.begin()->first;
     fs::rename(file,live.parent_path()/"saved");
     assert(run(true)==Result::Invalid);

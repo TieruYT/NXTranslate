@@ -42,7 +42,7 @@ Okładki pochodzą z metadanych konsoli. Gdy brakuje ikony, program szuka opcjon
 Po pobraniu podpisanego katalogu program sprawdza istniejące mody w `atmosphere/contents/<TitleID>/romfs/`. Porównuje ścieżki, rozmiary i SHA-256 wszystkich plików polskiej paczki. Dodatkowe pliki w folderze pozostają bez zmian. **B** przerywa rozpoznawanie, a kolejna wizyta w panelu online je ponawia. W przypadku dużych paczek skan może potrwać.
 
 - **Wgrano ręcznie** oznacza, że na SD są wszystkie pliki aktualnej paczki PL. To potwierdza zawartość plików. Zgodność z wersją gry trzeba sprawdzić osobno. NX Translate nie przejmuje, nie aktualizuje ani nie usuwa cudzych instalacji.
-- **Zajęty folder gry** może oznaczać inny mod, inną edycję, zmienione pliki lub przerwany skan. Folder pozostaje chroniony.
+- **Zajęty folder gry** może oznaczać inny mod, cheaty, inną edycję, zmienione pliki lub przerwany skan. Panel z prawej pokazuje, co leży w folderze, i osobno informuje o niezgodnej wersji gry. Sama aktualizacja lub ponowna instalacja gry nie zwalnia tego folderu. Naciśnij **A**, aby po potwierdzeniu przenieść cały folder do `switch/NXTranslate/stored/`. Program niczego z niego nie usuwa. Przywrócisz go po cofnięciu spolszczenia lub później przez **X → ZR** na okładce.
 - **Zainstalowano (NX)** oznacza instalację zarządzaną przez NX Translate. Obsługuje ją menu **ZR**.
 
 ## Kopia zapasowa

@@ -23,11 +23,11 @@ int main(int argc,char** argv){
         assert(find(p->id)==p);
         auto dest=live(sd,*p),path=game+"/"+p->path;
         fs::create_directories(fs::path(path).parent_path());
-        fs::create_directories(dest);
+        fs::create_directories(dest+"/romfs");
         assert(inspect(sd,*p,false)==State::ConfigHost);
         assert(!change(sd,*p,State::ConfigReady,""));
         std::ofstream(path)<<"broken";
-        assert(!change(sd,*p,State::ConfigReady,game)&&fs::is_empty(dest));
+        assert(!change(sd,*p,State::ConfigReady,game)&&installer::vacant(dest));
         string original=p==&castle?one:two;
         std::ofstream(path)<<original;
         assert(change(sd,*p,State::ConfigReady,game));

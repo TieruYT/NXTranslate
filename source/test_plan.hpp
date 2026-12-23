@@ -78,7 +78,8 @@ inline string nextStep(const Item& r,Presence p){
     case State::LocalReady:return tr("Zainstaluj z SD","Install from SD");
     case State::ImportReady:return tr("Sprawdź IPS i Build ID","Review IPS and Build ID");
     case State::Official:return tr("Sprawdź język w grze","Check language in game");
-    case State::Occupied:case State::LocalConflict:case State::ConfigConflict:
+    case State::Occupied:return tr("A na okładce • odłóż stary mod","A on cover • set mod aside");
+    case State::LocalConflict:case State::ConfigConflict:
         return tr("Sprawdź istniejący mod","Check existing mod");
     default:return label(r.state);
     }

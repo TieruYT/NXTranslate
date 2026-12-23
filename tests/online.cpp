@@ -88,8 +88,9 @@ int main(int argc,char** argv){
         assert(download(sd,cfg,trial,go)==State::Ready);
         auto live=sd+"/atmosphere/contents/"+id;
         fs::create_directories(live+"/cheats");
+        std::ofstream(live+"/cheats/a.txt")<<"cheat";
         assert(unpack(sd,trial,data,go)==State::Occupied);
-        fs::remove(live+"/cheats");
+        fs::remove(live+"/cheats/a.txt");
         assert(unpack(sd,trial,data,go)==State::Ready);
         assert(installer::movePackage(sd,id,trial.version,false,pack.zip,go)==installer::Result::Version);
         auto tampered=trial;

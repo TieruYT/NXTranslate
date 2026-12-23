@@ -584,6 +584,11 @@ struct Library {
             if(!quit)rebuild();
             return;
         }
+        if((k&HidNpadButton_A)&&state==State::Occupied){
+            const string name=rows[cursor].game;
+            if(moveOldMod(id,name,false,note)&&!quit)rebuild();
+            return;
+        }
         if((k&HidNpadButton_A)&&(state==State::Ready||state==State::Update||batch::canTry(rows[cursor]))){
             onlineMenu(false,id);
             if(!quit)rebuild();

@@ -185,6 +185,7 @@ inline void manageInstalledMenu(){
                 else if(rc==installer::Result::Conflict)msg=tr("Konflikt folderów na SD.","Folder conflict on SD.");
                 else msg=tr("Błąd weryfikacji lub karty SD.","Verification or SD error.");
                 changedGame(sel.id);
+                if(undo&&!cancelled&&rc==installer::Result::Success)offerStoredMod(sel.id,sel.game,msg);
                 break;
             }
             if((key&HidNpadButton_X)&&!rows[cursor].active){

@@ -24,7 +24,8 @@ int main(int argc,char** argv){
         assert(inspect()==State::LocalMissing);
         fs::create_directories(fs::path(x.box).parent_path());
         fs::copy(fs::path(argv[1])/p.id,x.box,fs::copy_options::recursive);
-        fs::create_directories(x.live);
+        fs::create_directories(x.live+"/romfs/empty");
+        std::ofstream(x.live+"/romfs_metadata.bin")<<"cache";
         assert(!change(x,p,"9.9",true,State::LocalReady,ok));
         assert(!change(x,p,p.version,false,State::LocalReady,ok));
         assert(!change(x,p,p.version,true,State::LocalReady,[](uint64_t n){return n==0;}));
