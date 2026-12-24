@@ -1,10 +1,10 @@
 # Wszystkie obsługiwane gry w NX Translate
 
-Jedna zbiorcza lista wszystkich **190 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
+Jedna zbiorcza lista wszystkich **191 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
 
 | Tryb | Liczba | Jak włączyć |
 |---|---:|---|
-| **Katalog Wi-Fi** | 98 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
+| **Katalog Wi-Fi** | 99 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
 | **Wbudowane łatki IPS (offline)** | 53 | Wybierz okładkę gry → **A → A** (bez Wi-Fi) |
 | **Lokalne paczki specjalne (`desktop/special.py`)** | 19 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
 | **Odblokowanie offline z plików gry (przetestowane)** | 3 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
@@ -57,6 +57,7 @@ Jedna zbiorcza lista wszystkich **190 gier** obsługiwanych obecnie przez **NX T
 | **Narcos: Rise of the Cartels** | `010072B00BDDE000` | @masagrator | `NarcosPL-1.0.4` | `1.0.4` | 0.3 MiB |
 | **New Super Mario Bros. U Deluxe** | `0100EA80032EA000` | Gracek | `ZIP 044946c0` | `1.0.0` | 54.5 MiB |
 | **NieR: Automata (Asia)** | `0100B8E016F76000` | PC: SynSpawacza; autor portu: @masagrator | `NieRAutomataPL-1.0.2 • uwaga` | `1.0.2` | 239.2 MiB |
+| **Nintendo Switch Sports** | `0100D2F00D5C0000` | Tieru | `v0.1` | `1.5.0` | 0.5 MiB |
 | **Octodad: Dadliest Catch** | `0100CAB006F54000` | @masagrator | `OctodadPL-1.1 • uwaga` | `1.0.4` | 0.3 MiB |
 | **Octopath Traveler II** | `0100A3501946E000` | kofii | `v7` | do sprawdzenia | 15.9 MiB |
 | **Pandemic: The Board Game** | `0100ADA00AD2E000` | @masagrator | `PandemicPL-1.0.3 • uwaga` | `1.0.3` | 0.8 MiB |
