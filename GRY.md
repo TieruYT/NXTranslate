@@ -1,10 +1,10 @@
 # Wszystkie obsługiwane gry w NX Translate
 
-Jedna zbiorcza lista wszystkich **191 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
+Jedna zbiorcza lista wszystkich **194 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
 
 | Tryb | Liczba | Jak włączyć |
 |---|---:|---|
-| **Katalog Wi-Fi** | 99 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
+| **Katalog Wi-Fi** | 102 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
 | **Wbudowane łatki IPS (offline)** | 53 | Wybierz okładkę gry → **A → A** (bez Wi-Fi) |
 | **Lokalne paczki specjalne (`desktop/special.py`)** | 19 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
 | **Odblokowanie offline z plików gry (przetestowane)** | 3 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
@@ -18,6 +18,7 @@ Jedna zbiorcza lista wszystkich **191 gier** obsługiwanych obecnie przez **NX T
 
 | Gra | Title ID | Autorzy | Wydanie | Wersja gry | Rozmiar |
 |---|---|---|---|---|---:|
+| **1-2-Switch** | `01000320000CC000` | Tieru | `v0.2` | `1.1.0` | 0.2 MiB |
 | **Amnesia: Collection** | `01003CC00D0BE000` | @masagrator | `AmnesiaCollectionPL-0.7 • uwaga` | `1.2.0` | 0.4 MiB |
 | **Animal Crossing: New Horizons** | `01006F8002326000` | Gracek | `ACNH 303` | `3.0.3` | 7.7 MiB |
 | **Aqua Moto Racing Utopia** | `0100D0D00516A000` | @masagrator | `AquaMotoPL-0.9 • uwaga` | `1.0.1` | 0.2 MiB |
@@ -33,6 +34,7 @@ Jedna zbiorcza lista wszystkich **191 gier** obsługiwanych obecnie przez **NX T
 | **Crisis Core: Final Fantasy VII Reunion** | `01004BC0166CC000` | CosmoFF (Em, Robin) • port Switch: @masagrator | `v1.01` | do sprawdzenia | 148.4 MiB |
 | **Dragon Quest XI S** | `01006C300E9F0000` | Niux | `v0.84` | do sprawdzenia | 51.2 MiB |
 | **Epic Clicker Journey** | `0100CA200EE70000` | @masagrator | `EpicClickPL-1.2.0` | `1.2.0` | 10.6 MiB |
+| **Everybody 1-2-Switch!** | `01006F900BF8E000` | Tieru | `v0.1` | `1.0.1` | 1.9 MiB |
 | **Final Fantasy Resonance [PORT]** | `0100606026F12000` | Halliss • port pogo | `1.0.0` | `1.0.1` | 70.6 MiB |
 | **Final Fantasy Tactics: The Ivalice Chronicles** | `010038B015560000` | gahu7 | `v1.02` | `1.2.0` | 5.4 MiB |
 | **Final Fantasy VIII Remastered** | `01008B900DC0A000` | PC: Ogród Balamb; port Switch: @masagrator | `FFVIII-PL_1.0.1_5` | `1.0.1_5` | 482.8 MiB |
@@ -50,6 +52,7 @@ Jedna zbiorcza lista wszystkich **191 gier** obsługiwanych obecnie przez **NX T
 | **Luigi's Mansion 3** | `0100DCA0064A6000` | pogo | `1.0.0` | `1.4.0` | 20.3 MiB |
 | **Man of Medan** | `0100711017B30000` | PC: GrzybDev, MinePrefix; port Switch: @masagrator | `ManOfMedanPL-1.0.1` | `1.0.1` | 1.2 MiB |
 | **Mario & Luigi: Brothership** | `01006D0017F7A000` | ghostek | `v2` | `1.0.0` | 9.4 MiB |
+| **Mario Kart 8 Deluxe** | `0100152000022000` | Tieru | `v0.2` | `1.0.0` | 13.5 MiB |
 | **Metroid Prime Remastered** | `010012101468C000` | SianokosyNadBugiem | `v1.0` | `1.0.0` | 151.9 MiB |
 | **Mina the Hollower** | `0100DCD01F306000` | kofii | `ZIP ed7c4d2c` | `1.0.6` | 53.7 MiB |
 | **Monster Jam Steel Titans** | `010095C00F354000` | @masagrator | `MonsterJamPL-1.0 • uwaga` | `1.0.1` | 0.1 MiB |
