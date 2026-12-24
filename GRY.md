@@ -1,12 +1,12 @@
 # Wszystkie obsługiwane gry w NX Translate
 
-Jedna zbiorcza lista wszystkich **194 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
+Jedna zbiorcza lista wszystkich **195 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
 
 | Tryb | Liczba | Jak włączyć |
 |---|---:|---|
 | **Katalog Wi-Fi** | 102 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
 | **Wbudowane łatki IPS (offline)** | 53 | Wybierz okładkę gry → **A → A** (bez Wi-Fi) |
-| **Lokalne paczki specjalne (`desktop/special.py`)** | 19 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
+| **Lokalne paczki specjalne (`desktop/special.py`)** | 20 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
 | **Odblokowanie offline z plików gry (przetestowane)** | 3 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Odblokowanie offline (eksperymentalne)** | 17 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Porty statycznie rekompilowane (`*-nx`)** | 1 | W aplikacji: **R → ZL → Filtr: Porty *-nx → A → A** |
@@ -202,6 +202,7 @@ Jedna zbiorcza lista wszystkich **194 gier** obsługiwanych obecnie przez **NX T
 | **The Legend of Zelda: Tears of the Kingdom** | `0100F2C0115B6000` | `1.4.3` | pogo | ZeldaPL + ExeFS |
 | **Trails in the Sky 2nd Chapter** | `01007A2027548000` | `1.0.3` | pogo | TrailsPL + ExeFS |
 | **Unicorn Overlord** | `010069401ADB8000` | `1.05` | pogo | RomFS + IPS |
+| **Worms Armageddon: Anniversary Edition** | `0100DFC01D57A000` | `1.0.2` | TheMasterWojak • port: Tieru | RomFS • Wi-Fi 1-klik |
 
 ## 4. Odblokowanie języka polskiego offline z plików gry (przetestowane na Switchu)
 

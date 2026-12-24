@@ -91,6 +91,7 @@ inline constexpr Meta extras[] = {
     {"010007B010FCC000","Sniper Elite 4","1.0.3","@masagrator"},
     {"01007BB017812000","Portal","1.0.3","@masagrator"},
     {"0100ABD01785C000","Portal 2","1.0.3","@masagrator"},
+    {"0100DFC01D57A000","Worms Armageddon: Anniversary Edition","1.0.2","TheMasterWojak • port: Tieru"},
     {"010060801843A000","Rubber Bandits","1.6.2.21856","@masagrator"},
     {"0100207007EB2000","Smoke and Sacrifice","1.2.1","@masagrator"},
     // Local offline unlockers (verified + experimental)

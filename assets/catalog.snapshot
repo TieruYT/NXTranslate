@@ -1,4 +1,4 @@
-à)=Zfá]Zú¢0Y~ÜzπÀb¬Ã¢∞˜º|ﬁ9FÑ?y‘Ê·.ü$◊ˇ÷∆ﬂ“åÔ(îïÅµπóµy$>NXT-FEED-1
+YYÊYÉÅDa=ª±ª¿3ƒâ…7$˙dõRÆ§&≤ΩN%πÇí∂˘…¬[—3-¥äîA–ŒôÜΩõ„}=Öy˘NXT-FEED-1
 01006F8002326000 2491 Animal Crossing: New Horizons
 NXT-ROMFS-1
 01006F8002326000
@@ -12641,3 +12641,49 @@ f7d173a50bfd28815242384b913f8b0cbfb846a67e8145d032ecc5d06838c5ae
 518046
 48abf4f081d47f0a64734a0389881f86ce7b044b75d2f080e26777232b03ebc4	258258	Mals/EUen.Product.150.sarc.zs
 34c252556f2e965e7c3d5d1262051026def66f7cbeffcba6a97a55001cd6bc1d	259788	Mals/USen.Product.150.sarc.zs
+01000320000CC000 984 1-2-Switch
+NXT-ROMFS-1
+01000320000CC000
+Tieru
+v0.2
+1.1.0
+pl
+https://github.com/TieruYT/NXTranslate
+c79aa5b17b2bb7f28630962c3fa6ca7de0ddfdf825ea51bdf442acfd6c8d6a36
+8
+212760
+58927ea82acf321e6933abe213492b0bd9d02f61cd5987b0b223b0209b6da6a4	14224	NX32/EUen/message/GameMsg.sarc
+58927ea82acf321e6933abe213492b0bd9d02f61cd5987b0b223b0209b6da6a4	14224	NX32/USen/message/GameMsg.sarc
+2236390b1ff17086517bc900b3e14f2d2c06a414c42882cb908b1a77eec4b2d5	36668	NX32/EUen/message/LayoutMsg.sarc
+2236390b1ff17086517bc900b3e14f2d2c06a414c42882cb908b1a77eec4b2d5	36668	NX32/USen/message/LayoutMsg.sarc
+9c59dfd7d8c06e1ea95cdad2958bfc626d4f734629640d04685997a3e9cb0b9e	11568	NX32/EUen/message/SystemMsg.sarc
+9c59dfd7d8c06e1ea95cdad2958bfc626d4f734629640d04685997a3e9cb0b9e	11568	NX32/USen/message/SystemMsg.sarc
+e8bf3f0be4684c96e98bb0da4efe4db2acc38880312b7418eee30ae857a51343	43920	NX32/EUen/message/TipMsg.sarc
+e8bf3f0be4684c96e98bb0da4efe4db2acc38880312b7418eee30ae857a51343	43920	NX32/USen/message/TipMsg.sarc
+01006F900BF8E000 256 Everybody 1-2-Switch!
+NXT-ROMFS-1
+01006F900BF8E000
+Tieru
+v0.1
+1.0.1
+pl
+https://github.com/TieruYT/NXTranslate
+4e389148c8face620cd70c7a8fae398b05b0e14ad36afb89d51485531772b8ac
+1
+1950727
+79c926be7083a09ae72847e2916b2eade21bda820ec04eac21b7ec6a86607e2e	1950727	Archive/mess.nx.bea
+0100152000022000 530 Mario Kart 8 Deluxe
+NXT-ROMFS-1
+0100152000022000
+Tieru
+v0.2
+1.0.0
+pl
+https://github.com/TieruYT/NXTranslate
+9853b0fab48a77c2f8e6807d4e1389fc81d7524e044e58f88b98d84aca723f94
+4
+14168848
+c953c0bd6618d54e6df96010410a697f9685a92e0bcd418bf6224a00710110a7	63568	UI/EUen/message.sarc
+246b640440e1ebe7032a7ea52884e4032baa3ebe48e8aa6c59603883f1e99f70	7020904	UI/EUen/font.sarc
+051bd7431dd5bcfa8fc4ede674f049c6a7a4f36545ce0dee0d4f673d0fa6dc3f	63472	UI/USen/message.sarc
+246b640440e1ebe7032a7ea52884e4032baa3ebe48e8aa6c59603883f1e99f70	7020904	UI/USen/font.sarc

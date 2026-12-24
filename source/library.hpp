@@ -124,6 +124,9 @@ inline bool changeSpecial(const Item& row){
         else if(install&&row.id=="0100E65002BB8000")
             text(64,440,19,sky,tr("Podmienia profil pt-BR. W grze wybierz przycisk Polski / Português.",
                 "Replaces the pt-BR slot. Select the Polish / Português button in game."));
+        else if(install&&row.id=="0100DFC01D57A000")
+            text(64,440,19,sky,tr("Podmienia język angielski. W konsoli lub w grze wybierz English.",
+                "Replaces the English slot. Set the console or the game to English."));
         text(64,640,22,mint,tr("A   Potwierdź        B   Anuluj","A   Confirm        B   Cancel"));
     }
     bool released=false;
@@ -166,6 +169,9 @@ inline bool downloadAndInstallSpecial(const Item& row){
         if(row.id=="0100E65002BB8000")
             text(64,440,19,sky,tr("Podmienia profil pt-BR. W grze wybierz przycisk Polski / Português.",
                 "Replaces the pt-BR slot. Select the Polish / Português button in game."));
+        else if(row.id=="0100DFC01D57A000")
+            text(64,440,19,sky,tr("Podmienia język angielski. W konsoli lub w grze wybierz English.",
+                "Replaces the English slot. Set the console or the game to English."));
         else if(row.id=="010060801843A000")
             text(64,440,19,amber,tr("Uwaga: zalecane 90DNS / Incognito (plugin ExeFS).",
                 "Note: 90DNS / Incognito recommended (ExeFS plugin)."));

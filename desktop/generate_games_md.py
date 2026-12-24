@@ -38,7 +38,7 @@ IPS_NAMES = {
     "01009C8009026000": ("LIMBO", "1.0.0", "@masagrator", "Wbudowany IPS offline"),
     "0100BF5006A7C000": ("Layers of Fear: Legacy", "1.0.0", "@masagrator", "Wbudowany IPS offline"),
     "0100ED9018B9E000": ("My Fantastic Ranch", "1.0.0", "@masagrator", "Wbudowany IPS offline"),
-    "010029B0118E8000": ("Need for Speed Hot Pursuit Remastered", "1.0.3", "@masagrator", "Wbudowany IPS offline"),
+    "010029B0118E8000": ("Need for Speed Hot Pursuit Remastered", "1.0.3", "@masagrator", "Wbudowany IPS offline • przetestowano na Switchu"),
     "0100D210177C6000": ("Oddworld: Soulstorm", "1.1.3", "@masagrator", "Wbudowany IPS offline"),
     "0100E5900F49A000": ("Othercide", "1.3.0.5", "@masagrator", "Wbudowany IPS offline"),
     "01008D4007A1E000": ("Outlast", "v65536", "@masagrator", "Wbudowany IPS offline"),
@@ -82,6 +82,7 @@ SPECIAL_NAMES = {
     ("01007BB017812000", "1.0.3"): ("Portal", "@masagrator", "RomFS + ExeFS (PortalNXSideLoader) • Wi-Fi 1-klik"),
     ("0100ABD01785C000", "1.0.3"): ("Portal 2", "@masagrator", "RomFS + ExeFS (PortalNXSideLoader) • Wi-Fi 1-klik"),
     ("010060801843A000", "1.6.2.21856"): ("Rubber Bandits", "@masagrator", "ExeFS plugin (90DNS/Incognito) • Wi-Fi 1-klik"),
+    ("0100DFC01D57A000", "1.0.2"): ("Worms Armageddon: Anniversary Edition", "TheMasterWojak • port: Tieru", "RomFS • Wi-Fi 1-klik"),
     ("0100207007EB2000", "1.2.1"): ("Smoke and Sacrifice", "@masagrator", "ExeFS plugin • Wi-Fi 1-klik"),
 }
 

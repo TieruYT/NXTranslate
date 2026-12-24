@@ -35,6 +35,7 @@ int main(int argc, char** argv) {
         "0100207007EB2000", // Smoke and Sacrifice (ExeFS plugin)
         "0100DE600BEEE000", // Saints Row III (config.ini + IPS)
         "0100E65002BB8000", // Stardew Valley (220 files)
+        "0100DFC01D57A000", // Worms Armageddon (RomFS)
     };
     int tested = 0;
     for (const char* id : testIds) {
@@ -88,6 +89,6 @@ int main(int argc, char** argv) {
         assert(!fs::exists(x.patch));
     }
 
-    std::cout << "special_dl tests OK: " << tested << "/7 real packs unpacked, SHA-256 verified, installed & rolled back; corrupt rejected\n";
+    std::cout << "special_dl tests OK: " << tested << "/8 real packs unpacked, SHA-256 verified, installed & rolled back; corrupt rejected\n";
     return 0;
 }
