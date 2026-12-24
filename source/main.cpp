@@ -32,7 +32,7 @@ string hexid(u64 id) {
 string content(u64 id){return "sdmc:/atmosphere/contents/"+hexid(id)+"/";}
 string profile(u64 id){
     switch(id){
-        case 0x0100D2F00D5C0000ULL:return "TEST / AUTO";
+        case 0x0100D2F00D5C0000ULL:return "SARC / MSBT";
         case Odyssey:return "SZS / MSBT";
         case Jamboree:return "BEA / MSBT";
         case 0x010048701995E000ULL:return "NLOC";
