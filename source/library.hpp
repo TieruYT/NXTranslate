@@ -136,7 +136,7 @@ inline bool changeSpecial(const Item& row){
             text(64,480,19,amber,tr("Gra zamyka się po starcie? Do SaltySD/exceptions.txt dopisz X0100B2C016252000",
                 "Game closes at launch? Add X0100B2C016252000 to SaltySD/exceptions.txt"));
         }
-        else if(install&&row.id=="0100DFC01D57A000")
+        else if(install&&(row.id=="0100DFC01D57A000"||row.id=="0100D680194B2000"))
             text(64,440,19,sky,tr("Podmienia język angielski. W konsoli lub w grze wybierz English.",
                 "Replaces the English slot. Set the console or the game to English."));
         text(64,640,22,mint,tr("A   Potwierdź        B   Anuluj","A   Confirm        B   Cancel"));
@@ -193,7 +193,7 @@ inline bool downloadAndInstallSpecial(const Item& row){
             text(64,480,19,amber,tr("Gra zamyka się po starcie? Do SaltySD/exceptions.txt dopisz X0100B2C016252000",
                 "Game closes at launch? Add X0100B2C016252000 to SaltySD/exceptions.txt"));
         }
-        else if(row.id=="0100DFC01D57A000")
+        else if(row.id=="0100DFC01D57A000"||row.id=="0100D680194B2000")
             text(64,440,19,sky,tr("Podmienia język angielski. W konsoli lub w grze wybierz English.",
                 "Replaces the English slot. Set the console or the game to English."));
         else if(row.id=="010060801843A000")

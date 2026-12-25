@@ -38,6 +38,7 @@ int main(int argc, char** argv) {
         "0100DFC01D57A000", // Worms Armageddon (RomFS)
         "0100854015868000", // KOTOR (RomFS)
         "0100B2C016252000", // KOTOR II (RomFS)
+        "0100D680194B2000", // Pikmin 2 (RomFS)
     };
     int tested = 0;
     for (const char* id : testIds) {
@@ -91,6 +92,6 @@ int main(int argc, char** argv) {
         assert(!fs::exists(x.patch));
     }
 
-    std::cout << "special_dl tests OK: " << tested << "/10 real packs unpacked, SHA-256 verified, installed & rolled back; corrupt rejected\n";
+    std::cout << "special_dl tests OK: " << tested << "/11 real packs unpacked, SHA-256 verified, installed & rolled back; corrupt rejected\n";
     return 0;
 }

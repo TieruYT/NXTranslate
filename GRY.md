@@ -1,12 +1,12 @@
 # Wszystkie obsługiwane gry w NX Translate
 
-Jedna zbiorcza lista wszystkich **197 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
+Jedna zbiorcza lista wszystkich **198 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
 
 | Tryb | Liczba | Jak włączyć |
 |---|---:|---|
 | **Katalog Wi-Fi** | 103 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
 | **Wbudowane łatki IPS (offline)** | 52 | Wybierz okładkę gry → **A → A** (bez Wi-Fi) |
-| **Lokalne paczki specjalne (`desktop/special.py`)** | 22 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
+| **Lokalne paczki specjalne (`desktop/special.py`)** | 23 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
 | **Odblokowanie offline z plików gry (przetestowane)** | 3 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Odblokowanie offline (eksperymentalne)** | 17 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Porty statycznie rekompilowane (`*-nx`)** | 1 | W aplikacji: **R → ZL → Filtr: Porty *-nx → A → A** |
@@ -188,6 +188,7 @@ Jedna zbiorcza lista wszystkich **197 gier** obsługiwanych obecnie przez **NX T
 | **L.A. Noire** | `0100830004FB6000` | `1.2` | @masagrator / PC | RomFS + IPS + config.ini (FR) |
 | **Mario + Rabbids Kingdom Battle** | `010067300059A000` | `1.9.589692` | pogo | RomFS + DLC (2 ID) |
 | **Mario + Rabbids Sparks of Hope** | `0100317013770000` | `1.6.2225577` | pogo | RomFS + DLC (4 ID) |
+| **Pikmin 2** | `0100D680194B2000` | `1.1.0` | SianokosyNadBugiem | RomFS • Wi-Fi 1-klik |
 | **Portal** | `01007BB017812000` | `1.0.3` | @masagrator | RomFS + ExeFS (PortalNXSideLoader) • Wi-Fi 1-klik |
 | **Portal 2** | `0100ABD01785C000` | `1.0.3` | @masagrator | RomFS + ExeFS (PortalNXSideLoader) • Wi-Fi 1-klik |
 | **Rubber Bandits** | `010060801843A000` | `1.6.2.21856` | @masagrator | ExeFS plugin (90DNS/Incognito) • Wi-Fi 1-klik |

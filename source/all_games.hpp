@@ -92,6 +92,7 @@ inline constexpr Meta extras[] = {
     {"0100ABD01785C000","Portal 2","1.0.3","@masagrator"},
     {"0100854015868000","Star Wars: Knights of the Old Republic","1.0.4","LEM • port: Tieru"},
     {"0100B2C016252000","Star Wars: Knights of the Old Republic II – The Sith Lords","1.0.4","KotOR2.pl • port: Tieru"},
+    {"0100D680194B2000","Pikmin 2","1.1.0","SianokosyNadBugiem"},
     {"0100DFC01D57A000","Worms Armageddon: Anniversary Edition","1.0.2","TheMasterWojak • port: Tieru"},
     {"010060801843A000","Rubber Bandits","1.6.2.21856","@masagrator"},
     {"0100207007EB2000","Smoke and Sacrifice","1.2.1","@masagrator"},

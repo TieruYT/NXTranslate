@@ -122,6 +122,10 @@ constexpr Profile profiles[]={
     {"0100B2C016252000","1.0.4","v0.1","KotOR2.pl • port: Tieru",20,64001771,
      "f9f59b8a670af28f8a523762a29df29c61a64166cbd9b72449aa53061f62b80b",
      "","",
+     false,"","RomFS"},
+    {"0100D680194B2000","1.1.0","v1.0","SianokosyNadBugiem",59,182259931,
+     "ffb0b495086c724a2ab84a46fcaf3db6b5367e78c30058e29872b523fe4400fb",
+     "","",
      false,"","RomFS"}
 };
 inline const Profile* find(const string& id,const string& version=""){
@@ -157,6 +161,7 @@ inline uint64_t wifiPackSize(const Profile& p){
         {"0100DFC01D57A000","044973c33e07806884d44f5abce54b2d886da0c6a860ebe705cf71c1f1fe2328",1792429ULL}, // Worms Armageddon: Anniversary Edition
         {"0100854015868000","47a2071fe4a355a16a892cb3de1e8cb45bd2b75eab00b280cc25816951129d82",15483480ULL}, // Star Wars: Knights of the Old Republic
         {"0100B2C016252000","f9f59b8a670af28f8a523762a29df29c61a64166cbd9b72449aa53061f62b80b",64002781ULL}, // Star Wars: Knights of the Old Republic II – The Sith Lords
+        {"0100D680194B2000","ffb0b495086c724a2ab84a46fcaf3db6b5367e78c30058e29872b523fe4400fb",182263383ULL}, // Pikmin 2
     };
     for(const auto& e:uploaded)
         if(!strcmp(p.id,e.id)&&!strcmp(p.dataHash,e.dataHash))return e.packBytes;
