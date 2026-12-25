@@ -68,6 +68,7 @@ constexpr Listing titles[]={
     {0x010021602527C000ULL,0}, // Caput Mortum
     {0x010023A0246E8000ULL,0}, // Spectator 2
     {0x010025400AECE000ULL,0}, // Fortnite
+    {0x010027400CDC6000ULL,0}, // Divinity: Original Sin 2 - Definitive Edition (1.0.6+)
     {0x0100293027A7C000ULL,0}, // SPORTAL
     {0x01002A7025978000ULL,0}, // Outpath
     {0x01002B6026CF4000ULL,0}, // Task Force Ranger - Lead the way!

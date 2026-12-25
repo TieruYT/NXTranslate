@@ -1,16 +1,16 @@
 # Wszystkie obsługiwane gry w NX Translate
 
-Jedna zbiorcza lista wszystkich **197 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
+Jedna zbiorcza lista wszystkich **196 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
 
 | Tryb | Liczba | Jak włączyć |
 |---|---:|---|
 | **Katalog Wi-Fi** | 103 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
-| **Wbudowane łatki IPS (offline)** | 53 | Wybierz okładkę gry → **A → A** (bez Wi-Fi) |
+| **Wbudowane łatki IPS (offline)** | 52 | Wybierz okładkę gry → **A → A** (bez Wi-Fi) |
 | **Lokalne paczki specjalne (`desktop/special.py`)** | 21 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
 | **Odblokowanie offline z plików gry (przetestowane)** | 3 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Odblokowanie offline (eksperymentalne)** | 17 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Porty statycznie rekompilowane (`*-nx`)** | 1 | W aplikacji: **R → ZL → Filtr: Porty *-nx → A → A** |
-| **Baza oficjalnego PL na Switch 1** | 380 ID | Zobacz [OFFICIAL-PL.md](OFFICIAL-PL.md) |
+| **Baza oficjalnego PL na Switch 1** | 381 ID | Zobacz [OFFICIAL-PL.md](OFFICIAL-PL.md) |
 
 > **Dodatkowo:** 20 eksperymentalnych profili Unity Probe i 36 profili importu własnych łatek `.ips` znajdziesz w [docs/IMPORT-IPS.md](docs/IMPORT-IPS.md).
 
@@ -130,7 +130,6 @@ Jedna zbiorcza lista wszystkich **197 gier** obsługiwanych obecnie przez **NX T
 | **Bomber Crew** | `01007900080B6000` | `1.2.0` | @masagrator | Wbudowany IPS offline |
 | **Burnout Paradise Remastered** | `0100DBF01000A000` | `1.0.0` | @masagrator / FLiNSGM | Wbudowany IPS offline • przetestowano na Switchu |
 | **Dark Souls: Remastered** | `01004AB00A260000` | `1.0.3` | @masagrator | Wbudowany IPS offline |
-| **Divinity: Original Sin 2 – Definitive Edition** | `010027400CDC6000` | `1.0.5` | @masagrator / PLSwitchPatches | Wbudowany IPS offline (dla 1.0.5; nowszy update gry 1.0.12) |
 | **DOOM (2017)** | `0100416004C00000` | `1.4, 1.4.1` | @masagrator / FLiNSGM | Wbudowany IPS offline • napisy + dubbing PL • przetestowano na Switchu |
 | **DOOM Eternal** | `0100B1A00D8CE000` | `1.15` | @masagrator | Wbudowany IPS offline |
 | **F1 Manager 2024** | `010072E01CE0E000` | `1.11` | @masagrator | Wbudowany IPS offline |

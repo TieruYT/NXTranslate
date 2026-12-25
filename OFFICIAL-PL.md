@@ -1,6 +1,6 @@
 # Rozpoznawanie języka polskiego na Switchu 1
 
-Wersja 0.18.3+ wyszukuje lokalnie 380 identyfikatorów gier w [bazie aplikacji](source/official.hpp). Z tego 346 wpisów wskazuje język polski w grze, 17 dotyczy dodatków, a 17 wymaga sprawdzenia konkretnego wydania. Lista łączy zgłoszenia dotyczące gier (w tym potwierdzone: *NEW MONOPOLY®*, *PlateUp!*, *Team Sonic Racing*, *Tales of the Shire*, oraz *Sonic Racing: CrossWorlds* — w menu gry: `Extras -> Options -> Language Settings -> Polski`) i dane z [TitleDB](https://github.com/blawar/titledb/blob/master/PL.en.json). Nie wszystkie wydania przetestowano na konsoli.
+Wersja 0.18.3+ wyszukuje lokalnie 381 identyfikatorów gier w [bazie aplikacji](source/official.hpp). Z tego 347 wpisów wskazuje język polski w grze, 17 dotyczy dodatków, a 17 wymaga sprawdzenia konkretnego wydania. Lista łączy zgłoszenia dotyczące gier (w tym potwierdzone: *NEW MONOPOLY®*, *PlateUp!*, *Team Sonic Racing*, *Tales of the Shire*, oraz *Sonic Racing: CrossWorlds* — w menu gry: `Extras -> Options -> Language Settings -> Polski`) i dane z [TitleDB](https://github.com/blawar/titledb/blob/master/PL.en.json). Nie wszystkie wydania przetestowano na konsoli.
 
 ## Jak odczytać status
 
@@ -36,7 +36,7 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | **Thronebreaker: The Witcher Tales** | `0100E910103B4000` | `0100E910103B5001` | Nintendo eShop: `(PL) Thronebreaker Language Pack` (`0100E910103B5001`) |
 | **Torchlight II** | `010090400D366000` | `010090400D367002` | Nintendo eShop: `Polish Language Pack` (`010090400D367002`) |
 
-## 2. Wpisy z informacją o wbudowanym PL (54)
+## 2. Wpisy z informacją o wbudowanym PL (55)
 
 | Gra | Title ID | Podstawa oznaczenia |
 | :--- | :--- | :--- |
@@ -53,6 +53,7 @@ Filtr **Y** obejmuje gry z oficjalnym PL oraz gry z katalogu spolszczeń fanowsk
 | **Darkest Dungeon** | `01008F1008DA6000` | Red Hook Studios — oficjalne polskie napisy |
 | **Diablo II: Resurrected** | `0100726014352000` | Blizzard — oficjalne polskie napisy i dubbing |
 | **Disco Elysium – The Final Cut** | `01006C5015E84000` | ZA/UM — oficjalne polskie napisy (aktualizacja Jamais Vu) |
+| **Divinity: Original Sin 2 – Definitive Edition** | `010027400CDC6000` | Larian Studios — polski do wyboru w menu od wersji 1.0.6 (informacja od @masagrator) |
 | **Dying Light: Platinum Edition** | `01008C8012920000` | Techland — oficjalne polskie napisy |
 | **Fall Guys** | `0100C3C015738000` | Mediatonic / Epic Games — oficjalne polskie napisy |
 | **Fortnite** | `010025400AECE000` | Epic Games — oficjalne polskie napisy i interfejs |

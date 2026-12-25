@@ -469,7 +469,7 @@ int main(int argc,char** argv){
     assert(special::find("01005E701D168000")->nroPatch);
     // Verify unified all-games directory & multi-version IPS lookup.
     {
-        assert(std::size(language::profiles)==56);
+        assert(std::size(language::profiles)==55);
         assert(std::string(language::find("010002100CDCC000","1.0")->version)=="1.0");
         assert(std::string(language::find("010002100CDCC000","1.1")->version)=="1.1");
         assert(std::string(language::find("0100416004C00000","1.4")->version)=="1.4");
@@ -549,7 +549,7 @@ int main(int argc,char** argv){
         assert(!special::outdated(*special::find("0100E65002BB8000"),"9.9.9"));
         std::cout<<"Game update with two IPS or special profiles: undo and reinstall OK\n";
         auto rows=allgames::collect({},{},{"0100416004C00000"});
-        assert(rows.size()==94);
+        assert(rows.size()==93);
         assert(rows.front().id=="0100416004C00000"&&rows.front().owned&&rows.front().kind==allgames::Kind::Ips);
         int ips=0,spec=0,loc=0,port=0;
         for(const auto& r:rows){
@@ -560,10 +560,10 @@ int main(int argc,char** argv){
             if(r.id=="01004AB00A260000")assert(r.version=="1.0.3");
             if(r.id=="010090400D366000")assert(r.version=="1.0.3");
         }
-        assert(ips==53&&spec==20&&loc==20&&port==1);
-        std::cout<<"Unified all-games directory OK: "<<rows.size()<<" non-WiFi entries (56 IPS profiles, 1 *-nx port)\n";
+        assert(ips==52&&spec==20&&loc==20&&port==1);
+        std::cout<<"Unified all-games directory OK: "<<rows.size()<<" non-WiFi entries (55 IPS profiles, 1 *-nx port)\n";
     }
-    std::cout<<"All 56 built-in offline IPS profiles and 21 special profiles OK\n";
+    std::cout<<"All 55 built-in offline IPS profiles and 21 special profiles OK\n";
     std::cout<<"Unknown targets, isolated trial, undo and compatibility evidence OK\n";
     std::cout<<"One-game mismatch review, explicit X and B cancel OK\n";
     std::cout<<"Official PL, DLC pagination, wrong pack and unreadable status OK\n";

@@ -38,9 +38,11 @@ Rozpoznanie Title ID wyświetla opcję próby. Program weryfikuje układ danych 
 - **Na karcie SD** program używa wyłącznie wolnego katalogu tytułu w `atmosphere/contents`. Cofnięcie przenosi zweryfikowaną kopię do `switch/NXTranslate/local-pl`. Zmiany w plikach lub dodatkowy mod blokują przenoszenie. Kopie pozostają na karcie.
 - **Zgłoszenia** powinny zawierać nazwę gry, Title ID, numer wersji z HOME, wynik próby w aplikacji i zachowanie w grze. Nie dołączaj plików gry.
 
-## Dziesięć gier z łatkami IPS masagratora
+## Dziewięć gier z łatkami IPS masagratora
 
-Od wersji **0.16.0** **wszystkie 10 łatek IPS** masagratora (2 z [FLiNSGM](https://github.com/masagrator/FLiNSGM) oraz 8 z [PLSwitchPatches](https://github.com/masagrator/PLSwitchPatches/tree/1855c42a34cfdbec5d83d86d836cc474aaf3636b)) jest wbudowane bezpośrednio w aplikację i działa **100% offline** (bez Wi-Fi). W bibliotece wybierz okładkę i naciśnij **A**, następnie potwierdź przyciskiem **A**. Zamknij grę przed zmianą i uruchom ją ponownie po instalacji. **A → Cofnij IPS** przenosi własną łatkę do lokalnego folderu na SD. Możesz ją później przywrócić offline.
+Od wersji **0.16.0** **łatki IPS** masagratora (2 z [FLiNSGM](https://github.com/masagrator/FLiNSGM) oraz 7 z [PLSwitchPatches](https://github.com/masagrator/PLSwitchPatches/tree/1855c42a34cfdbec5d83d86d836cc474aaf3636b)) są wbudowane bezpośrednio w aplikację i działają **100% offline** (bez Wi-Fi). W bibliotece wybierz okładkę i naciśnij **A**, następnie potwierdź przyciskiem **A**. Zamknij grę przed zmianą i uruchom ją ponownie po instalacji. **A → Cofnij IPS** przenosi własną łatkę do lokalnego folderu na SD. Możesz ją później przywrócić offline.
+
+**Divinity: Original Sin 2 – Definitive Edition** nie jest już na liście: od wersji 1.0.6 język polski wybiera się w menu gry.
 
 | Gra | Wersja gry | Title ID | Tryb | Uwagi |
 |---|---|---|---|---|
@@ -50,7 +52,6 @@ Od wersji **0.16.0** **wszystkie 10 łatek IPS** masagratora (2 z [FLiNSGM](http
 | Gra | Wersja gry | Title ID | Pliki IPS |
 |---|---|---|---:|
 | Sid Meier’s Civilization VI | 1.2.2 | `010044500C182000` | 1 |
-| Divinity: Original Sin 2 – Definitive Edition | 1.0.5 | `010027400CDC6000` | 1 |
 | Hotline Miami Collection | 1.0.3 | `0100D0E00E51E000` | 2 |
 | Mages of Mystralia | 1.0.1 | `0100549008C9C000` | 1 |
 | Serial Cleaner | 1.0.1 | `0100818008004000` | 1 |

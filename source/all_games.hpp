@@ -20,12 +20,11 @@ struct Row {
 
 struct Meta { const char *id, *name, *ver, *author; };
 inline constexpr Meta extras[] = {
-    // Built-in offline IPS (53 unique games, 55 profiles + Wonder)
+    // Built-in offline IPS (52 unique games, 54 profiles + Wonder)
     {"010015100B514000","Super Mario Bros. Wonder","1.1.0, 1.2.0, 1.2.1","@masagrator / GPP"},
     {"0100DBF01000A000","Burnout Paradise Remastered","1.0.0","@masagrator / FLiNSGM"},
     {"0100416004C00000","DOOM (2017)","1.4, 1.4.1","@masagrator / FLiNSGM"},
     {"010044500C182000","Sid Meier's Civilization VI","1.2.2, 1.2.19","@masagrator"},
-    {"010027400CDC6000","Divinity: Original Sin 2","1.0.5","@masagrator"},
     {"0100D0E00E51E000","Hotline Miami Collection","1.0.3, 2.0.3","@masagrator"},
     {"0100549008C9C000","Mages of Mystralia","1.0.1","@masagrator"},
     {"0100818008004000","Serial Cleaner","1.0.1","@masagrator"},

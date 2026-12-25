@@ -6,7 +6,7 @@
 
 NX Translate downloads, installs and updates Polish translations directly on a Nintendo Switch running Atmosphère. The library shows official Polish language support, translation availability and detected mods.
 
-**[Download the NRO](https://github.com/TieruYT/NXTranslate/releases/download/v0.20.9/NXTranslate-0.20.9.nro)** · **[All games (197)](GRY.md)** · [Wi-Fi catalog (103)](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Releases](https://github.com/TieruYT/NXTranslate/releases)
+**[Download the NRO](https://github.com/TieruYT/NXTranslate/releases/download/v0.20.9/NXTranslate-0.20.9.nro)** · **[All games (196)](GRY.md)** · [Wi-Fi catalog (103)](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Releases](https://github.com/TieruYT/NXTranslate/releases)
 
 ## Getting started
 
