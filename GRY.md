@@ -1,12 +1,12 @@
 # Wszystkie obsługiwane gry w NX Translate
 
-Jedna zbiorcza lista wszystkich **196 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
+Jedna zbiorcza lista wszystkich **197 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
 
 | Tryb | Liczba | Jak włączyć |
 |---|---:|---|
 | **Katalog Wi-Fi** | 103 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
 | **Wbudowane łatki IPS (offline)** | 53 | Wybierz okładkę gry → **A → A** (bez Wi-Fi) |
-| **Lokalne paczki specjalne (`desktop/special.py`)** | 20 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
+| **Lokalne paczki specjalne (`desktop/special.py`)** | 21 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
 | **Odblokowanie offline z plików gry (przetestowane)** | 3 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Odblokowanie offline (eksperymentalne)** | 17 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Porty statycznie rekompilowane (`*-nx`)** | 1 | W aplikacji: **R → ZL → Filtr: Porty *-nx → A → A** |
@@ -195,6 +195,7 @@ Jedna zbiorcza lista wszystkich **196 gier** obsługiwanych obecnie przez **NX T
 | **Saints Row: The Third – The Full Package** | `0100DE600BEEE000` | `1.6.1` | @masagrator | IPS + config.ini (ES) • Wi-Fi 1-klik |
 | **Smoke and Sacrifice** | `0100207007EB2000` | `1.2.1` | @masagrator | ExeFS plugin • Wi-Fi 1-klik |
 | **Sniper Elite 4** | `010007B010FCC000` | `1.0.3` | @masagrator | RomFS + IPS • Wi-Fi 1-klik |
+| **Star Wars: Knights of the Old Republic** | `0100854015868000` | `1.0.4` | LEM • port: Tieru | RomFS • Wi-Fi 1-klik • przetestowano na Switchu |
 | **Stardew Valley** | `0100E65002BB8000` | `1.6.15.13` | DNKSH Team / MartinJHN | RomFS (.xnb, pt-BR) • Wi-Fi 1-klik • przetestowano na Switchu |
 | **Super Mario 3D All-Stars** | `010049900F546000` | `1.1.1` | Gracek | RomFS (4 ID) |
 | **Tales of Eternia Remastered** | `010006E0230AC000` | `2.1.0` | talesofmaniac | RomFS + NRO IPS |
