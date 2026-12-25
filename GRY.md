@@ -1,10 +1,10 @@
 # Wszystkie obsługiwane gry w NX Translate
 
-Jedna zbiorcza lista wszystkich **195 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
+Jedna zbiorcza lista wszystkich **196 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
 
 | Tryb | Liczba | Jak włączyć |
 |---|---:|---|
-| **Katalog Wi-Fi** | 102 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
+| **Katalog Wi-Fi** | 103 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
 | **Wbudowane łatki IPS (offline)** | 53 | Wybierz okładkę gry → **A → A** (bez Wi-Fi) |
 | **Lokalne paczki specjalne (`desktop/special.py`)** | 20 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
 | **Odblokowanie offline z plików gry (przetestowane)** | 3 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
@@ -41,6 +41,7 @@ Jedna zbiorcza lista wszystkich **195 gier** obsługiwanych obecnie przez **NX T
 | **Final Fantasy XII: The Zodiac Age** | `0100EB100AB42000` | Oryginał: ffgriever (tłumaczenie), Robin, Emooni, dweYn, Minako (korekta i testy), Berion (grafiki); port Switch: ffgriever, @masagrator; testy: @masagrator, Dav4dPL, DigitalMan | `FFXIIPL-1.1.0 • uwaga` | `1.1.0` | 87.6 MiB |
 | **Game Center CX Arino's Challenge 1+2 Replay** | `0100FE701B48E000` | kofii | `ZIP b82a5ce1` | do sprawdzenia | 915.1 MiB |
 | **Gas Guzzlers Extreme** | `0100366013DA8000` | @masagrator | `GasGuzzlersExtremePL-1.8.0.210919 • uwaga` | `1.8.0.210919` | 2.4 MiB |
+| **Hollow Knight: Silksong** | `010013C00E930000` | SianokosyNadBugiem | `v1.0` | `1.1.33182` • ustaw English | 21.3 MiB |
 | **Inscryption** | `010027F017B12000` | kofii | `2.1` | `1.41.2` | 366.1 MiB |
 | **Legacy of Kain: Soul Reaver 1&2 Remastered** | `010079901C898000` | Nosgothica • port Switch: Tieru | `Test 1` | do sprawdzenia | 22.8 MiB |
 | **Life is Strange 2** | `0100FD101186C000` | Oryginał: discord.gg/MWmpQMZJJq; port Switch: Grupa Baxa | `LifeIsStrange2PL_1.2.1-1.1.0` | `1.1.0` | 1.4 MiB |
