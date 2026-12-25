@@ -3,6 +3,7 @@
 #include <map>
 #include <string_view>
 #include <vector>
+#include "rayman_pl.hpp"
 
 // Local, fixed-size language edits following masagrator/FLiNSGM.
 // The shipped program contains no game data.
@@ -160,8 +161,9 @@ inline bool unity(string& s,Kind kind){
     return true;
 }
 // UbiArt Framework localisation.loc8: rebuild English (lang_id=0) using Polish (lang_id=10)
-// strings wherever Polish is non-empty, falling back to English for empty Switch-only entries
-// (preventing "<EMPTY:...>" placeholders). Leave all other languages and trailer intact.
+// strings wherever Polish is non-empty. Entries that are empty or English in the Polish slot
+// come from rayman_pl.hpp; the rest falls back to English (preventing "<EMPTY:...>"
+// placeholders). Leave all other languages and trailer intact.
 inline bool loc8(string& s){
     auto be32=[&](size_t i){return __builtin_bswap32(word(s,i));};
     auto putBe32=[&](string& out,uint32_t v){
@@ -204,6 +206,8 @@ inline bool loc8(string& s){
     for(auto [eid,enText]:enEntries){
         auto it=plMap.find(eid);
         View chosen=(it!=plMap.end()&&!it->second.empty())?it->second:enText;
+        auto own=raymanpl::find(chosen);
+        if(!own.empty())chosen=own;
         if(it!=plMap.end()&&!it->second.empty())++usedPl;
         else if(!enText.empty())++fallbackEn;
         putBe32(rebuilt,eid);

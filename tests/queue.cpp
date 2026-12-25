@@ -454,6 +454,21 @@ int main(int argc,char** argv){
         batch::Item probe;probe.id=prof.id;probe.version=prof.version;probe.state=State::WonderPatch;
         assert(queueui::plan::method(probe)=="built-in-IPS");
     }
+    // Rayman Legends: Polish slot, then our texts for its gaps, then English.
+    {
+        auto be=[](uint32_t v){string s;for(int i=24;i>=0;i-=8)s+=char(v>>i);return s;};
+        auto block=[&](uint32_t id,std::vector<string> t){
+            string s=be(id)+be(uint32_t(t.size()));
+            for(size_t i=0;i<t.size();++i)s+=be(uint32_t(i))+be(uint32_t(t[i].size()))+t[i];
+            return s;
+        };
+        std::vector<string> en={"Teensies","Press [a.act] to make [m.act] cut the rope","Press [b.act] to jump","TBD"};
+        string file=be(2)+block(0,en)+block(10,{"Małaki","","Press [b.act] to jump",""})+"end";
+        assert(localpl::loc8(file));
+        assert(file==be(2)+block(0,{"Małaki","Naciśnij [a.act], by [m.act] przeciął linę","Naciśnij [b.act], aby skoczyć","TBD"})+
+            block(10,{"Małaki","","Press [b.act] to jump",""})+"end");
+        assert(raymanpl::find("[a][b]unknown").empty()&&raymanpl::find("[a").empty()&&raymanpl::find("").empty());
+    }
     // Verify special.hpp profiles including dual-version Zelda TOTK and multi-ID entries.
     assert(std::size(special::profiles)==23);
     assert(special::find("0100E65002BB8000","1.6.15.13")!=nullptr);
