@@ -82,6 +82,7 @@ SPECIAL_NAMES = {
     ("0100ABD01785C000", "1.0.3"): ("Portal 2", "@masagrator", "RomFS + ExeFS (PortalNXSideLoader) • Wi-Fi 1-klik"),
     ("010060801843A000", "1.6.2.21856"): ("Rubber Bandits", "@masagrator", "ExeFS plugin (90DNS/Incognito) • Wi-Fi 1-klik"),
     ("0100854015868000", "1.0.4"): ("Star Wars: Knights of the Old Republic", "LEM • port: Tieru", "RomFS • Wi-Fi 1-klik • przetestowano na Switchu"),
+    ("0100B2C016252000", "1.0.4"): ("Star Wars: Knights of the Old Republic II – The Sith Lords", "KotOR2.pl • port: Tieru", "RomFS • Wi-Fi 1-klik • przetestowano na Switchu"),
     ("0100DFC01D57A000", "1.0.2"): ("Worms Armageddon: Anniversary Edition", "TheMasterWojak • port: Tieru", "RomFS • Wi-Fi 1-klik"),
     ("0100207007EB2000", "1.2.1"): ("Smoke and Sacrifice", "@masagrator", "ExeFS plugin • Wi-Fi 1-klik"),
 }

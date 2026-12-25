@@ -130,6 +130,12 @@ inline bool changeSpecial(const Item& row){
             text(64,480,19,amber,tr("Gra zamyka się po starcie? Do SaltySD/exceptions.txt dopisz X0100854015868000",
                 "Game closes at launch? Add X0100854015868000 to SaltySD/exceptions.txt"));
         }
+        else if(install&&row.id=="0100B2C016252000"){
+            text(64,440,19,sky,tr("Podmienia język angielski (wybierz English). Wymaga Atmosphère 1.9.3 lub nowszej.",
+                "Replaces the English slot (choose English). Needs Atmosphère 1.9.3 or newer."));
+            text(64,480,19,amber,tr("Gra zamyka się po starcie? Do SaltySD/exceptions.txt dopisz X0100B2C016252000",
+                "Game closes at launch? Add X0100B2C016252000 to SaltySD/exceptions.txt"));
+        }
         else if(install&&row.id=="0100DFC01D57A000")
             text(64,440,19,sky,tr("Podmienia język angielski. W konsoli lub w grze wybierz English.",
                 "Replaces the English slot. Set the console or the game to English."));
@@ -180,6 +186,12 @@ inline bool downloadAndInstallSpecial(const Item& row){
                 "Replaces the English slot. Set the console or the game to English."));
             text(64,480,19,amber,tr("Gra zamyka się po starcie? Do SaltySD/exceptions.txt dopisz X0100854015868000",
                 "Game closes at launch? Add X0100854015868000 to SaltySD/exceptions.txt"));
+        }
+        else if(row.id=="0100B2C016252000"){
+            text(64,440,19,sky,tr("Podmienia język angielski (wybierz English). Wymaga Atmosphère 1.9.3 lub nowszej.",
+                "Replaces the English slot (choose English). Needs Atmosphère 1.9.3 or newer."));
+            text(64,480,19,amber,tr("Gra zamyka się po starcie? Do SaltySD/exceptions.txt dopisz X0100B2C016252000",
+                "Game closes at launch? Add X0100B2C016252000 to SaltySD/exceptions.txt"));
         }
         else if(row.id=="0100DFC01D57A000")
             text(64,440,19,sky,tr("Podmienia język angielski. W konsoli lub w grze wybierz English.",
