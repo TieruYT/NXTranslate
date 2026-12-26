@@ -267,6 +267,34 @@ inline bool unpack(const string& packPath, const Paths& x, const Profile& p, Pro
     return true;
 }
 
+// Swap an earlier pack for the current one. The old files leave only after the
+// new ones are downloaded and verified, and return when the swap fails.
+template<class Report, class Fetch>
+inline bool replace(const Paths& x, const Profile& p, const string& version, bool installed,
+                    Report report, Fetch download, string& err) {
+    special::Check chk{p, report};
+    const auto* o = chk.old(x);
+    if (!o) { err = "Zmieniono pliki starszej paczki"; return false; }
+    const bool live = !installer::available(x.live);
+    const string keep = x.box + "/old-" + string(o->dataHash).substr(0, 12);
+    err = "Nie można odłożyć starszej paczki";
+    if (!removeTree(keep) || (!live && rename(x.data.c_str(), keep.c_str()) != 0)) return false;
+    err.clear();
+    if (!download()) {
+        if (!live) rename(keep.c_str(), x.data.c_str());
+        return false;
+    }
+    bool aside = !live || rename(x.live.c_str(), keep.c_str()) == 0;
+    if (aside && special::change(x, p, version, installed, special::State::LocalReady, report)) {
+        removeTree(keep);
+        return true;
+    }
+    removeTree(x.data);
+    if (aside) rename(keep.c_str(), (live ? x.live : x.data).c_str());
+    err = "Przerwano. Starsza paczka działa dalej.";
+    return false;
+}
+
 template<class Report>
 inline bool fetch(const Paths& x, const Profile& p, const feed::Config& cfg, Report report, string& err,
                   const PhaseFn& onPhase = {}) {

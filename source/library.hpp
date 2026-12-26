@@ -167,7 +167,8 @@ inline bool downloadAndInstallSpecial(const Item& row){
     if(!p||!special::hasWifi(*p))return false;
     {
         ScreenFrame frame;
-        text(64,84,26,mint,tr("Pobrać i zainstalować przez Wi-Fi?","Download and install via Wi-Fi?"));
+        text(64,84,26,mint,row.state==State::LocalUpdate?tr("Zaktualizować spolszczenie przez Wi-Fi?","Update the translation via Wi-Fi?"):
+            tr("Pobrać i zainstalować przez Wi-Fi?","Download and install via Wi-Fi?"));
         text(64,175,34,white,row.game,1140);
         text(64,235,22,sky,row.version+"     /     "+p->author+"     /     "+sizeText(p->bytes));
         text(64,320,22,amber,*p->ipsName?tr("Paczka zawiera RomFS + łatkę IPS. Weryfikacja SHA-256 po pobraniu.",
@@ -193,9 +194,13 @@ inline bool downloadAndInstallSpecial(const Item& row){
             text(64,480,19,amber,tr("Gra zamyka się po starcie? Do SaltySD/exceptions.txt dopisz X0100B2C016252000",
                 "Game closes at launch? Add X0100B2C016252000 to SaltySD/exceptions.txt"));
         }
-        else if(row.id=="0100DFC01D57A000"||row.id=="0100D680194B2000")
+        else if(row.id=="0100DFC01D57A000"||row.id=="0100D680194B2000"){
             text(64,440,19,sky,tr("Podmienia język angielski. W konsoli lub w grze wybierz English.",
                 "Replaces the English slot. Set the console or the game to English."));
+            if(row.id=="0100DFC01D57A000")
+                text(64,480,19,sky,tr("Zestaw głosów English mówi po polsku. Inne głosy wybierzesz w edytorze drużyn.",
+                    "The English voice set speaks Polish. Pick other voices in the team editor."));
+        }
         else if(row.id=="010060801843A000")
             text(64,440,19,amber,tr("Uwaga: zalecane 90DNS / Incognito (plugin ExeFS).",
                 "Note: 90DNS / Incognito recommended (ExeFS plugin)."));
@@ -276,6 +281,15 @@ inline bool downloadAndInstallSpecial(const Item& row){
         return true;
     };
     string err;
+    if(row.state==State::LocalUpdate){
+        bool ok=specialdl::replace(x,*p,row.version,installed(strtoull(p->id,nullptr,16)),localProgress(row),
+            [&]{return specialdl::fetch(x,*p,cfg,dlProg,err,onPhase);},err);
+        curl_global_cleanup();
+        if(!ok&&!cancelled)reports::error("special.update",err,row.id,row.version);
+        note=ok?tr("Zaktualizowano spolszczenie przez Wi-Fi.","Translation updated via Wi-Fi."):
+            cancelled?tr("Anulowano pobieranie.","Download cancelled."):err;
+        return ok;
+    }
     bool fetched=specialdl::fetch(x,*p,cfg,dlProg,err,onPhase);
     curl_global_cleanup();
     if(!fetched){
@@ -476,7 +490,7 @@ struct Library {
                 if(quit)return;
                 if(check.stopped){skip=true;row.state=State::LocalSkipped;}
                 if(row.state==State::LocalManual)identified[id]=true;
-                g.managed=row.state==State::LocalActive||row.state==State::LocalRecover;
+                g.managed=row.state==State::LocalActive||row.state==State::LocalRecover||row.state==State::LocalUpdate;
                 g.mod=g.managed||row.state==State::LocalManual||exists(content(g.id)+"romfs")||exists(content(g.id)+"ZeldaPL");
                 rows.push_back(std::move(row));
             }else if(it!=homeCatalog.end()){
@@ -595,7 +609,7 @@ struct Library {
             if(!quit)rebuild();
             return;
         }
-        if(auto p=special::find(id,rows[cursor].version);(k&HidNpadButton_A)&&p&&state==State::LocalMissing&&special::hasWifi(*p)){
+        if(auto p=special::find(id,rows[cursor].version);(k&HidNpadButton_A)&&p&&(state==State::LocalMissing||state==State::LocalUpdate)&&special::hasWifi(*p)){
             downloadAndInstallSpecial(rows[cursor]);
             changed.insert(id);
             if(!quit)rebuild();

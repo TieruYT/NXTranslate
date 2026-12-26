@@ -111,8 +111,8 @@ constexpr Profile profiles[]={
      "900a76bd3c0c88ed7878efbab26ddf2850780bb70a875e4261a06181a6c64a5f",
      "","",
      false,"","ExeFS plugin"},
-    {"0100DFC01D57A000","1.0.2","v0.1","TheMasterWojak • port: Tieru",22,1791274,
-     "044973c33e07806884d44f5abce54b2d886da0c6a860ebe705cf71c1f1fe2328",
+    {"0100DFC01D57A000","1.0.2","v0.2","TheMasterWojak • port: Tieru",132,7447282,
+     "312e1c9dc3265efee5df647c70dfc26429f08191d755c484184f9b61d7de4eed",
      "","",
      false,"","RomFS"},
     {"0100854015868000","1.0.4","v0.1","LEM • port: Tieru",29,15482027,
@@ -127,6 +127,11 @@ constexpr Profile profiles[]={
      "ffb0b495086c724a2ab84a46fcaf3db6b5367e78c30058e29872b523fe4400fb",
      "","",
      false,"","RomFS"}
+};
+// Earlier packs for the same game version. The app replaces them with the profile above.
+struct Old {const char *id,*release;size_t files;uint64_t bytes;const char* dataHash;};
+constexpr Old replaced[]={
+    {"0100DFC01D57A000","v0.1",22,1791274,"044973c33e07806884d44f5abce54b2d886da0c6a860ebe705cf71c1f1fe2328"}
 };
 inline const Profile* find(const string& id,const string& version=""){
     const Profile* fallback=nullptr;
@@ -158,7 +163,7 @@ inline uint64_t wifiPackSize(const Profile& p){
         {"0100207007EB2000","900a76bd3c0c88ed7878efbab26ddf2850780bb70a875e4261a06181a6c64a5f",24872ULL},    // Smoke and Sacrifice
         {"0100DE600BEEE000","c0205038e0b45b467c57c0d88bc06b4e2a08cf4ef8cbc75f39ad4ea4773368cc",139ULL},      // Saints Row III
         {"0100E65002BB8000","bfec48d86fc25623c13cf05755d762b2c9f5e50d1a4c2d518eed715ad43907f5",53488058ULL}, // Stardew Valley
-        {"0100DFC01D57A000","044973c33e07806884d44f5abce54b2d886da0c6a860ebe705cf71c1f1fe2328",1792429ULL}, // Worms Armageddon: Anniversary Edition
+        {"0100DFC01D57A000","312e1c9dc3265efee5df647c70dfc26429f08191d755c484184f9b61d7de4eed",7454734ULL}, // Worms Armageddon: Anniversary Edition
         {"0100854015868000","47a2071fe4a355a16a892cb3de1e8cb45bd2b75eab00b280cc25816951129d82",15483480ULL}, // Star Wars: Knights of the Old Republic
         {"0100B2C016252000","f9f59b8a670af28f8a523762a29df29c61a64166cbd9b72449aa53061f62b80b",64002781ULL}, // Star Wars: Knights of the Old Republic II – The Sith Lords
         {"0100D680194B2000","ffb0b495086c724a2ab84a46fcaf3db6b5367e78c30058e29872b523fe4400fb",182263383ULL}, // Pikmin 2
@@ -288,11 +293,21 @@ struct Check {
     Kind tree(const string& dir,bool ips=false,bool preview=false){
         return treeSpec(dir,p.id,p.files,p.bytes,ips?p.ipsHash:p.dataHash,ips,preview);
     }
+    // An intact earlier pack, active or put aside on SD. RomFS-only packs.
+    const Old* old(const Paths& x,bool preview=false){
+        if(*p.ipsName||extraCount(p))return nullptr;
+        auto dir=installer::available(x.live)?x.data:x.live;
+        for(auto& o:replaced)
+            if(!strcmp(o.id,p.id)&&strcmp(o.dataHash,p.dataHash)&&wonder::matches(dir+"/nx-owner.txt",string(p.id)+" "+o.dataHash+"\n"))
+                return treeSpec(dir,p.id,o.files,o.bytes,o.dataHash,false,preview)==Kind::Owned?&o:nullptr;
+        return nullptr;
+    }
     bool hasIpsFile(const string& dir)const{
         return !installer::missing(dir+"/"+p.ipsName)||(*p.ipsName2&&!installer::missing(dir+"/"+p.ipsName2));
     }
     State inspect(const Paths& x,const string& version,bool installed,bool preview=false){
         if(!x.safe())return State::LocalConflict;
+        if(installed&&version==p.version&&old(x,preview))return State::LocalUpdate;
         bool paired=*p.ipsName,loaded=!installer::available(x.live),hasIps=!installer::missing(x.ips);
         size_t extras=extraCount(p);
         bool anyExtraLive=false;

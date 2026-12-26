@@ -33,7 +33,7 @@ inline int priority(State state){
     switch(state){
     case State::Ready:return 0;
     case State::Update:return 1;
-    case State::ImportReady:case State::ConfigReady:case State::LocalReady:case State::LocalRecover:case State::Inbox:return 2;
+    case State::ImportReady:case State::ConfigReady:case State::LocalReady:case State::LocalRecover:case State::LocalUpdate:case State::Inbox:return 2;
     case State::ImportActive:case State::ConfigActive:case State::LocalActive:case State::LocalManual:
     case State::WonderManaged:case State::WonderDetected:case State::Official:case State::PackDetected:
     case State::Installed:case State::External:return 3;
@@ -52,7 +52,7 @@ inline int order(const Item& row,bool all=true){
         auto p=special::find(row.id,row.version);
         return p&&special::hasWifi(*p)?0:2;
     }
-    case State::Update:case State::LocalRecover:case State::WonderOld:case State::ImportOld:case State::Inbox:return 1;
+    case State::Update:case State::LocalUpdate:case State::LocalRecover:case State::WonderOld:case State::ImportOld:case State::Inbox:return 1;
     case State::Absent:case State::OfficialCheck:return 4;
     case State::Official:return all?7:5;
     default:break;
@@ -241,13 +241,15 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
                 tr("Inna wersja gry. Cofnij paczkę.","Game version changed. Undo pack."):
             row.state==State::LocalRecover?tr("Cofnij przed startem gry.","Roll back before playing."):
             row.state==State::LocalActive?tr("Cofanie zachowa paczkę na SD.","Undo keeps the package on SD."):
+            row.state==State::LocalUpdate?tr("A   Aktualizuj PL (Wi-Fi)","A   Update PL (Wi-Fi)"):
             row.state==State::LocalReady&&row.id==special::Noire?tr("A   Sprawdź i zainstaluj","A   Verify and install"):
             row.state==State::LocalReady?tr("Zweryfikowano pliki na SD.","SD files verified."):
             row.state==State::LocalSkipped?tr("Odśwież bibliotekę.","Refresh the library."):
             row.state==State::LocalMissing&&special::hasWifi(*p)?tr("A   Pobierz i włącz PL (Wi-Fi)","A   Download & install (Wi-Fi)"):
             tr("Lokalna paczka z PC","Local package from PC");
-        text(895,472,16,row.state==State::LocalMissing&&special::hasWifi(*p)?mint:white,hint,320);
-        text(895,507,16,muted,row.state==State::LocalMissing&&special::hasWifi(*p)?"Wi-Fi • "+sizeText(p->bytes):"switch/NXTranslate/special/",320);
+        bool wifi=row.state==State::LocalMissing||row.state==State::LocalUpdate;
+        text(895,472,16,wifi&&special::hasWifi(*p)?mint:white,hint,320);
+        text(895,507,16,muted,wifi&&special::hasWifi(*p)?"Wi-Fi • "+sizeText(p->bytes):"switch/NXTranslate/special/",320);
     }else if(official::known(row.state)){
         text(895,315,16,muted,tr("Wersja gry","Game version"));
         text(895,344,20,white,row.version.empty()?"—":row.version,320);
@@ -393,7 +395,7 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
               (row.state==State::WonderManaged||row.state==State::WonderOld)?tr("A   Cofnij IPS","A   Undo IPS"):
               row.state==State::Ready?tr("A   Spolszcz grę","A   Install translation"):
               row.state==State::Occupied?tr("A   Odłóż stary mod","A   Set old mod aside"):
-              row.state==State::Update?tr("A   Aktualizuj","A   Update"):tr("A   Szczegóły gry","A   Game details"),350);
+              (row.state==State::Update||row.state==State::LocalUpdate)?tr("A   Aktualizuj","A   Update"):tr("A   Szczegóły gry","A   Game details"),350);
         text(461,686,20,white,tr("X   Lista i narzędzia","X   List and tools"));
         text(883,686,20,white,tr("R   Panel Wi-Fi","R   Wi-Fi dashboard"));
         return;

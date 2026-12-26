@@ -51,6 +51,7 @@ inline string label(State s){
     case State::LocalManual:return tr("Wgrano ręcznie","Manual install");
     case State::LocalActive:return tr("Wgrano z SD (NX)","SD install (NX)");
     case State::LocalRecover:return tr("Cofnij paczkę","Undo this pack");
+    case State::LocalUpdate:return tr("Aktualizacja PL","PL pack update");
     case State::LocalSkipped:return tr("Pominięto skan","Scan skipped");
     case State::WonderVersion:return tr("PL • sprawdź wersję","PL • check version");
     case State::WonderPatch:return tr("PL • wymagany IPS","PL • IPS required");

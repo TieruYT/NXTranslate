@@ -92,6 +92,47 @@ int main(int argc, char** argv) {
         assert(!fs::exists(x.patch));
     }
 
+    // 4. An earlier pack is replaced as a whole, or stays as it was
+    for (const auto& o : special::replaced) {
+        auto p = special::find(o.id);
+        assert(p && special::hasWifi(*p) && std::string(o.dataHash) != p->dataHash && std::string(o.release) != p->release);
+        special::Profile prev = *p;
+        prev.release = o.release; prev.files = o.files; prev.bytes = o.bytes; prev.dataHash = o.dataHash;
+        fs::path sd = root / "replace";
+        special::Paths x(sd.string(), *p);
+        std::string err;
+        auto state = [&] { special::Check chk{*p, okProg}; return chk.inspect(x, p->version, true); };
+        auto setup = [&](bool live) {
+            fs::remove_all(sd);
+            fs::create_directories(sd);
+            assert(specialdl::unpack((packs / specialdl::assetName(prev)).string(), x, prev, okProg, err));
+            if (live) assert(special::change(x, prev, prev.version, true, special::State::LocalReady, okProg));
+            assert(state() == special::State::LocalUpdate);
+        };
+        auto fetch = [&] { return specialdl::unpack((packs / specialdl::assetName(*p)).string(), x, *p, okProg, err); };
+        auto offline = [&] { err = "offline"; return false; };
+        auto leftovers = [&] {
+            for (const auto& e : fs::directory_iterator(x.box))
+                if (e.path().filename().string().starts_with("old-")) return true;
+            return false;
+        };
+        for (bool live : {true, false}) {
+            setup(live);
+            assert(!specialdl::replace(x, *p, p->version, true, okProg, offline, err) && err == "offline");
+            assert(state() == special::State::LocalUpdate && !leftovers() && fs::exists(live ? x.live : x.data));
+            assert(!specialdl::replace(x, *p, p->version, false, okProg, fetch, err) && !err.empty());
+            assert(state() == special::State::LocalUpdate && !leftovers() && fs::exists(live ? x.live : x.data));
+            assert(specialdl::replace(x, *p, p->version, true, okProg, fetch, err) && err.empty());
+            assert(state() == special::State::LocalActive && !leftovers() && !fs::exists(x.data));
+            assert(special::change(x, *p, p->version, true, special::State::LocalActive, okProg));
+            assert(state() == special::State::LocalReady);
+        }
+        setup(true);
+        std::ofstream(fs::path(x.live) / "romfs/extra.bin") << "own";
+        assert(state() == special::State::LocalConflict);
+        assert(!specialdl::replace(x, *p, p->version, true, okProg, fetch, err) && fs::exists(fs::path(x.live) / "romfs/extra.bin"));
+    }
+
     std::cout << "special_dl tests OK: " << tested << "/11 real packs unpacked, SHA-256 verified, installed & rolled back; corrupt rejected\n";
     return 0;
 }
