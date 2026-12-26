@@ -1,16 +1,16 @@
 # Wszystkie obsługiwane gry w NX Translate
 
-Jedna zbiorcza lista wszystkich **198 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
+Jedna zbiorcza lista wszystkich **201 gier** obsługiwanych obecnie przez **NX Translate** (niezależnie od tego, czy są w katalogu Wi-Fi, wbudowane offline, czy jako lokalne paczki SD).
 
 | Tryb | Liczba | Jak włączyć |
 |---|---:|---|
-| **Katalog Wi-Fi** | 103 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
+| **Katalog Wi-Fi** | 106 | W aplikacji: **R → Y → Y** (pobieranie bezpośrednio na Switchu) |
 | **Wbudowane łatki IPS (offline)** | 52 | Wybierz okładkę gry → **A → A** (bez Wi-Fi) |
 | **Lokalne paczki specjalne (`desktop/special.py`)** | 23 wydań | Przygotuj oryginalny ZIP autora na PC → **A → A** na okładce |
 | **Odblokowanie offline z plików gry (przetestowane)** | 3 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Odblokowanie offline (eksperymentalne)** | 17 | Uruchom tę grę z **R** → **NX Translate** → **A → A** |
 | **Porty statycznie rekompilowane (`*-nx`)** | 1 | W aplikacji: **R → ZL → Filtr: Porty *-nx → A → A** |
-| **Baza oficjalnego PL na Switch 1** | 381 ID | Zobacz [OFFICIAL-PL.md](OFFICIAL-PL.md) |
+| **Baza oficjalnego PL na Switch 1** | 382 ID | Zobacz [OFFICIAL-PL.md](OFFICIAL-PL.md) |
 
 > **Dodatkowo:** 20 eksperymentalnych profili Unity Probe i 36 profili importu własnych łatek `.ips` znajdziesz w [docs/IMPORT-IPS.md](docs/IMPORT-IPS.md).
 
@@ -30,6 +30,7 @@ Jedna zbiorcza lista wszystkich **198 gier** obsługiwanych obecnie przez **NX T
 | **Bye Sweet Carole** | `0100D66024594000` | kofii | `ZIP 10bf83ee` | do sprawdzenia | 540.6 MiB |
 | **Cabernet** | `0100915020400000` | kofii | `ZIP b8364c3f` | `1.1.26` | 233.6 MiB |
 | **Captain Toad: Treasure Tracker** | `01009BF0072D4000` | Gracek | `v1.2` | `1.4.0` | 1.2 MiB |
+| **Castlevania: Belmont's Curse** | `0100BA4026E94000` | Liv (Rogue Translators) • port Switch: Tieru | `v1.01` | `1.1.4` • język w grze: Polski | 22.9 MiB |
 | **Chained Echoes** | `0100C510166F0000` | kofii | `v6 • bez DLC` | do sprawdzenia | 223.1 MiB |
 | **Crisis Core: Final Fantasy VII Reunion** | `01004BC0166CC000` | CosmoFF (Em, Robin) • port Switch: @masagrator | `v1.01` | do sprawdzenia | 148.4 MiB |
 | **Dragon Quest XI S** | `01006C300E9F0000` | Niux | `v0.84` | do sprawdzenia | 51.2 MiB |
@@ -40,6 +41,7 @@ Jedna zbiorcza lista wszystkich **198 gier** obsługiwanych obecnie przez **NX T
 | **Final Fantasy VIII Remastered** | `01008B900DC0A000` | PC: Ogród Balamb; port Switch: @masagrator | `FFVIII-PL_1.0.1_5` | `1.0.1_5` | 482.8 MiB |
 | **Final Fantasy XII: The Zodiac Age** | `0100EB100AB42000` | Oryginał: ffgriever (tłumaczenie), Robin, Emooni, dweYn, Minako (korekta i testy), Berion (grafiki); port Switch: ffgriever, @masagrator; testy: @masagrator, Dav4dPL, DigitalMan | `FFXIIPL-1.1.0 • uwaga` | `1.1.0` | 87.6 MiB |
 | **Game Center CX Arino's Challenge 1+2 Replay** | `0100FE701B48E000` | kofii | `ZIP b82a5ce1` | do sprawdzenia | 915.1 MiB |
+| **Gang Beasts** | `0100D58012E12000` | Tieru | `v0.2` | `1.28.1` | 0.1 MiB |
 | **Gas Guzzlers Extreme** | `0100366013DA8000` | @masagrator | `GasGuzzlersExtremePL-1.8.0.210919 • uwaga` | `1.8.0.210919` | 2.4 MiB |
 | **Hollow Knight: Silksong** | `010013C00E930000` | SianokosyNadBugiem | `v1.0` | `1.1.33182` • ustaw English | 21.3 MiB |
 | **Inscryption** | `010027F017B12000` | kofii | `2.1` | `1.41.2` | 366.1 MiB |
@@ -53,7 +55,7 @@ Jedna zbiorcza lista wszystkich **198 gier** obsługiwanych obecnie przez **NX T
 | **Luigi's Mansion 3** | `0100DCA0064A6000` | pogo | `1.0.0` | `1.4.0` | 20.3 MiB |
 | **Man of Medan** | `0100711017B30000` | PC: GrzybDev, MinePrefix; port Switch: @masagrator | `ManOfMedanPL-1.0.1` | `1.0.1` | 1.2 MiB |
 | **Mario & Luigi: Brothership** | `01006D0017F7A000` | ghostek | `v2` | `1.0.0` | 9.4 MiB |
-| **Mario Kart 8 Deluxe** | `0100152000022000` | Tieru | `v0.2` | `1.0.0` | 13.5 MiB |
+| **Mario Kart 8 Deluxe** | `0100152000022000` | Tieru | `v0.4` | `4.0.1` | 13.6 MiB |
 | **Metroid Prime Remastered** | `010012101468C000` | SianokosyNadBugiem | `v1.0` | `1.0.0` | 151.9 MiB |
 | **Mina the Hollower** | `0100DCD01F306000` | kofii | `ZIP ed7c4d2c` | `1.0.6` | 53.7 MiB |
 | **Monster Jam Steel Titans** | `010095C00F354000` | @masagrator | `MonsterJamPL-1.0 • uwaga` | `1.0.1` | 0.1 MiB |
@@ -64,6 +66,7 @@ Jedna zbiorcza lista wszystkich **198 gier** obsługiwanych obecnie przez **NX T
 | **Nintendo Switch Sports** | `0100D2F00D5C0000` | Tieru | `v0.1` | `1.5.0` | 0.5 MiB |
 | **Octodad: Dadliest Catch** | `0100CAB006F54000` | @masagrator | `OctodadPL-1.1 • uwaga` | `1.0.4` | 0.3 MiB |
 | **Octopath Traveler II** | `0100A3501946E000` | kofii | `v7` | do sprawdzenia | 15.9 MiB |
+| **Overcooked! Special Edition** | `01009B900401E000` | Tieru | `v0.1` | `1.1.1` | 29.0 MiB |
 | **Pandemic: The Board Game** | `0100ADA00AD2E000` | @masagrator | `PandemicPL-1.0.3 • uwaga` | `1.0.3` | 0.8 MiB |
 | **Paper Mario: The Thousand-Year Door** | `0100ECD018EBE000` | pogo | `v2.0.1` | `1.0.1` | 8.7 MiB |
 | **Paradise Lost** | `010077A012A5C000` | @masagrator | `ParadiseLostPL-1.0.0 • uwaga` | `1.0.0` | 6.3 MiB |

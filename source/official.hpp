@@ -239,6 +239,7 @@ constexpr Listing titles[]={
     {0x0100963024A40000ULL,0}, // Greedland
     {0x010096602407A000ULL,0}, // Laysara: Summit Kingdom
     {0x010097100EDD6000ULL,0}, // Little Nightmares II
+    {0x010097F018538000ULL,0}, // DAVE THE DIVER
     {0x01009A0027DB4000ULL,0}, // Beholder: Conductor
     {0x01009A6025F72000ULL,0}, // GET FIT – Power Workout
     {0x01009B201A95E000ULL,0}, // Gothic Classic

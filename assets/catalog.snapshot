@@ -1,4 +1,4 @@
-ñú‘x‡=2Q'°∏≠Ï©ıèa•e˘ªåRTy∫ﬁYAnthLk•hΩÿ#‹jÚJÉ yº@∞ı∆bÕB¬NXT-FEED-1
+€QÎ&ôô¶ø¸Uå•,ﬁ¨∏æŒw5∆®QæVªΩÖÿ≈¶°0øÇ–C®2ä«ÊÍÉ£K“ê◊¬(sYπàt∫NXT-FEED-1
 01006F8002326000 2491 Animal Crossing: New Horizons
 NXT-ROMFS-1
 01006F8002326000
@@ -12672,21 +12672,6 @@ https://github.com/TieruYT/NXTranslate
 1
 1950727
 79c926be7083a09ae72847e2916b2eade21bda820ec04eac21b7ec6a86607e2e	1950727	Archive/mess.nx.bea
-0100152000022000 530 Mario Kart 8 Deluxe
-NXT-ROMFS-1
-0100152000022000
-Tieru
-v0.2
-1.0.0
-pl
-https://github.com/TieruYT/NXTranslate
-9853b0fab48a77c2f8e6807d4e1389fc81d7524e044e58f88b98d84aca723f94
-4
-14168848
-c953c0bd6618d54e6df96010410a697f9685a92e0bcd418bf6224a00710110a7	63568	UI/EUen/message.sarc
-246b640440e1ebe7032a7ea52884e4032baa3ebe48e8aa6c59603883f1e99f70	7020904	UI/EUen/font.sarc
-051bd7431dd5bcfa8fc4ede674f049c6a7a4f36545ce0dee0d4f673d0fa6dc3f	63472	UI/USen/message.sarc
-246b640440e1ebe7032a7ea52884e4032baa3ebe48e8aa6c59603883f1e99f70	7020904	UI/USen/font.sarc
 010013C00E930000 405 Hollow Knight: Silksong
 NXT-ROMFS-1
 010013C00E930000
@@ -12700,3 +12685,58 @@ https://gamebanana.com/mods/762665
 22330064
 d7473d71e6feab76fd0cee5e25e490224e075368249829b6e1f3ac8cb9bd4d39	13813984	Data/resources.assets
 2706f50dccc6beadc2c2ee48c2a33a5f950be00e0add30608f742c5b900ef991	8516080	Data/StreamingAssets/aa/Switch/fonts_assets_english.bundle
+0100BA4026E94000 707 Castlevania: Belmont's Curse
+NXT-ROMFS-1
+0100BA4026E94000
+Liv (Rogue Translators) ‚Ä¢ port Switch: Tieru
+v1.01
+1.1.4
+pl
+https://www.nexusmods.com/castlevaniabelmontscurse/mods/9
+5cf90f895ded11b475323a1c6eba544adf42bea95d3114ec156c5dc5eb9d7acf
+4
+24023355
+4c938a6dfb2ffc37ecb0230c07076bbe86e8fc35abc4f197945ececd5eebe272	16499600	Data/resources.assets
+606426faf7ab584bfdfb2eb07cf6f5bffed978379625dc086ed36e6f135f5884	6965696	Data/resources.assets.resS
+1b5e3b56b198fce839178013599f8b6b27b6c7a12b886032d0fff5af1ebbccd4	446272	Data/StreamingAssets/aa/Switch/b2e9f0c5b196c1d5c2e80caadeefb8cf.bundle
+454bfd8dc237a90b43ad8e4ffe8646d2e0420248d84e420bf94091160195c5b4	111787	Data/StreamingAssets/aa/Switch/ccde613f38b5ba59d2e8fa7fc205f2b4.bundle
+0100152000022000 530 Mario Kart 8 Deluxe
+NXT-ROMFS-1
+0100152000022000
+Tieru
+v0.4
+4.0.1
+pl
+https://github.com/TieruYT/NXTranslate
+e97876cfc8f3c92498e4a3f4d2546852d5659e5ab861ab2176ba3319ba421b12
+4
+14224896
+b361d59d62fa42245fd212421c71ab575349d9a0e00755a13a2d9d3f7340f556	91584	UI/EUen/message.sarc
+8382910a4cce5a552b83b4901914957c44e401b8d580c19b79bef036b4f003e1	7020904	UI/EUen/font.sarc
+a28042b8bc12b1d99cc8e2ffe92ab4a6bd60505b27c338793bfab6016060f823	91504	UI/USen/message.sarc
+8382910a4cce5a552b83b4901914957c44e401b8d580c19b79bef036b4f003e1	7020904	UI/USen/font.sarc
+0100D58012E12000 472 Gang Beasts
+NXT-ROMFS-1
+0100D58012E12000
+Tieru
+v0.2
+1.28.1
+pl
+https://github.com/TieruYT/NXTranslate
+d2f1baaca6f5e3944a7aeb8816dadb625a52c15f0c2c6bb94b681761121cbd64
+2
+20667
+1275c359e9eb3dfc8fd33673860dd152213f119313f2220217b110b011c6c7ce	10325	Data/StreamingAssets/aa/Switch-LocalBundles/0f09814c88c159695fef6c46507354cb.bundle
+bf0a9685c176785622a764fe787dd3f5d096d0c9a02e6b8e3c1d9a4f022d8ba3	10342	Data/StreamingAssets/aa/Switch-LocalBundles/a418819a3ad0468b3d03402b45383142.bundle
+01009B900401E000 260 Overcooked! Special Edition
+NXT-ROMFS-1
+01009B900401E000
+Tieru
+v0.1
+1.1.1
+pl
+https://github.com/TieruYT/NXTranslate
+a8d03ef27166570e4f016e8418c8e043e7de392e8c38a84ad74d792e134096ee
+1
+30369824
+c0d3ccf87fa88fac27cf21f19cdfc46d0bc8a398ec7c1e282c1c273439aa55d5	30369824	Data/resources.assets
