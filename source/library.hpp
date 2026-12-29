@@ -201,6 +201,9 @@ inline bool downloadAndInstallSpecial(const Item& row){
                 text(64,480,19,sky,tr("Zestaw głosów English mówi po polsku. Inne głosy wybierzesz w edytorze drużyn.",
                     "The English voice set speaks Polish. Pick other voices in the team editor."));
         }
+        else if(row.id=="0100BA4026E94000")
+            text(64,440,19,sky,tr("Wersja 1.1.5 (dla 1.1.4 użyj katalogu Wi-Fi). W grze wybierz język Polski.",
+                "Version 1.1.5 (for 1.1.4 use the Wi-Fi catalog). Select Polish in game."));
         else if(row.id=="010060801843A000")
             text(64,440,19,amber,tr("Uwaga: zalecane 90DNS / Incognito (plugin ExeFS).",
                 "Note: 90DNS / Incognito recommended (ExeFS plugin)."));
@@ -480,7 +483,17 @@ struct Library {
             bool known=R_SUCCEEDED(nsStatus)&&R_SUCCEEDED(nsIsAnyApplicationEntityInstalled(g.id,&present));
             presence[id]=!known?plan::Presence::Unknown:present?plan::Presence::Installed:plan::Presence::Missing;
             auto it=homeCatalog.find(id);
-            if(auto p=special::resolve("sdmc:",id,g.version)){
+            bool preferCatalog=false;
+            if(auto sp=special::resolve("sdmc:",id,g.version);sp&&it!=homeCatalog.end()&&g.version!=sp->version){
+                installer::Package cp;
+                if(installer::parseManifest(it->second,id,cp)&&installer::supports(cp,g.version)){
+                    special::Paths sx("sdmc:",*sp);
+                    auto sdir=installer::available(sx.live)?sx.data:sx.live;
+                    if(!wonder::matches(sdir+"/nx-owner.txt",id+" "+sp->dataHash+"\n"))
+                        preferCatalog=true;
+                }
+            }
+            if(auto p=preferCatalog?nullptr:special::resolve("sdmc:",id,g.version)){
                 Item row;
                 row.id=id;row.game=g.name;row.version=g.version;
                 row.author=p->author;row.release=p->release;row.versions=p->version;row.bytes=special::totalBytes(*p);

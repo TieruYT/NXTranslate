@@ -31,6 +31,7 @@ Jedna zbiorcza lista wszystkich **201 gier** obsługiwanych obecnie przez **NX T
 | **Cabernet** | `0100915020400000` | kofii | `ZIP b8364c3f` | `1.1.26` | 233.6 MiB |
 | **Captain Toad: Treasure Tracker** | `01009BF0072D4000` | Gracek | `v1.2` | `1.4.0` | 1.2 MiB |
 | **Castlevania: Belmont's Curse** | `0100BA4026E94000` | Liv (Rogue Translators) • port Switch: Tieru | `v1.01` | `1.1.4` • język w grze: Polski | 22.9 MiB |
+| **Castlevania: Belmont's Curse (1.1.5)** | `0100BA4026E94000` | Liv (Rogue Translators) • port Switch: Tieru | `v1.02` | `1.1.5` • język w grze: Polski (przetestowano na Switchu) | 22.9 MiB |
 | **Chained Echoes** | `0100C510166F0000` | kofii | `v6 • bez DLC` | do sprawdzenia | 223.1 MiB |
 | **Crisis Core: Final Fantasy VII Reunion** | `01004BC0166CC000` | CosmoFF (Em, Robin) • port Switch: @masagrator | `v1.01` | do sprawdzenia | 148.4 MiB |
 | **Dragon Quest XI S** | `01006C300E9F0000` | Niux | `v0.84` | do sprawdzenia | 51.2 MiB |

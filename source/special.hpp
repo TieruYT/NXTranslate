@@ -126,6 +126,10 @@ constexpr Profile profiles[]={
     {"0100D680194B2000","1.1.0","v1.0","SianokosyNadBugiem",59,182259931,
      "ffb0b495086c724a2ab84a46fcaf3db6b5367e78c30058e29872b523fe4400fb",
      "","",
+     false,"","RomFS"},
+    {"0100BA4026E94000","1.1.5","v1.02","Liv (Rogue Translators) • port Switch: Tieru",4,24027110,
+     "576405a8bc4b3fb84003279f795bc944c1ee368d2fa37f63fab76271eda474bd",
+     "","",
      false,"","RomFS"}
 };
 // Earlier packs for the same game version. The app replaces them with the profile above.
@@ -167,6 +171,7 @@ inline uint64_t wifiPackSize(const Profile& p){
         {"0100854015868000","47a2071fe4a355a16a892cb3de1e8cb45bd2b75eab00b280cc25816951129d82",15483480ULL}, // Star Wars: Knights of the Old Republic
         {"0100B2C016252000","f9f59b8a670af28f8a523762a29df29c61a64166cbd9b72449aa53061f62b80b",64002781ULL}, // Star Wars: Knights of the Old Republic II – The Sith Lords
         {"0100D680194B2000","ffb0b495086c724a2ab84a46fcaf3db6b5367e78c30058e29872b523fe4400fb",182263383ULL}, // Pikmin 2
+        {"0100BA4026E94000","576405a8bc4b3fb84003279f795bc944c1ee368d2fa37f63fab76271eda474bd",24027380ULL},  // Castlevania: Belmont's Curse 1.1.5
     };
     for(const auto& e:uploaded)
         if(!strcmp(p.id,e.id)&&!strcmp(p.dataHash,e.dataHash))return e.packBytes;

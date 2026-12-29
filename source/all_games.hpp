@@ -96,6 +96,7 @@ inline constexpr Meta extras[] = {
     {"0100DFC01D57A000","Worms Armageddon: Anniversary Edition","1.0.2","TheMasterWojak • port: Tieru"},
     {"010060801843A000","Rubber Bandits","1.6.2.21856","@masagrator"},
     {"0100207007EB2000","Smoke and Sacrifice","1.2.1","@masagrator"},
+    {"0100BA4026E94000","Castlevania: Belmont's Curse","1.1.4 / 1.1.5","Liv (Rogue Translators) • port Switch: Tieru"},
     // Local offline unlockers (verified + experimental)
     {"01005FF002E2A000","Rayman Legends: Definitive Edition","loc8","Ubisoft (ukryty PL) / Tieru"},
     {"01006FD0080B2000","Overcooked! 2","1.0.19","@masagrator / FLiNSGM"},

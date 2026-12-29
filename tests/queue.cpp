@@ -470,7 +470,9 @@ int main(int argc,char** argv){
         assert(raymanpl::find("[a][b]unknown").empty()&&raymanpl::find("[a").empty()&&raymanpl::find("").empty());
     }
     // Verify special.hpp profiles including dual-version Zelda TOTK and multi-ID entries.
-    assert(std::size(special::profiles)==23);
+    assert(std::size(special::profiles)==24);
+    assert(special::find("0100BA4026E94000","1.1.5")!=nullptr);
+    assert(std::string(special::find("0100BA4026E94000","1.1.5")->release)=="v1.02");
     assert(special::find("0100E65002BB8000","1.6.15.13")!=nullptr);
     assert(!special::isLoader(*special::find("0100E65002BB8000","1.6.15.13")));
     assert(special::isLoader(*special::find("0100F2C0115B6000","1.4.3")));
@@ -564,7 +566,7 @@ int main(int argc,char** argv){
         assert(!special::outdated(*special::find("0100E65002BB8000"),"9.9.9"));
         std::cout<<"Game update with two IPS or special profiles: undo and reinstall OK\n";
         auto rows=allgames::collect({},{},{"0100416004C00000"});
-        assert(rows.size()==95);
+        assert(rows.size()==96);
         assert(rows.front().id=="0100416004C00000"&&rows.front().owned&&rows.front().kind==allgames::Kind::Ips);
         int ips=0,spec=0,loc=0,port=0;
         for(const auto& r:rows){
@@ -575,10 +577,10 @@ int main(int argc,char** argv){
             if(r.id=="01004AB00A260000")assert(r.version=="1.0.3");
             if(r.id=="010090400D366000")assert(r.version=="1.0.3");
         }
-        assert(ips==52&&spec==22&&loc==20&&port==1);
+        assert(ips==52&&spec==23&&loc==20&&port==1);
         std::cout<<"Unified all-games directory OK: "<<rows.size()<<" non-WiFi entries (55 IPS profiles, 1 *-nx port)\n";
     }
-    std::cout<<"All 55 built-in offline IPS profiles and 23 special profiles OK\n";
+    std::cout<<"All 55 built-in offline IPS profiles and 24 special profiles OK\n";
     std::cout<<"Unknown targets, isolated trial, undo and compatibility evidence OK\n";
     std::cout<<"One-game mismatch review, explicit X and B cancel OK\n";
     std::cout<<"Official PL, DLC pagination, wrong pack and unreadable status OK\n";
