@@ -246,6 +246,7 @@ Jedna zbiorcza lista wszystkich **201 gier** obsługiwanych obecnie przez **NX T
 | Gra | Identyfikator | Wersja | Źródło | Metoda |
 |---|---|---|---|---|
 | **Need for Speed: Most Wanted (2005)** | `NFSMW-NX` | `Xbox 360 / nfsmw-nx` | EA (ukryty PL) • odblokowanie: Tieru | GlobalMemoryFile.bin (1 B) + ZDIR.BIN + nfsmw.toml • przetestowano na Switchu |
+| **Fable: The Lost Chapters** | `FABLE-NX` | `Xbox / fable-nx` | PC PL: Microsoft / Lionhead • paczka: Kuziem • port: Tieru | text.biz + fonts.biz (2.0 MiB Wi-Fi) + fable-settings.toml • przetestowano na Switchu |
 
 ---
-Zobacz też: [Katalog na NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Importer ZIP i źródła](https://github.com/TieruYT/NXTranslate-feed/blob/main/IMPORT.md) · [docs/FLiNSGM.md](docs/FLiNSGM.md) · [docs/IMPORT-IPS.md](docs/IMPORT-IPS.md) · [docs/NFSMW-NX.md](docs/NFSMW-NX.md)
+Zobacz też: [Katalog na NXTranslate-feed](https://github.com/TieruYT/NXTranslate-feed/blob/main/KATALOG.md) · [Importer ZIP i źródła](https://github.com/TieruYT/NXTranslate-feed/blob/main/IMPORT.md) · [docs/FLiNSGM.md](docs/FLiNSGM.md) · [docs/IMPORT-IPS.md](docs/IMPORT-IPS.md) · [docs/NFSMW-NX.md](docs/NFSMW-NX.md) · [docs/FABLE-NX.md](docs/FABLE-NX.md)

@@ -4,6 +4,7 @@
 #include "special.hpp"
 #include "local_assets.hpp"
 #include "nfsmw_pl.hpp"
+#include "fable_pl.hpp"
 
 // Unified read-only directory of every game supported by NX Translate:
 // Wi-Fi catalog + built-in offline IPS + local special SD packages + local offline unlockers.
@@ -156,6 +157,7 @@ inline vector<Row> collect(const std::map<string,string>& catalog,const std::map
         rows.push_back({m.id,m.name,m.ver,m.author,"Offline",Kind::Local,owned.contains(m.id)});
     }
     rows.push_back({"NFSMW-NX","Need for Speed: Most Wanted (2005)","Xbox 360","EA (ukryty PL) / Tieru","nfsmw-nx",Kind::Port,nfsmw::detect("sdmc:")});
+    rows.push_back({"FABLE-NX","Fable: The Lost Chapters","Xbox / fable-nx","PC PL: Microsoft / Lionhead • Kuziem • port: Tieru","fable-nx",Kind::Port,fablepl::detect("sdmc:")});
     std::sort(rows.begin(),rows.end(),[](const Row& a,const Row& b){
         if(a.owned!=b.owned)return a.owned>b.owned;
         string la=a.game,lb=b.game;

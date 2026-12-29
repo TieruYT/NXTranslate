@@ -240,6 +240,7 @@ inline void recognize(List& full,const feed::Catalog& catalog,std::map<string,bo
 inline void allGamesMenu(const Online& source,const std::set<string>& owned){
     auto all=allgames::collect(source.catalog,source.names,owned);
     auto portStatus=nfsmw::inspect("sdmc:");
+    auto fableStatus=fablepl::inspect("sdmc:");
     string portNote;
     int filter=0; // 0=all, 1=Wi-Fi, 2=IPS offline, 3=SD pack, 4=PL offline, 5=Ports
     int cursor=0;
@@ -255,6 +256,20 @@ inline void allGamesMenu(const Online& source,const std::set<string>& owned){
         }
         if(view.empty())cursor=0;
         else cursor=std::clamp(cursor,0,int(view.size())-1);
+        auto isFable=[](const allgames::Row& r){return r.id=="FABLE-NX";};
+        auto portBadge=[&](const allgames::Row& r){
+            if(r.kind!=allgames::Kind::Port)return r.owned?"✓":"";
+            if(isFable(r))return fableStatus==fablepl::Status::Enabled?"PL":"";
+            return portStatus==nfsmw::Status::Enabled?"PL":"";
+        };
+        auto portActionable=[&](const allgames::Row& r){
+            if(r.kind!=allgames::Kind::Port)return false;
+            if(isFable(r))return fableStatus==fablepl::Status::Ready||fableStatus==fablepl::Status::Enabled;
+            return portStatus==nfsmw::Status::Ready||portStatus==nfsmw::Status::Enabled;
+        };
+        auto portEnabled=[&](const allgames::Row& r){
+            return isFable(r)?fableStatus==fablepl::Status::Enabled:portStatus==nfsmw::Status::Enabled;
+        };
         if(dirty){
             ScreenFrame frame;
             static const char* fltPl[]={"Wszystkie","Wi-Fi","IPS offline","Paczki SD","PL offline","Porty *-nx"};
@@ -273,12 +288,23 @@ inline void allGamesMenu(const Online& source,const std::set<string>& owned){
                 text(722,y+33,17,muted,r.version=="-"?"?":r.version,175);
                 u32 kc=r.kind==allgames::Kind::Wifi?mint:r.kind==allgames::Kind::Ips?sky:r.kind==allgames::Kind::Port?mint:amber;
                 text(915,y+33,18,kc,allgames::kindLabel(r.kind),180);
-                text(1105,y+33,16,muted,r.kind==allgames::Kind::Port?(portStatus==nfsmw::Status::Enabled?"PL":""):(r.owned?"✓":""),60);
+                text(1105,y+33,16,muted,portBadge(r),60);
             }
             if(!view.empty()){
                 const auto& sel=all[view[cursor]];
                 text(48,546,20,white,sel.id+"    /    "+sel.author+(sel.detail.empty()?"":"    /    "+sel.detail),1160);
-                if(sel.kind==allgames::Kind::Port){
+                if(sel.kind==allgames::Kind::Port&&isFable(sel)){
+                    string st=!portNote.empty()?portNote:
+                        fableStatus==fablepl::Status::Enabled?tr("Polski włączony (text.biz + fonts.biz). Naciśnij A, aby cofnąć.",
+                                                                 "Polish enabled (text.biz + fonts.biz). Press A to revert."):
+                        fableStatus==fablepl::Status::Ready?tr("Wykryto port sdmc:/switch/fable. Naciśnij A, aby pobrać i włączyć PL (2 MiB).",
+                                                               "Detected sdmc:/switch/fable. Press A to download and enable Polish (2 MiB)."):
+                        fableStatus==fablepl::Status::Missing?tr("Nie wykryto portu w sdmc:/switch/fable.",
+                                                                 "Port not found at sdmc:/switch/fable."):
+                        tr("Nieobsługiwana struktura plików text.biz / fonts.biz.",
+                           "Unsupported text.biz / fonts.biz layout.");
+                    text(48,592,19,fableStatus==fablepl::Status::Enabled?mint:amber,st,1160);
+                }else if(sel.kind==allgames::Kind::Port){
                     string st=!portNote.empty()?portNote:
                         portStatus==nfsmw::Status::Enabled?tr("Polski włączony (GlobalMemoryFile + ZDIR.BIN). Naciśnij A, aby cofnąć.",
                                                               "Polish enabled (GlobalMemoryFile + ZDIR.BIN). Press A to revert."):
@@ -296,9 +322,8 @@ inline void allGamesMenu(const Online& source,const std::set<string>& owned){
                         tr("Odblokowanie offline: uruchom tę grę z R → A → A.","Offline unlock: launch this game with R → A → A."),1160);
                 }
             }
-            bool canAct=!view.empty()&&all[view[cursor]].kind==allgames::Kind::Port&&
-                        (portStatus==nfsmw::Status::Ready||portStatus==nfsmw::Status::Enabled);
-            string actHint=canAct?(portStatus==nfsmw::Status::Enabled?tr("   A   Cofnij PL","   A   Revert PL"):tr("   A   Włącz PL","   A   Enable PL")):"";
+            bool canAct=!view.empty()&&portActionable(all[view[cursor]]);
+            string actHint=canAct?(portEnabled(all[view[cursor]])?tr("   A   Cofnij PL","   A   Revert PL"):tr("   A   Włącz PL","   A   Enable PL")):"";
             text(48,685,20,mint,tr("↑ ↓   Wybierz       ← →   Strona       Y   Zmień filtr","↑ ↓   Select       ← →   Page       Y   Change filter")+actHint+tr("       B   Wróć","       B   Back"));
             dirty=false;
         }
@@ -311,23 +336,38 @@ inline void allGamesMenu(const Online& source,const std::set<string>& owned){
         if(k&HidNpadButton_AnyRight){cursor+=7;portNote.clear();}
         if(k&HidNpadButton_AnyLeft){cursor-=7;portNote.clear();}
         if(k&HidNpadButton_Y){filter=(filter+1)%6;cursor=0;portNote.clear();}
-        if((k&HidNpadButton_A)&&!view.empty()&&all[view[cursor]].kind==allgames::Kind::Port&&
-           (portStatus==nfsmw::Status::Ready||portStatus==nfsmw::Status::Enabled)){
-            bool enabling=portStatus==nfsmw::Status::Ready;
+        if((k&HidNpadButton_A)&&!view.empty()&&portActionable(all[view[cursor]])){
+            bool fable=isFable(all[view[cursor]]);
+            bool enabling=!portEnabled(all[view[cursor]]);
             {
                 ScreenFrame frame;
-                text(48,140,30,mint,enabling?tr("Włączyć język polski w NFSMW-NX?","Enable Polish in NFSMW-NX?"):
-                                             tr("Cofnąć język polski w NFSMW-NX?","Revert Polish in NFSMW-NX?"));
-                text(48,220,21,white,enabling?tr("Tworzy kopie .bak, podmienia wpis ENGLISH.BIN → POLISH.BIN w ZDIR.BIN",
-                                                 "Creates .bak backups, points ENGLISH.BIN → POLISH.BIN in ZDIR.BIN"):
-                                              tr("Przywraca ZDIR.BIN z kopii i cofa wpis języka w nfsmw.toml",
-                                                 "Restores ZDIR.BIN from backup, reverts the language entry in nfsmw.toml"));
-                text(48,260,21,white,enabling?tr("oraz zapisuje Global/GlobalMemoryFile.bin (1 bajt; ZZDATA0.BIN bez zmian).",
-                                                 "and writes Global/GlobalMemoryFile.bin (1 byte; ZZDATA0.BIN untouched)."):
-                                              tr("oraz usuwa nadpisujący Global/GlobalMemoryFile.bin.",
-                                                 "and removes the overriding Global/GlobalMemoryFile.bin."));
-                text(48,340,20,amber,tr("Uwaga: przerywniki filmowe (Movies/*.wmv) pozostają po angielsku.",
-                                        "Note: cutscenes (Movies/*.wmv) stay in English."));
+                if(fable){
+                    text(48,140,30,mint,enabling?tr("Pobrać i włączyć polski w Fable-NX?","Download and enable Polish in Fable-NX?"):
+                                                 tr("Cofnąć język polski w Fable-NX?","Revert Polish in Fable-NX?"));
+                    text(48,220,21,white,enabling?tr("Pobiera text.biz + fonts.biz (2.0 MiB, SHA-256) przez Wi-Fi,",
+                                                     "Downloads text.biz + fonts.biz (2.0 MiB, SHA-256) via Wi-Fi,"):
+                                                  tr("Przywraca oryginalne text.biz i fonts.biz z kopii .bak",
+                                                     "Restores original text.biz and fonts.biz from .bak backups"));
+                    text(48,260,21,white,enabling?tr("tworzy kopie .bak i ustawia language = \"english\" w fable-settings.toml.",
+                                                     "creates .bak backups and sets language = \"english\" in fable-settings.toml."):
+                                                  tr("oraz przywraca fable-settings.toml z kopii zapasowej.",
+                                                     "and restores fable-settings.toml from backup."));
+                    text(48,340,20,sky,tr("Autorzy: PC PL Microsoft / Lionhead • paczka Kuziem • port Tieru",
+                                          "Credits: PC PL Microsoft / Lionhead • pack Kuziem • port Tieru"));
+                }else{
+                    text(48,140,30,mint,enabling?tr("Włączyć język polski w NFSMW-NX?","Enable Polish in NFSMW-NX?"):
+                                                 tr("Cofnąć język polski w NFSMW-NX?","Revert Polish in NFSMW-NX?"));
+                    text(48,220,21,white,enabling?tr("Tworzy kopie .bak, podmienia wpis ENGLISH.BIN → POLISH.BIN w ZDIR.BIN",
+                                                     "Creates .bak backups, points ENGLISH.BIN → POLISH.BIN in ZDIR.BIN"):
+                                                  tr("Przywraca ZDIR.BIN z kopii i cofa wpis języka w nfsmw.toml",
+                                                     "Restores ZDIR.BIN from backup, reverts the language entry in nfsmw.toml"));
+                    text(48,260,21,white,enabling?tr("oraz zapisuje Global/GlobalMemoryFile.bin (1 bajt; ZZDATA0.BIN bez zmian).",
+                                                     "and writes Global/GlobalMemoryFile.bin (1 byte; ZZDATA0.BIN untouched)."):
+                                                  tr("oraz usuwa nadpisujący Global/GlobalMemoryFile.bin.",
+                                                     "and removes the overriding Global/GlobalMemoryFile.bin."));
+                    text(48,340,20,amber,tr("Uwaga: przerywniki filmowe (Movies/*.wmv) pozostają po angielsku.",
+                                            "Note: cutscenes (Movies/*.wmv) stay in English."));
+                }
                 text(48,685,22,mint,tr("A   Potwierdź       B   Anuluj","A   Confirm       B   Cancel"));
             }
             bool confirmed=false;
@@ -341,16 +381,66 @@ inline void allGamesMenu(const Online& source,const std::set<string>& owned){
             }
             if(confirmed){
                 string err;
-                bool ok=enabling?nfsmw::enable("sdmc:",err):nfsmw::revert("sdmc:",err);
-                if(!ok){
-                    reports::error(enabling?"nfsmw-enable":"nfsmw-revert",err,"NFSMW-NX","Xbox 360");
-                    portNote=tr("Błąd: ","Error: ")+err;
+                if(fable){
+                    if(enabling){
+                        string bundle;
+                        bool fetched=false,cancelled=false;
+                        if(!network){
+                            if(R_FAILED(socketInitializeDefault()))err=tr("Błąd inicjalizacji sieci.","Network init error.");
+                            else network=true;
+                        }
+                        if(err.empty()){
+                            struct RomfsGuard{bool mounted=false;~RomfsGuard(){if(mounted)romfsUnmount("romfs");}} assets;
+                            assets.mounted=R_SUCCEEDED(romfsMountSelf("romfs"));
+                            feed::Config cfg;
+                            if(!assets.mounted||!feed::loadConfig("romfs:",cfg))
+                                err=tr("Brak konfiguracji Wi-Fi.","Wi-Fi config missing.");
+                            else if(curl_global_init(CURL_GLOBAL_DEFAULT)!=CURLE_OK)
+                                err=tr("Błąd inicjalizacji pobierania.","Download init error.");
+                            else{
+                                cfg.base=specialdl::FeedBase;
+                                status(tr("Pobieranie Fable PL","Downloading Fable PL"),"fable-nx-pl-v1.nxt","2.0 MiB",0);
+                                feed::Transfer tx;
+                                tx.body=&bundle;tx.limit=fablepl::kPackBytes;
+                                tx.progress=[&](uint64_t n){
+                                    int pct=int(n*100/fablepl::kPackBytes);
+                                    status(tr("Pobieranie Fable PL","Downloading Fable PL"),
+                                           sizeText(n)+" / "+sizeText(fablepl::kPackBytes),to_string(pct)+" %",pct);
+                                    if(!proceed()){cancelled=true;return false;}
+                                    return true;
+                                };
+                                fetched=tx.get(cfg,fablepl::kAssetName)==State::Ready;
+                                curl_global_cleanup();
+                                if(!fetched&&!cancelled)err=tr("Błąd pobierania paczki (sprawdź Wi-Fi).","Download failed (check Wi-Fi).");
+                            }
+                        }
+                        bool ok=fetched&&fablepl::install("sdmc:",bundle,err);
+                        if(!ok&&!cancelled){
+                            reports::error("fable-install",err,"FABLE-NX","Xbox");
+                            portNote=tr("Błąd: ","Error: ")+err;
+                        }else if(cancelled)portNote=tr("Anulowano pobieranie.","Download cancelled.");
+                        else portNote=tr("Gotowe! Uruchom fable.nro, aby zagrać po polsku.","Done! Launch fable.nro to play in Polish.");
+                    }else{
+                        bool ok=fablepl::revert("sdmc:",err);
+                        if(!ok){
+                            reports::error("fable-revert",err,"FABLE-NX","Xbox");
+                            portNote=tr("Błąd: ","Error: ")+err;
+                        }else portNote=tr("Przywrócono oryginalne pliki Fable.","Original Fable files restored.");
+                    }
+                    fableStatus=fablepl::inspect("sdmc:");
+                    all[view[cursor]].owned=fablepl::detect("sdmc:");
                 }else{
-                    portNote=enabling?tr("Gotowe! Uruchom nfsmw-nx, aby zagrać po polsku.","Done! Launch nfsmw-nx to play in Polish."):
-                                      tr("Przywrócono oryginalny język angielski.","Original English language restored.");
+                    bool ok=enabling?nfsmw::enable("sdmc:",err):nfsmw::revert("sdmc:",err);
+                    if(!ok){
+                        reports::error(enabling?"nfsmw-enable":"nfsmw-revert",err,"NFSMW-NX","Xbox 360");
+                        portNote=tr("Błąd: ","Error: ")+err;
+                    }else{
+                        portNote=enabling?tr("Gotowe! Uruchom nfsmw-nx, aby zagrać po polsku.","Done! Launch nfsmw-nx to play in Polish."):
+                                          tr("Przywrócono oryginalny język angielski.","Original English language restored.");
+                    }
+                    portStatus=nfsmw::inspect("sdmc:");
+                    all[view[cursor]].owned=nfsmw::detect("sdmc:");
                 }
-                portStatus=nfsmw::inspect("sdmc:");
-                all[view[cursor]].owned=nfsmw::detect("sdmc:");
             }
         }
         dirty=k!=0;
