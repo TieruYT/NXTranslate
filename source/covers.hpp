@@ -212,7 +212,10 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         text(895,442,16,white,row.state==State::ImportConflict?tr("Sprawdź pliki i konflikty.","Check files and conflicts."):
             row.state==State::ImportReady?tr("Zweryfikuj źródło i Build ID.","Verify origin and Build ID."):tr("A   Wyłącz łatkę","A   Disable patch"),320);
         text(895,482,16,muted,gamebuild::get(row.id).build.substr(0,20),320);
-    }else if(auto cfg=localpl::find(row.id);home&&cfg&&row.manifest.empty()){
+    }else if(auto cfg=localpl::find(row.id);home&&cfg&&row.manifest.empty()&&
+              row.state!=State::WonderVersion&&row.state!=State::WonderPatch&&
+              row.state!=State::WonderDetected&&row.state!=State::WonderManaged&&
+              row.state!=State::WonderOld&&row.state!=State::WonderConflict){
         bool verified=localpl::verifiedUnity(row.id,row.version);
         text(895,312,17,verified?mint:amber,verified?tr("Przetestowano na Switchu","Tested on Switch"):
             tr("Eksperymentalne • offline","Experimental • offline"),320);
