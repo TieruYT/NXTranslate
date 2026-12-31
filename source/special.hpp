@@ -176,6 +176,7 @@ inline uint64_t wifiPackSize(const Profile& p){
         {"0100B2C016252000","f9f59b8a670af28f8a523762a29df29c61a64166cbd9b72449aa53061f62b80b",64002781ULL}, // Star Wars: Knights of the Old Republic II – The Sith Lords
         {"0100D680194B2000","ffb0b495086c724a2ab84a46fcaf3db6b5367e78c30058e29872b523fe4400fb",182263383ULL}, // Pikmin 2
         {"0100BA4026E94000","576405a8bc4b3fb84003279f795bc944c1ee368d2fa37f63fab76271eda474bd",24027380ULL},  // Castlevania: Belmont's Curse 1.1.5
+        {"0100633007D48000","32a7ccc80d56f35cbdc32d0d7ba7fcd4d3d129ff69b9fb9a988cc7afc3699e4a",63189303ULL},  // Hollow Knight 1.5.12620
     };
     for(const auto& e:uploaded)
         if(!strcmp(p.id,e.id)&&!strcmp(p.dataHash,e.dataHash))return e.packBytes;
