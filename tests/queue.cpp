@@ -473,6 +473,12 @@ int main(int argc,char** argv){
     assert(std::size(special::profiles)==25);
     assert(special::find("0100633007D48000","1.5.12620")!=nullptr);
     assert(special::hasWifi(*special::find("0100633007D48000","1.5.12620")));
+    assert(special::hasWifi(*special::find("0100F2C0115B6000","1.4.2")));
+    assert(special::hasWifi(*special::find("0100F2C0115B6000","1.4.3")));
+    assert(special::hasWifi(*special::find("010006E0230AC000","2.1.0")));
+    assert(special::hasWifi(*special::find("01005E701D168000","1.0.3")));
+    assert(special::hasWifi(*special::find("01007A2027548000","1.0.3")));
+    assert(special::hasWifi(*special::find("010055D009F78000","1.2.0")));
     assert(special::find("0100BA4026E94000","1.1.5")!=nullptr);
     assert(std::string(special::find("0100BA4026E94000","1.1.5")->release)=="v1.02");
     assert(special::find("0100E65002BB8000","1.6.15.13")!=nullptr);

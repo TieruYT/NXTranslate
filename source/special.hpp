@@ -40,7 +40,7 @@ constexpr Profile profiles[]={
     {"0100F2C0115B6000","1.4.2","3.2","pogo",6,12973389,
      "4489d05245d3579da443f8100cb46f328392635d16608cf11f011331beb02f49","","",
      false,"","ZeldaPL + ExeFS"},
-    {"010055D009F78000","1.2.0","0.89","Niux",3820,143144783,
+    {"010055D009F78000","1.2.0","0.89","Niux",3820,143144514,
      "2f86f465fabca241929fbfca7f9176cb057b41716d0ea95e7c049c9a90013c34",
      "89048449BA238C8CF565518B83BF02D300000000000000000000000000000000.ips",
      "dc1a5cbb9a97ece13b357522d8eb2be3aab244dcbf3eac587fab4f129cf834d2"},
@@ -177,6 +177,12 @@ inline uint64_t wifiPackSize(const Profile& p){
         {"0100D680194B2000","ffb0b495086c724a2ab84a46fcaf3db6b5367e78c30058e29872b523fe4400fb",182263383ULL}, // Pikmin 2
         {"0100BA4026E94000","576405a8bc4b3fb84003279f795bc944c1ee368d2fa37f63fab76271eda474bd",24027380ULL},  // Castlevania: Belmont's Curse 1.1.5
         {"0100633007D48000","32a7ccc80d56f35cbdc32d0d7ba7fcd4d3d129ff69b9fb9a988cc7afc3699e4a",63189303ULL},  // Hollow Knight 1.5.12620
+        {"0100F2C0115B6000","4489d05245d3579da443f8100cb46f328392635d16608cf11f011331beb02f49",12973687ULL},  // Zelda: TotK 1.4.2
+        {"0100F2C0115B6000","7bbfb944d8c93adda7d815c41ede74a09a93b1ae0f6cf66809c163abf6aa6879",12973843ULL},  // Zelda: TotK 1.4.3
+        {"010006E0230AC000","f5dc4182976cb42dceea899a4b453150e071d93b624c5bf03dac2c27da530ec8",68174456ULL},  // Tales of Eternia Remastered 2.1.0
+        {"01005E701D168000","77dd80f1c2d6f6f2984ea9c1a90ab549615a5f45d85fa64c097e7faa382ab512",79488164ULL},  // Tales of Graces f Remastered 1.0.3
+        {"01007A2027548000","2c4467733f216ed1547e34e8190844b079115138c14a216f23a5c330201fc6f9",78932500ULL},  // Trails in the Sky 2nd Chapter 1.0.3
+        {"010055D009F78000","2f86f465fabca241929fbfca7f9176cb057b41716d0ea95e7c049c9a90013c34",143286215ULL}, // Fire Emblem: Three Houses 1.2.0
     };
     for(const auto& e:uploaded)
         if(!strcmp(p.id,e.id)&&!strcmp(p.dataHash,e.dataHash))return e.packBytes;

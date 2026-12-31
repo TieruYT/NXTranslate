@@ -188,7 +188,7 @@ Jedna zbiorcza lista wszystkich **201 gier** obsługiwanych obecnie przez **NX T
 | Gra | Title ID | Wersja gry | Autorzy | Format / status |
 |---|---|---|---|---|
 | **Chrono Cross: The Radical Dreamers Edition** | `0100AC20128AC000` | `1.0.3` | talesofmaniac | RomFS (3 ID) + 2 IPS |
-| **Fire Emblem: Three Houses** | `010055D009F78000` | `1.2.0` | Niux | RomFS + IPS |
+| **Fire Emblem: Three Houses** | `010055D009F78000` | `1.2.0` | Niux | RomFS + IPS • Wi-Fi 1-klik |
 | **Hollow Knight** | `0100633007D48000` | `1.5.12620` | Spitfire • port + font PL: Tieru | RomFS + Perpetua-SDF • Wi-Fi 1-klik • przetestowano na Switchu |
 | **L.A. Noire** | `0100830004FB6000` | `1.2` | @masagrator / PC | RomFS + IPS + config.ini (FR) |
 | **Mario + Rabbids Kingdom Battle** | `010067300059A000` | `1.9.589692` | pogo | RomFS + DLC (2 ID) |
@@ -204,11 +204,11 @@ Jedna zbiorcza lista wszystkich **201 gier** obsługiwanych obecnie przez **NX T
 | **Star Wars: Knights of the Old Republic II – The Sith Lords** | `0100B2C016252000` | `1.0.4` | KotOR2.pl • port: Tieru | RomFS • Wi-Fi 1-klik • przetestowano na Switchu |
 | **Stardew Valley** | `0100E65002BB8000` | `1.6.15.13` | DNKSH Team / MartinJHN | RomFS (.xnb, pt-BR) • Wi-Fi 1-klik • przetestowano na Switchu |
 | **Super Mario 3D All-Stars** | `010049900F546000` | `1.1.1` | Gracek | RomFS (4 ID) |
-| **Tales of Eternia Remastered** | `010006E0230AC000` | `2.1.0` | talesofmaniac | RomFS + NRO IPS |
-| **Tales of Graces f Remastered** | `01005E701D168000` | `1.0.3` | talesofmaniac | RomFS + NRO IPS |
-| **The Legend of Zelda: Tears of the Kingdom** | `0100F2C0115B6000` | `1.4.2` | pogo | ZeldaPL + ExeFS |
-| **The Legend of Zelda: Tears of the Kingdom** | `0100F2C0115B6000` | `1.4.3` | pogo | ZeldaPL + ExeFS |
-| **Trails in the Sky 2nd Chapter** | `01007A2027548000` | `1.0.3` | pogo | TrailsPL + ExeFS |
+| **Tales of Eternia Remastered** | `010006E0230AC000` | `2.1.0` | talesofmaniac | RomFS + NRO IPS • Wi-Fi 1-klik |
+| **Tales of Graces f Remastered** | `01005E701D168000` | `1.0.3` | talesofmaniac | RomFS + NRO IPS • Wi-Fi 1-klik |
+| **The Legend of Zelda: Tears of the Kingdom** | `0100F2C0115B6000` | `1.4.2` | pogo | ZeldaPL + ExeFS • Wi-Fi 1-klik |
+| **The Legend of Zelda: Tears of the Kingdom** | `0100F2C0115B6000` | `1.4.3` | pogo | ZeldaPL + ExeFS • Wi-Fi 1-klik |
+| **Trails in the Sky 2nd Chapter** | `01007A2027548000` | `1.0.3` | pogo | TrailsPL + ExeFS • Wi-Fi 1-klik |
 | **Unicorn Overlord** | `010069401ADB8000` | `1.05` | pogo | RomFS + IPS |
 | **Worms Armageddon: Anniversary Edition** | `0100DFC01D57A000` | `1.0.2` | TheMasterWojak • port: Tieru | RomFS • Wi-Fi 1-klik |
 
