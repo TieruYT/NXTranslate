@@ -56,7 +56,7 @@ inline constexpr Meta extras[] = {
     {"0100E5900F49A000","Othercide","1.3.0.5","@masagrator"},
     {"01008D4007A1E000","Outlast","v65536","@masagrator"},
     {"0100DE70085E8000","Outlast 2","1.0.0","@masagrator"},
-    {"0100F28011892000","Overcooked! All You Can Eat","1.0.11","@masagrator"},
+    {"0100F28011892000","Overcooked! All You Can Eat","1.0.11, 1.0.12","@masagrator / Tieru"},
     {"010087701B092000","Persona 5 Tactica","1.1.0","@masagrator"},
     {"010002100CDCC000","Peaky Blinders: Mastermind","1.0, 1.1","@masagrator"},
     {"0100437004170000","Portal Knights","1.7.2","@masagrator"},
@@ -98,6 +98,7 @@ inline constexpr Meta extras[] = {
     {"010060801843A000","Rubber Bandits","1.6.2.21856","@masagrator"},
     {"0100207007EB2000","Smoke and Sacrifice","1.2.1","@masagrator"},
     {"0100BA4026E94000","Castlevania: Belmont's Curse","1.1.4 / 1.1.5","Liv (Rogue Translators) • port Switch: Tieru"},
+    {"0100633007D48000","Hollow Knight","1.5.12620","Spitfire • port + font PL: Tieru"},
     // Local offline unlockers (verified + experimental)
     {"01005FF002E2A000","Rayman Legends: Definitive Edition","loc8","Ubisoft (ukryty PL) / Tieru"},
     {"01006FD0080B2000","Overcooked! 2","1.0.19","@masagrator / FLiNSGM"},

@@ -259,7 +259,8 @@ inline void drawCatalog(const List& rows,int cursor,int limit,int own,Art& art,i
         auto profile=language::find(row.id,row.version);
         if(row.id=="010015100B514000"||(profile&&row.state!=State::PackDetected&&
             row.state!=State::PackUnknown&&row.state!=State::PackAvailable)){
-            bool verified=row.id=="0100DBF01000A000"||row.id=="0100416004C00000";
+            bool verified=row.id=="0100DBF01000A000"||row.id=="0100416004C00000"||
+                (row.id=="0100F28011892000"&&row.version=="1.0.12");
             bool embedded=profile&&language::offline(*profile);
             bool tested=verified||row.id=="010029B0118E8000";
             text(895,390,17,tested?mint:sky,tested?tr("Przetestowano na Switchu • offline","Verified on Switch • offline"):

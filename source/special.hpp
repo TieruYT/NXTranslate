@@ -130,7 +130,11 @@ constexpr Profile profiles[]={
     {"0100BA4026E94000","1.1.5","v1.02","Liv (Rogue Translators) • port Switch: Tieru",4,24027110,
      "576405a8bc4b3fb84003279f795bc944c1ee368d2fa37f63fab76271eda474bd",
      "","",
-     false,"","RomFS"}
+     false,"","RomFS"},
+    {"0100633007D48000","1.5.12620","v1.0","Spitfire • port + font PL: Tieru",2,63189208,
+     "32a7ccc80d56f35cbdc32d0d7ba7fcd4d3d129ff69b9fb9a988cc7afc3699e4a",
+     "","",
+     false,"","RomFS + Perpetua-SDF"}
 };
 // Earlier packs for the same game version. The app replaces them with the profile above.
 struct Old {const char *id,*release;size_t files;uint64_t bytes;const char* dataHash;};

@@ -157,7 +157,7 @@ Jedna zbiorcza lista wszystkich **201 gier** obsługiwanych obecnie przez **NX T
 | **Othercide** | `0100E5900F49A000` | `1.3.0.5` | @masagrator | Wbudowany IPS offline |
 | **Outlast** | `01008D4007A1E000` | `v65536` | @masagrator | Wbudowany IPS offline |
 | **Outlast 2** | `0100DE70085E8000` | `1.0.0` | @masagrator | Wbudowany IPS offline |
-| **Overcooked! All You Can Eat** | `0100F28011892000` | `1.0.11` | @masagrator | Wbudowany IPS offline |
+| **Overcooked! All You Can Eat** | `0100F28011892000` | `1.0.11, 1.0.12` | @masagrator / Tieru | Wbudowany IPS offline • `1.0.12` przetestowano na Switchu |
 | **Peaky Blinders: Mastermind** | `010002100CDCC000` | `1.0, 1.1` | @masagrator | Wbudowany IPS offline |
 | **Persona 5 Tactica** | `010087701B092000` | `1.1.0` | @masagrator | Wbudowany IPS offline |
 | **Portal Knights** | `0100437004170000` | `1.7.2` | @masagrator | Wbudowany IPS offline |
@@ -189,6 +189,7 @@ Jedna zbiorcza lista wszystkich **201 gier** obsługiwanych obecnie przez **NX T
 |---|---|---|---|---|
 | **Chrono Cross: The Radical Dreamers Edition** | `0100AC20128AC000` | `1.0.3` | talesofmaniac | RomFS (3 ID) + 2 IPS |
 | **Fire Emblem: Three Houses** | `010055D009F78000` | `1.2.0` | Niux | RomFS + IPS |
+| **Hollow Knight** | `0100633007D48000` | `1.5.12620` | Spitfire • port + font PL: Tieru | RomFS + Perpetua-SDF • Wi-Fi 1-klik • przetestowano na Switchu |
 | **L.A. Noire** | `0100830004FB6000` | `1.2` | @masagrator / PC | RomFS + IPS + config.ini (FR) |
 | **Mario + Rabbids Kingdom Battle** | `010067300059A000` | `1.9.589692` | pogo | RomFS + DLC (2 ID) |
 | **Mario + Rabbids Sparks of Hope** | `0100317013770000` | `1.6.2225577` | pogo | RomFS + DLC (4 ID) |
